@@ -409,10 +409,22 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
     local ring = self:GetFrameRef("ring")
     if ring:GetAttribute("ic-waiting") then ring:RunAttribute("ic-take-pad") end
     if ring:IsShown() then
+        -- R3 still held: the click that opened the wheel tips the stick, which is no flick
+        local state = GetGamePadState()
+        local r3 = ring:GetAttribute("ic-btn-PADRSTICK")
+        local clicking = down and r3 and state and state.buttons and state.buttons[r3] and true or false
         -- The directions held (as keys, "ic-aim-<key>", cleared as the ring shows): the stick is let go
         -- of when the last one comes up, whatever its reading then; or when any comes up with the stick
         -- back under half way (a direction whose release never came here would hold the wheel open)
-        if button then ring:SetAttribute("ic-aim-" .. button, down or nil) end
+        if button then ring:SetAttribute("ic-aim-" .. button, (down and not clicking) or nil) end
+        if down and not clicking then
+            -- Aimed this time ("ic-aimed"), and the way it went out ("ic-out"): read as the frame comes,
+            -- a fast flick reads farther out than the key's threshold, so this is the pick when the
+            -- let-go's reading can't be trusted (and the press itself was too short for "ic-sticky")
+            ring:SetAttribute("ic-aimed", true)
+            local out = ring:RunAttribute("ic-pick-body", 0.04)
+            if out then ring:SetAttribute("ic-out", out) end
+        end
         local held = false
         for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
             if ring:GetAttribute("ic-aim-" .. key) then held = true end
@@ -422,13 +434,36 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
         -- coming back): the slot it points at now. Let go of: the stick springs back along the line it
         -- pointed, so its reading on the way is the slot it was on, which the highlight showed (the
         -- pick of the last key may be older: a flick that curved on its way out, or a turn round the
-        -- rim that crossed into the next slot without a key). Only after a pick this time, so a stick
-        -- already pushed as the ring opened uses nothing.
+        -- rim that crossed into the next slot without a key). But only while it still points the way
+        -- the stick went (within a quarter turn of the pick, else of the direction let go of): a fast
+        -- spring back, read a frame late, can be past the middle already, at the slot across; then the
+        -- pick stands, else the way it went out. Only when aimed this time, so a stick already pushed
+        -- as the ring opened (or tipped by R3) uses nothing.
         local pick
         if not letGo then
-            pick = ring:RunAttribute("ic-pick-body", 0.12)
-        elseif ring:GetAttribute("ic-sticky") then
-            pick = ring:RunAttribute("ic-pick-body", 0.04)
+            if not clicking then pick = ring:RunAttribute("ic-pick-body", 0.12) end
+        elseif ring:GetAttribute("ic-aimed") then
+            local stick = state and state.sticks and state.sticks[ring:GetAttribute("ic-stick") or 0]
+            local x, y = stick and stick.x or 0, stick and stick.y or 0
+            local before = ring:GetAttribute("ic-sticky") or ring:GetAttribute("ic-out")
+            local active = ring:GetAttribute("ic-active") or ""
+            local dx, dy = 0, 0
+            if before then
+                dx = ring:GetAttribute(active .. "-dx-" .. before) or 0
+                dy = ring:GetAttribute(active .. "-dy-" .. before) or 0
+            elseif button == "PADRSTICKRIGHT" then
+                dx = 1
+            elseif button == "PADRSTICKLEFT" then
+                dx = -1
+            elseif button == "PADRSTICKUP" then
+                dy = 1
+            elseif button == "PADRSTICKDOWN" then
+                dy = -1
+            end
+            if x * dx + y * dy > 0 then
+                pick = ring:RunAttribute("ic-pick-body", 0.04)
+            end
+            pick = pick or before
         end
         if pick then
             ring:SetAttribute("ic-sticky", pick)
@@ -624,6 +659,7 @@ SecureHandlerWrapScript(page, "OnClick", page, [[
         target = wheel .. ((number - 1 + step) % of + 1)
     end
     ring:SetAttribute("ic-sticky", nil)
+    ring:SetAttribute("ic-out", nil)
     ring:SetAttribute("ic-active", target)
     return false
 ]])
@@ -654,6 +690,8 @@ SecureHandlerWrapScript(ring, "OnShow", ring, [[
     for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
         self:SetAttribute("ic-aim-" .. key, nil)
     end
+    self:SetAttribute("ic-aimed", nil)
+    self:SetAttribute("ic-out", nil)
     local combat = PlayerInCombat()
     for _, modifier in ipairs(newtable("", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "CTRL-ALT-", "CTRL-ALT-SHIFT-")) do
         self:SetBindingClick(true, modifier .. "PAD2", "ImprovedForeverRingClose", "LeftButton")
@@ -1592,6 +1630,8 @@ function IF.ApplyRingBindings()
         trigger:SetAttribute("ic-btn-" .. combo, GamePadIndex(binding))
         ring:SetAttribute("ic-btn-" .. binding, GamePadIndex(binding))
     end
+    -- (R3 held: the stick tipped by the click, not aimed; the aim keys)
+    ring:SetAttribute("ic-btn-PADRSTICK", GamePadIndex(KEY))
     ClearOverrideBindings(trigger)
     -- Only while the game has the gamepad's focus (Binds.lua): a window
     -- holding it keeps R3 for itself
