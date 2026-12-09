@@ -167,6 +167,13 @@
   "seen": 100043300,
   "status": "fixed"
  },
+ "100053271": {
+  "date": "2026-12-09",
+  "note": "asked to check Combo points switch + /if combotest",
+  "project": "improved-forever-immersion",
+  "seen": 100095065,
+  "status": "noted"
+ },
  "100053482": {
   "date": "2026-12-07",
   "note": "replied: not possible from an addon",
@@ -182,10 +189,10 @@
   "status": "resolved"
  },
  "100061457": {
-  "date": "2026-12-07",
-  "note": "replied asking for details",
+  "date": "2026-12-09",
+  "note": "told Wheel 0.13.3 fixes lost binds, asked again",
   "project": "improved-forever-wheel",
-  "seen": 100082465,
+  "seen": 100095069,
   "status": "noted"
  },
  "100062336": {
@@ -231,11 +238,11 @@
   "status": "fixed"
  },
  "100075153": {
-  "date": "2026-12-07",
-  "note": "replied: set L1/R1 combos to Native",
+  "date": "2026-12-09",
+  "note": "replied: Wheel 0.13.3 / Core 0.21.2; asked for report",
   "project": "improved-forever",
-  "seen": 100082463,
-  "status": "resolved"
+  "seen": 100095063,
+  "status": "noted"
  },
  "100076278": {
   "date": "2026-12-07",
@@ -251,12 +258,47 @@
   "seen": 100082357,
   "status": "noted"
  },
+ "100079132": {
+  "date": "2026-12-09",
+  "note": "asked for /if report",
+  "project": "improved-forever-quest-tracker",
+  "seen": 100095067,
+  "status": "noted"
+ },
  "100080222": {
   "date": "2026-12-07",
   "note": "fixed in Immersion 0.15.0, told player",
   "project": "improved-forever-immersion",
   "seen": 100082356,
   "status": "resolved"
+ },
+ "100083921": {
+  "date": "2026-12-09",
+  "note": "asked for /if report + Bindings tab check (flareui chord)",
+  "project": "improved-forever",
+  "seen": 100095062,
+  "status": "noted"
+ },
+ "100084358": {
+  "date": "2026-12-09",
+  "note": "fixed in Wheel 0.13.3, told the player",
+  "project": "improved-forever-wheel",
+  "seen": 100095068,
+  "status": "resolved"
+ },
+ "100088551": {
+  "date": "2026-12-09",
+  "note": "asked how task was added / report",
+  "project": "improved-forever-auction",
+  "seen": 100095064,
+  "status": "noted"
+ },
+ "100092270": {
+  "date": "2026-12-09",
+  "note": "replied: where to move things, use on release; ping fix in Wheel 0.13.3",
+  "project": "improved-forever",
+  "seen": 100095061,
+  "status": "noted"
  },
  "8649281": {
   "date": "2026-11-17",
@@ -823,6 +865,13 @@
   "note": "replied: on the list",
   "project": "improved-forever-immersion",
   "seen": 100082497,
+  "status": "noted"
+ },
+ "8757308": {
+  "date": "2026-12-09",
+  "note": "same as 100053271",
+  "project": "improved-forever-immersion",
+  "seen": 8757308,
   "status": "noted"
  },
  "8758493": {
