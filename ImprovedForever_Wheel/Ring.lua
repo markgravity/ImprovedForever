@@ -39,6 +39,10 @@ function IF.SlotLayout(dx, dy)
 end
 local SLOTS_PER_PAGE = 8
 local PICK_LENGTH_SQ = 0.25 -- stick must be at least half way out
+-- A slot is picked only within 35 degrees of the stick: cos(35)^2. Its own
+-- wedge is 22.5 each side; past that, toward a gap, some leeway, and in a
+-- gap's middle no slot (ic-pick-body has it as 0.671)
+local PICK_SNAP_COS2 = 0.671
 local KEY = "PADRSTICK"
 local MODIFIERS = { "", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "CTRL-ALT-", "CTRL-ALT-SHIFT-" }
 local COMBO_BUTTONS = { L1 = "PADLSHOULDER", L2 = "PADLTRIGGER", R1 = "PADRSHOULDER", R2 = "PADRTRIGGER" }
@@ -195,14 +199,17 @@ ring:SetAttribute("ic-pick-body", [[
     if lengthSq < needed then
         return nil
     end
-    -- (the filled places, each where it was put: a flick toward a gap takes
-    -- the nearest filled one)
+    -- (the filled places, each where it was put. Toward a gap, a filled one
+    -- within 35 degrees of the stick (its own wedge's 22.5 and some leeway):
+    -- in the gap's middle nothing, so a quick flick that isn't clearly at a
+    -- slot never snaps to one it wasn't meant for. 0.671: cos(35)^2,
+    -- PICK_SNAP_COS2)
     local key = self:GetAttribute("ic-active")
     local best, bestDot
     for index = 1, 8 do
         if self:GetAttribute(key .. "-has-" .. index) then
             local dot = x * self:GetAttribute(key .. "-dx-" .. index) + y * self:GetAttribute(key .. "-dy-" .. index)
-            if not bestDot or dot > bestDot then
+            if dot > 0 and dot * dot >= 0.671 * lengthSq and (not bestDot or dot > bestDot) then
                 best, bestDot = index, dot
             end
         end
@@ -1170,12 +1177,12 @@ local function StickPick(entries)
     if lengthSq < PICK_LENGTH_SQ then
         return nil
     end
-    -- (the filled places only, as the secure pick)
+    -- (the filled places only, within 35 degrees, as the secure pick)
     local best, bestDot
     for index = 1, SLOTS_PER_PAGE do
         if entries[index] then
             local dot = x * slots[index].dx + y * slots[index].dy
-            if not bestDot or dot > bestDot then
+            if dot > 0 and dot * dot >= PICK_SNAP_COS2 * lengthSq and (not bestDot or dot > bestDot) then
                 best, bestDot = index, dot
             end
         end
