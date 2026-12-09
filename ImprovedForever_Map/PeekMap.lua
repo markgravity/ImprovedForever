@@ -653,10 +653,38 @@ PeekMap.SNIPPET = [[
     self:SetAttribute("type", "macro")
 ]]
 hold:SetAttribute("ic-peek", PeekMap.SNIPPET)
+-- A peek through the map's button (the first after a login or /reload: the
+-- map unplaced; any in combat) opens it as a window, and a window takes the
+-- pad with priority bindings of the game's on its buttons (UIParent's, set
+-- after ours: the newest wins), the hotkey's too, so its release went to the
+-- map and the map stayed open. Once the map has taken the pad, ours is set
+-- again while the hotkey is held, the release ours. Out of combat (bindings
+-- can't change in it)
+local reclaim = CreateFrame("Frame")
+reclaim:Hide()
+reclaim:SetScript("OnUpdate", function(self, elapsed)
+    self.left = self.left - elapsed
+    local spec = PeekMap.Key()
+    local pressed = spec and select(2, IF.Binds.Parse(spec))
+    if IF.InCombat() or not pressed or not IsKeyDown(pressed) or self.left <= 0 then
+        self:Hide()
+        return
+    end
+    if not IF.Binds.InGame() then
+        self:Hide()
+        PeekMap.Apply()
+        PeekMap.Say("peek: the map took the pad, the hotkey bound again")
+    end
+end)
+
 hold:SetScript("PostClick", function(self, button, down)
     if PeekMap.debug then
         PeekMap.Say("peek: hotkey " .. (down and "down" or "up") .. ", ran: " .. tostring(self:GetAttribute("type"))
             .. ", map open: " .. tostring(WorldMapFrame and WorldMapFrame:IsShown()))
+    end
+    if down and self:GetAttribute("ic-peek-open") and not IF.InCombat() then
+        reclaim.left = 1.5
+        reclaim:Show()
     end
     PeekMap.Opened()
 end)
