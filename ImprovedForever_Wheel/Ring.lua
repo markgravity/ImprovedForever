@@ -131,7 +131,57 @@ end
 -- character keeps walking; pushing the aim stick takes both, as before.
 local AIM_ON_SQ, AIM_OFF_SQ = 0.3 * 0.3, 0.2 * 0.2
 local capturing = false
+
+-- The camera held instead, when the game lets it: while the ring is up the
+-- pad's turn speeds (GamePadCameraYawSpeed / PitchSpeed) are 0, so the right
+-- stick aims without turning the camera and the sticks are never taken: the
+-- left one walks on, with no pause while aiming nor when the click that opens
+-- the ring tips the right stick. Their values wait in IF.db.cameraSaved (put
+-- back at login, after a /reload or a crash mid-wheel). Refused (in combat,
+-- say), or combat starting while held (its restore could be refused then):
+-- the sticks are taken, as before.
+local CAMERA_CVARS = { "GamePadCameraYawSpeed", "GamePadCameraPitchSpeed" }
+local cameraHeld = false
+
+local function ReleaseCamera()
+    if not cameraHeld then return true end
+    for name, value in pairs(IF.db and IF.db.cameraSaved or {}) do
+        -- (only one that changed: a refused hold changed nothing, and its put-back would be refused too)
+        local now = GetCVarSafe(name)
+        if now ~= value and tonumber(now) ~= tonumber(value) and not SetCVarSafe(name, value) then return false end
+    end
+    if IF.db then IF.db.cameraSaved = nil end
+    cameraHeld = false
+    return true
+end
+
+local function HoldCamera()
+    if cameraHeld then return true end
+    if not IF.db then return false end
+    -- (in combat unless known to be refused there: "cameraInCombat", learnt
+    -- the first time it's tried in a fight)
+    if IF.InCombat() and IF.db.cameraInCombat == false then return false end
+    local saved = {}
+    for _, name in ipairs(CAMERA_CVARS) do
+        local value = GetCVarSafe(name)
+        if value == nil then return false end
+        saved[name] = value
+    end
+    IF.db.cameraSaved = saved
+    cameraHeld = true
+    for _, name in ipairs(CAMERA_CVARS) do
+        if not SetCVarSafe(name, "0") or tonumber(GetCVarSafe(name)) ~= 0 then
+            ReleaseCamera()
+            if IF.InCombat() then IF.db.cameraInCombat = false end
+            return false
+        end
+    end
+    if IF.InCombat() then IF.db.cameraInCombat = true end
+    return true
+end
+
 local function SetCapture(on)
+    if cameraHeld then on = false end
     if on == capturing then return end
     capturing = on
     if stickCapture.EnableGamePadStick then stickCapture:EnableGamePadStick(on) end
@@ -154,15 +204,45 @@ afterCapture:SetScript("OnUpdate", function(self, elapsed)
     self.held = (self.held or 0) + elapsed
     if self.held >= RELEASE_MAX or not AimStickPushed() then self:Hide() end
 end)
+
+-- The camera held a moment after the ring goes, as afterCapture: until the
+-- aim stick is back near the middle (at most RELEASE_MAX), then put back
+-- (tried again each frame until the game takes it)
+local cameraRelease = CreateFrame("Frame", nil, UIParent)
+cameraRelease:Hide()
+cameraRelease:SetScript("OnUpdate", function(self, elapsed)
+    self.held = (self.held or 0) + elapsed
+    if (self.held >= RELEASE_MAX or not AimStickPushed()) and ReleaseCamera() then self:Hide() end
+end)
+
 ring:HookScript("OnHide", function()
-    if AimStickPushed() then
+    if cameraHeld then
+        cameraRelease.held = 0
+        cameraRelease:Show()
+    elseif AimStickPushed() then
         afterCapture.held = 0
         afterCapture:Show()
     end
 end)
-ring:HookScript("OnShow", function() afterCapture:Hide() end)
+ring:HookScript("OnShow", function()
+    afterCapture:Hide()
+    cameraRelease:Hide()
+    HoldCamera()
+end)
 
--- (the camera-speed hold of an earlier version: put back if left set)
+-- Combat starting with the camera held: put back while it still can be
+-- (PLAYER_REGEN_DISABLED comes before the lockdown), the sticks taken for
+-- the rest of this wheel
+local cameraEvents = CreateFrame("Frame")
+cameraEvents:RegisterEvent("PLAYER_REGEN_DISABLED")
+cameraEvents:SetScript("OnEvent", function()
+    if cameraHeld and not (IF.db and IF.db.cameraInCombat) then
+        cameraRelease:Hide()
+        ReleaseCamera()
+    end
+end)
+
+-- (the camera held when a /reload or a crash came first: put back)
 IF.OnLogin(function()
     for name, value in pairs(IF.db.cameraSaved or {}) do SetCVarSafe(name, value) end
     IF.db.cameraSaved = nil
