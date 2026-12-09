@@ -1,5 +1,9 @@
 # Changelog
 
+## Wheel 0.13.3
+
+- Fixed: a wheel put on a button (R3 / a combo, or any press) lost its binding after playing another character, and R3 went back to the game's ping. The binding is the account's and the wheels are each character's: a character without that wheel no longer wipes it, it only does the game's own press there.
+
 ## Immersion 0.16.0
 
 - New: nameplates: a gold "!" before the name of a mob that is part of a quest in your log (Quest mark, Top tab).
