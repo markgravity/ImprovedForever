@@ -39,6 +39,10 @@ function IF.SlotLayout(dx, dy)
 end
 local SLOTS_PER_PAGE = 8
 local PICK_LENGTH_SQ = 0.25 -- stick must be at least half way out
+-- A slot is picked only within 35 degrees of the stick: cos(35)^2. Its own
+-- wedge is 22.5 each side; past that, toward a gap, some leeway, and in a
+-- gap's middle no slot (ic-pick-body has it as 0.671)
+local PICK_SNAP_COS2 = 0.671
 local KEY = "PADRSTICK"
 local MODIFIERS = { "", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "CTRL-ALT-", "CTRL-ALT-SHIFT-" }
 local COMBO_BUTTONS = { L1 = "PADLSHOULDER", L2 = "PADLTRIGGER", R1 = "PADRSHOULDER", R2 = "PADRTRIGGER" }
@@ -195,12 +199,19 @@ ring:SetAttribute("ic-pick-body", [[
     if lengthSq < needed then
         return nil
     end
+    -- (the filled places, each where it was put. Toward a gap, a filled one
+    -- within 35 degrees of the stick (its own wedge's 22.5 and some leeway):
+    -- in the gap's middle nothing, so a quick flick that isn't clearly at a
+    -- slot never snaps to one it wasn't meant for. 0.671: cos(35)^2,
+    -- PICK_SNAP_COS2)
     local key = self:GetAttribute("ic-active")
     local best, bestDot
-    for index = 1, self:GetAttribute(key .. "-count") or 0 do
-        local dot = x * self:GetAttribute(key .. "-dx-" .. index) + y * self:GetAttribute(key .. "-dy-" .. index)
-        if not bestDot or dot > bestDot then
-            best, bestDot = index, dot
+    for index = 1, 8 do
+        if self:GetAttribute(key .. "-has-" .. index) then
+            local dot = x * self:GetAttribute(key .. "-dx-" .. index) + y * self:GetAttribute(key .. "-dy-" .. index)
+            if dot > 0 and dot * dot >= 0.671 * lengthSq and (not bestDot or dot > bestDot) then
+                best, bestDot = index, dot
+            end
         end
     end
     return best
@@ -419,6 +430,10 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
             if sticky then
                 local key = ring:GetAttribute("ic-active")
                 ring:Hide()
+                -- (nothing there, never picked: the wheel just closes)
+                if not ring:GetAttribute(key .. "-has-" .. sticky) then
+                    return false
+                end
                 local actionType = ring:GetAttribute(key .. "-type-" .. sticky)
                 local value = ring:GetAttribute(key .. "-value-" .. sticky)
                 local text = ring:GetAttribute(key .. "-phrase-" .. sticky)
@@ -488,14 +503,16 @@ SecureHandlerWrapScript(step, "OnClick", step, [[
     if not ring:IsShown() or count < 1 then
         return false
     end
+    -- (round the slots with something in them: an empty one is skipped)
+    local active = ring:GetAttribute("ic-active")
     local current = ring:GetAttribute("ic-sticky")
     local forward = button == "PADDRIGHT" or button == "PADDDOWN"
     if not current then
-        current = forward and 1 or count
-    elseif forward then
-        current = current % count + 1
-    else
-        current = (current - 2) % count + 1
+        current = forward and 0 or 9
+    end
+    for _ = 1, 8 do
+        current = forward and (current % 8 + 1) or ((current - 2) % 8 + 1)
+        if ring:GetAttribute(active .. "-has-" .. current) then break end
     end
     ring:SetAttribute("ic-sticky", current)
     return false
@@ -535,6 +552,10 @@ SecureHandlerWrapScript(use, "OnClick", use, [[
         return false
     end
     ring:Hide()
+    -- (nothing there, never picked: the wheel just closes)
+    if not ring:GetAttribute(key .. "-has-" .. pick) then
+        return false
+    end
     local actionType = ring:GetAttribute(key .. "-type-" .. pick)
     local value = ring:GetAttribute(key .. "-value-" .. pick)
     -- (a chat phrase: on the channel picked, unless that is its own)
@@ -1068,7 +1089,7 @@ end
 
 local function UpdateUnitSlots()
     local entries = ringData[ring:GetAttribute("ic-active")] or {}
-    for index, entry in ipairs(entries) do
+    for index, entry in pairs(entries) do
         if entry.unit then UpdateUnitSlot(index, entry) end
     end
 end
@@ -1131,7 +1152,7 @@ local function RefreshVisuals()
     pageRight:ClearAllPoints()
     pageRight:SetPoint("LEFT", dotRow, "CENTER", edge, -2)
     pageRight:SetText(total > 1 and IF.GlyphText("RB", 38) or "")
-    selected:SetText(#entries == 0 and EmptyText(info) or "")
+    selected:SetText(next(entries) == nil and EmptyText(info) or "")
     SetPrompts((info and info.of > 1) or false, nil, false)
     ShowChannel(nil)
 end
@@ -1156,11 +1177,14 @@ local function StickPick(entries)
     if lengthSq < PICK_LENGTH_SQ then
         return nil
     end
+    -- (the filled places only, within 35 degrees, as the secure pick)
     local best, bestDot
-    for index in ipairs(entries) do
-        local dot = x * slots[index].dx + y * slots[index].dy
-        if not bestDot or dot > bestDot then
-            best, bestDot = index, dot
+    for index = 1, SLOTS_PER_PAGE do
+        if entries[index] then
+            local dot = x * slots[index].dx + y * slots[index].dy
+            if dot > 0 and dot * dot >= PICK_SNAP_COS2 * lengthSq and (not bestDot or dot > bestDot) then
+                best, bestDot = index, dot
+            end
         end
     end
     return best
@@ -1215,7 +1239,7 @@ local function Highlight(pick)
     else
         highlight:Hide()
         ShowReagents(nil)
-        selected:SetText(#entries == 0 and EmptyText(pageInfo[ring:GetAttribute("ic-active")]) or "")
+        selected:SetText(next(entries) == nil and EmptyText(pageInfo[ring:GetAttribute("ic-active")]) or "")
         ShowTooltip(nil)
     end
     -- A chat phrase picked: its channel in the hub, D-pad up / down changes
@@ -1396,8 +1420,12 @@ local function Rebuild()
             -- (a group's label goes with its pages)
             local pageLists, labels = {}, {}
             for _, group in ipairs(entries.groups or { entries }) do
-                for first = 1, #group, SLOTS_PER_PAGE do
-                    pageLists[#pageLists + 1] = { unpack(group, first, math.min(#group, first + SLOTS_PER_PAGE - 1)) }
+                -- (holes kept: a wheel's slots stay in their places, IF.SlotEntries)
+                local n = group.n or #group
+                for first = 1, n, SLOTS_PER_PAGE do
+                    local page = {}
+                    for i = first, math.min(n, first + SLOTS_PER_PAGE - 1) do page[i - first + 1] = group[i] end
+                    pageLists[#pageLists + 1] = page
                     labels[#pageLists] = group.label
                 end
             end
@@ -1405,22 +1433,24 @@ local function Rebuild()
             local pages = #pageLists
             for number = 1, pages do
                 local key = ringKey .. number
-                local pageEntries = {}
+                local pageEntries, filled = {}, 0
                 for index = 1, SLOTS_PER_PAGE do
+                    -- (every place, an empty one too: "-has-" unset, never picked or stepped to)
                     local entry = pageLists[number][index]
-                    if not entry then
-                        break
-                    end
-                    pageEntries[index] = entry
                     local angle = SlotAngle(index)
                     ring:SetAttribute(key .. "-dx-" .. index, math.cos(angle))
                     ring:SetAttribute(key .. "-dy-" .. index, math.sin(angle))
-                    ring:SetAttribute(key .. "-type-" .. index, entry.type)
-                    ring:SetAttribute(key .. "-value-" .. index, entry.value)
-                    ring:SetAttribute(key .. "-phrase-" .. index, entry.phrase)
-                    ring:SetAttribute(key .. "-unit-" .. index, entry.unit)
+                    ring:SetAttribute(key .. "-has-" .. index, entry and true or nil)
+                    ring:SetAttribute(key .. "-type-" .. index, entry and entry.type or nil)
+                    ring:SetAttribute(key .. "-value-" .. index, entry and entry.value or nil)
+                    ring:SetAttribute(key .. "-phrase-" .. index, entry and entry.phrase or nil)
+                    ring:SetAttribute(key .. "-unit-" .. index, entry and entry.unit or nil)
+                    if entry then
+                        pageEntries[index] = entry
+                        filled = filled + 1
+                    end
                 end
-                ring:SetAttribute(key .. "-count", #pageEntries)
+                ring:SetAttribute(key .. "-count", filled)
                 ringData[key] = pageEntries
                 pageOrder[#pageOrder + 1] = key
                 pageInfo[key] = { ring = ringKey, number = number, of = pages, label = labels[number],
