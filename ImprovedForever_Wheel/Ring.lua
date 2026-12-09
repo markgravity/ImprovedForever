@@ -410,13 +410,14 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
     if ring:GetAttribute("ic-waiting") then ring:RunAttribute("ic-take-pad") end
     if ring:IsShown() then
         -- The directions held (as keys, "ic-aim-<key>", cleared as the ring shows): the stick is let go
-        -- of when the last one comes up, whatever its reading then
+        -- of when the last one comes up, whatever its reading then; or when any comes up with the stick
+        -- back under half way (a direction whose release never came here would hold the wheel open)
         if button then ring:SetAttribute("ic-aim-" .. button, down or nil) end
         local held = false
         for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
             if ring:GetAttribute("ic-aim-" .. key) then held = true end
         end
-        local letGo = not down and not held
+        local letGo = not down and (not held or not ring:RunAttribute("ic-pick-body", 0.5))
         -- A press, or one direction of two let go (the stick turning round the rim, or a diagonal
         -- coming back): the slot it points at now. Let go of: the stick springs back along the line it
         -- pointed, so its reading on the way is the slot it was on, which the highlight showed (the
