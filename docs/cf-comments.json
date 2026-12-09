@@ -1,4 +1,53 @@
 {
+ "100000434": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 100000434,
+  "status": "ignore"
+ },
+ "100001879": {
+  "date": "2026-12-09",
+  "note": "Core 0.21.1; asked info",
+  "project": "improved-forever",
+  "seen": 100095131,
+  "status": "noted"
+ },
+ "100002132": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 100005749,
+  "status": "ignore"
+ },
+ "100002156": {
+  "date": "2026-12-09",
+  "note": "asked details",
+  "project": "improved-forever",
+  "seen": 100095140,
+  "status": "noted"
+ },
+ "100003382": {
+  "date": "2026-12-09",
+  "note": "asked update + report",
+  "project": "improved-forever-immersion",
+  "seen": 100095138,
+  "status": "noted"
+ },
+ "100003489": {
+  "date": "2026-12-09",
+  "note": "asked report",
+  "project": "improved-forever-map",
+  "seen": 100095143,
+  "status": "noted"
+ },
+ "100003919": {
+  "date": "2026-12-09",
+  "note": "asked details",
+  "project": "improved-forever",
+  "seen": 100095139,
+  "status": "noted"
+ },
  "100004180": {
   "date": "2026-12-07",
   "note": "replied: on the list",
@@ -20,6 +69,13 @@
   "seen": 100026581,
   "status": "resolved"
  },
+ "100005868": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 100005868,
+  "status": "ignore"
+ },
  "100005917": {
   "date": "2026-11-28",
   "note": "answered 2026-11-28",
@@ -33,6 +89,13 @@
   "project": "improved-forever",
   "seen": 100026583,
   "status": "resolved"
+ },
+ "100007722": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-immersion",
+  "seen": 100017684,
+  "status": "ignore"
  },
  "100007748": {
   "date": "2026-11-28",
@@ -76,6 +139,13 @@
   "seen": 100082466,
   "status": "noted"
  },
+ "100017698": {
+  "date": "2026-12-09",
+  "note": "asked update + report",
+  "project": "improved-forever-wheel",
+  "seen": 100095136,
+  "status": "noted"
+ },
  "100019424": {
   "date": "2026-12-07",
   "note": "replied: on the list",
@@ -104,6 +174,13 @@
   "seen": 100082493,
   "status": "noted"
  },
+ "100024528": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-wheel",
+  "seen": 100033742,
+  "status": "ignore"
+ },
  "100028810": {
   "date": "2026-12-07",
   "note": "blocked actions blamed other addons; told player",
@@ -118,12 +195,33 @@
   "seen": 100082469,
   "status": "noted"
  },
+ "100031069": {
+  "date": "2026-12-09",
+  "note": "asked details",
+  "project": "improved-forever-minimap",
+  "seen": 100095144,
+  "status": "noted"
+ },
+ "100031674": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 100031674,
+  "status": "ignore"
+ },
  "100033478": {
   "date": "2026-12-07",
   "note": "Keep for quests to come switch, Junk 0.8.2",
   "project": "improved-forever-junk",
   "seen": 100033478,
   "status": "fixed"
+ },
+ "100033748": {
+  "date": "2026-12-09",
+  "note": "asked update + report",
+  "project": "improved-forever-wheel",
+  "seen": 100095135,
+  "status": "noted"
  },
  "100034090": {
   "date": "2026-12-07",
@@ -138,6 +236,13 @@
   "project": "improved-forever-immersion",
   "seen": 100082471,
   "status": "noted"
+ },
+ "100036265": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-camp",
+  "seen": 100036265,
+  "status": "ignore"
  },
  "100038207": {
   "date": "2026-12-07",
@@ -160,6 +265,13 @@
   "seen": 100082365,
   "status": "resolved"
  },
+ "100039811": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 100043340,
+  "status": "ignore"
+ },
  "100043300": {
   "date": "2026-12-04",
   "note": "same fix, Core 0.21.1",
@@ -167,9 +279,16 @@
   "seen": 100043300,
   "status": "fixed"
  },
+ "100043308": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-chat",
+  "seen": 100043308,
+  "status": "ignore"
+ },
  "100053271": {
   "date": "2026-12-09",
-  "note": "asked to check Combo points switch + /if combotest",
+  "note": "asked check",
   "project": "improved-forever-immersion",
   "seen": 100095065,
   "status": "noted"
@@ -190,7 +309,7 @@
  },
  "100061457": {
   "date": "2026-12-09",
-  "note": "told Wheel 0.13.3 fixes lost binds, asked again",
+  "note": "replied",
   "project": "improved-forever-wheel",
   "seen": 100095069,
   "status": "noted"
@@ -230,6 +349,20 @@
   "seen": 100082360,
   "status": "noted"
  },
+ "100065381": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 100065381,
+  "status": "ignore"
+ },
+ "100065767": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 100065767,
+  "status": "ignore"
+ },
  "100066252": {
   "date": "2026-12-07",
   "note": "vendor-price warning, Auction 0.11.0",
@@ -239,7 +372,7 @@
  },
  "100075153": {
   "date": "2026-12-09",
-  "note": "replied: Wheel 0.13.3 / Core 0.21.2; asked for report",
+  "note": "replied 0.13.3",
   "project": "improved-forever",
   "seen": 100095063,
   "status": "noted"
@@ -260,7 +393,7 @@
  },
  "100079132": {
   "date": "2026-12-09",
-  "note": "asked for /if report",
+  "note": "asked report",
   "project": "improved-forever-quest-tracker",
   "seen": 100095067,
   "status": "noted"
@@ -274,28 +407,28 @@
  },
  "100083921": {
   "date": "2026-12-09",
-  "note": "asked for /if report + Bindings tab check (flareui chord)",
+  "note": "asked report",
   "project": "improved-forever",
   "seen": 100095062,
   "status": "noted"
  },
  "100084358": {
   "date": "2026-12-09",
-  "note": "fixed in Wheel 0.13.3, told the player",
+  "note": "Wheel 0.13.3",
   "project": "improved-forever-wheel",
   "seen": 100095068,
   "status": "resolved"
  },
  "100088551": {
   "date": "2026-12-09",
-  "note": "asked how task was added / report",
+  "note": "asked details",
   "project": "improved-forever-auction",
   "seen": 100095064,
   "status": "noted"
  },
  "100092270": {
   "date": "2026-12-09",
-  "note": "replied: where to move things, use on release; ping fix in Wheel 0.13.3",
+  "note": "replied",
   "project": "improved-forever",
   "seen": 100095061,
   "status": "noted"
@@ -804,6 +937,20 @@
   "seen": 8746117,
   "status": "fixed"
  },
+ "8735049": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-fishing",
+  "seen": 8735049,
+  "status": "ignore"
+ },
+ "8735449": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-wheel",
+  "seen": 8735449,
+  "status": "ignore"
+ },
  "8736558": {
   "date": "2026-11-25",
   "note": "asked for more info 2026-11-25 (/if report, screenshot, which part)",
@@ -817,6 +964,27 @@
   "project": "improved-forever",
   "seen": 100005427,
   "status": "resolved"
+ },
+ "8738285": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-immersion",
+  "seen": 8738285,
+  "status": "ignore"
+ },
+ "8738563": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 8738563,
+  "status": "ignore"
+ },
+ "8738799": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 8738799,
+  "status": "ignore"
  },
  "8739980": {
   "date": "2026-12-07",
@@ -839,11 +1007,32 @@
   "seen": 100005534,
   "status": "noted"
  },
+ "8742094": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 8742094,
+  "status": "ignore"
+ },
  "8742984": {
   "date": "2026-12-07",
   "note": "replied: on the list",
   "project": "improved-forever-immersion",
   "seen": 100082482,
+  "status": "noted"
+ },
+ "8743277": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-auction",
+  "seen": 8743277,
+  "status": "ignore"
+ },
+ "8743332": {
+  "date": "2026-12-09",
+  "note": "Wheel 0.13.1/2; asked update",
+  "project": "improved-forever-wheel",
+  "seen": 100095134,
   "status": "noted"
  },
  "8744488": {
@@ -860,6 +1049,13 @@
   "seen": 100082472,
   "status": "noted"
  },
+ "8746533": {
+  "date": "2026-12-09",
+  "note": "docs/feature-requests.md hawk",
+  "project": "improved-forever-immersion",
+  "seen": 8746533,
+  "status": "noted"
+ },
  "8747608": {
   "date": "2026-12-07",
   "note": "replied: on the list",
@@ -867,9 +1063,23 @@
   "seen": 100082497,
   "status": "noted"
  },
+ "8749588": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 8749588,
+  "status": "ignore"
+ },
+ "8749860": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever",
+  "seen": 8749860,
+  "status": "ignore"
+ },
  "8757308": {
   "date": "2026-12-09",
-  "note": "same as 100053271",
+  "note": "same",
   "project": "improved-forever-immersion",
   "seen": 8757308,
   "status": "noted"
@@ -888,6 +1098,13 @@
   "seen": 100005426,
   "status": "resolved"
  },
+ "8761996": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-immersion",
+  "seen": 8761996,
+  "status": "ignore"
+ },
  "8763585": {
   "date": "2026-11-25",
   "note": "asked for more info 2026-11-25 (/if report, screenshot, which part)",
@@ -895,12 +1112,26 @@
   "seen": 100005535,
   "status": "noted"
  },
+ "8763795": {
+  "date": "2026-12-09",
+  "note": "QuestTracker 0.6.8 released",
+  "project": "improved-forever-quest-tracker",
+  "seen": 100095127,
+  "status": "fixed"
+ },
  "8764804": {
   "date": "2026-12-07",
   "note": "PvP badge on target header, Immersion 0.16.0",
   "project": "improved-forever-immersion",
   "seen": 8764804,
   "status": "fixed"
+ },
+ "8767648": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-immersion",
+  "seen": 8767648,
+  "status": "ignore"
  },
  "8768199": {
   "date": "2026-12-07",
@@ -915,6 +1146,41 @@
   "project": "improved-forever",
   "seen": 8768628,
   "status": "noted"
+ },
+ "8768656": {
+  "date": "2026-12-09",
+  "note": "Core 0.21.1",
+  "project": "improved-forever",
+  "seen": 100095132,
+  "status": "resolved"
+ },
+ "8768940": {
+  "date": "2026-12-09",
+  "note": "asked update + report",
+  "project": "improved-forever-immersion",
+  "seen": 100095137,
+  "status": "noted"
+ },
+ "8769229": {
+  "date": "2026-12-09",
+  "note": "asked error text",
+  "project": "improved-forever-quest-tracker",
+  "seen": 100095128,
+  "status": "noted"
+ },
+ "8771215": {
+  "date": "2026-12-09",
+  "note": "shipped Immersion 0.15.0",
+  "project": "improved-forever",
+  "seen": 100095130,
+  "status": "resolved"
+ },
+ "8771229": {
+  "date": "2026-12-09",
+  "note": "shipped Immersion 0.15.0",
+  "project": "improved-forever-immersion",
+  "seen": 8771229,
+  "status": "resolved"
  },
  "8775706": {
   "date": "2026-11-28",
@@ -965,12 +1231,33 @@
   "seen": 100082476,
   "status": "resolved"
  },
+ "8782321": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-vibration",
+  "seen": 8782321,
+  "status": "ignore"
+ },
+ "8782502": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-vibration",
+  "seen": 8782502,
+  "status": "ignore"
+ },
  "8784241": {
   "date": "2026-12-07",
   "note": "replied: on the list",
   "project": "improved-forever-fishing",
   "seen": 100082494,
   "status": "noted"
+ },
+ "8784725": {
+  "date": "2026-12-09",
+  "note": "old report / praise / blamed other addon",
+  "project": "improved-forever-minimap",
+  "seen": 100001468,
+  "status": "ignore"
  },
  "8785550": {
   "date": "2026-12-07",
