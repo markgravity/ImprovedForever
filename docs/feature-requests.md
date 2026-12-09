@@ -80,6 +80,16 @@ r/classicwowplus `1x5o7l2`.
 - **Idea:** a ready-made Totems wheel for shamans (one per element, or all on one), like the
   consumables wheel fills itself.
 
+### Hunter's Summon Hawk timer
+- **From:** CurseForge Immersion thread 8746533 (2026-11): the hawk lasts 18 s and the game shows its
+  remaining time under the player frame; Immersion's bar doesn't.
+- **Idea:** show the pet / totem-like buff timer on the player card.
+
+### A cursor mode for the controller
+- **From:** CurseForge core thread 100031674 (themien10, 2026-11-29): "sometimes missing a cursor mode".
+- **Idea:** a virtual mouse on a stick, as other addons have. Big; the game's gamepad cursor is
+  SmartNavigation's.
+
 ### Healer targeting on the pad
 - **From:** a thread under FiskX (pgoypqn): konoxians, Nirwel, dynari (pgu7cil) on picking
   party / raid members with the D-pad (left / right picks the group, up / down the member).
