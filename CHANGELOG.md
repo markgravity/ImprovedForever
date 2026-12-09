@@ -1,5 +1,14 @@
 # Changelog
 
+## Core 0.21.2
+
+- Changed: the item verdict can leave an item for a quest you haven't taken yet to the Junk module's new "Keep for quests to come" switch (Junk 0.8.2).
+
+## Map 0.8.1
+
+- Fixed: the peek map's markers show their tooltip on hover again and the zone names stay visible.
+- Fixed: the peek map's cursor sat off its mark, and the controller could be blocked after closing it (the game blamed another addon).
+
 ## Wheel 0.13.3
 
 - Fixed: a wheel put on a button (R3 / a combo, or any press) lost its binding after playing another character, and R3 went back to the game's ping. The binding is the account's and the wheels are each character's: a character without that wheel no longer wipes it, it only does the game's own press there.
