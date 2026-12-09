@@ -192,10 +192,18 @@ local function MapOpen()
 	return WorldMapFrame and WorldMapFrame:IsShown() or false
 end
 
+-- A tooltip of something else is up (a skill's, say): re-watching the quests fires
+-- QUEST_WATCH_LIST_CHANGED and the game closes it, so wait for it too
+local function TooltipOpen()
+	if not (GameTooltip and GameTooltip:IsShown()) then return false end
+	if IFObjectiveTrackerFrame and IFObjectiveTrackerFrame:IsMouseOver() then return false end
+	return true
+end
+
 local function AfterMap()
 	if waitingForMap then return end
 	waitingForMap = C_Timer.NewTicker(0.25, function(ticker)
-		if MapOpen() then return end
+		if MapOpen() or TooltipOpen() then return end
 		ticker:Cancel()
 		waitingForMap = nil
 		IQT.SyncWatchOrder()
@@ -204,7 +212,7 @@ end
 
 function IQT.SyncWatchOrder()
 	if IQT.padHeld or not IQT.IsActive() or InCombatLockdown() then return end
-	if MapOpen() then
+	if MapOpen() or TooltipOpen() then
 		AfterMap()
 		return
 	end

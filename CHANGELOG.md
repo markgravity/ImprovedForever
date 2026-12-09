@@ -1,5 +1,9 @@
 # Changelog
 
+## QuestTracker 0.6.8
+
+- Fixed: a tooltip you were reading (a skill's, say) closed by itself when the quest order changed on the way to a turn-in. The order now waits until the tooltip is gone.
+
 ## Core 0.21.2
 
 - Changed: the item verdict can leave an item for a quest you haven't taken yet to the Junk module's new "Keep for quests to come" switch (Junk 0.8.2).
