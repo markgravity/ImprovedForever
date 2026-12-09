@@ -396,8 +396,9 @@ function IF.MakeWheelButton(key)
 end
 
 -- Stick directions (as keys): move the sticky pick. A key going down means
--- the stick just left the middle; a key coming up means it is springing
--- back, so only a firm reading counts then.
+-- the stick just left the middle (or turned round the rim); the last key
+-- coming up means it was let go of, and is springing back along the way it
+-- pointed.
 local aim = SecureButton("ImprovedForeverRingAim")
 aim:RegisterForClicks("AnyDown", "AnyUp")
 -- (its action, when it has one, is done on the key's release whatever ActionButtonUseKeyDown says:
@@ -408,13 +409,32 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
     local ring = self:GetFrameRef("ring")
     if ring:GetAttribute("ic-waiting") then ring:RunAttribute("ic-take-pad") end
     if ring:IsShown() then
-        local pick = ring:RunAttribute("ic-pick-body", down and 0.12 or 0.5)
+        -- The directions held (as keys, "ic-aim-<key>", cleared as the ring shows): the stick is let go
+        -- of when the last one comes up, whatever its reading then
+        if button then ring:SetAttribute("ic-aim-" .. button, down or nil) end
+        local held = false
+        for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
+            if ring:GetAttribute("ic-aim-" .. key) then held = true end
+        end
+        local letGo = not down and not held
+        -- A press, or one direction of two let go (the stick turning round the rim, or a diagonal
+        -- coming back): the slot it points at now. Let go of: the stick springs back along the line it
+        -- pointed, so its reading on the way is the slot it was on, which the highlight showed (the
+        -- pick of the last key may be older: a flick that curved on its way out, or a turn round the
+        -- rim that crossed into the next slot without a key). Only after a pick this time, so a stick
+        -- already pushed as the ring opened uses nothing.
+        local pick
+        if not letGo then
+            pick = ring:RunAttribute("ic-pick-body", 0.12)
+        elseif ring:GetAttribute("ic-sticky") then
+            pick = ring:RunAttribute("ic-pick-body", 0.04)
+        end
         if pick then
             ring:SetAttribute("ic-sticky", pick)
         end
         -- "Use on release" (the Wheels settings): the stick let go of (no direction held any more), the
         -- slot it pointed at is used, as the game's own wheel does
-        if not down and not pick and (ring:GetAttribute("ic-release") or 0) == 1 then
+        if letGo and (ring:GetAttribute("ic-release") or 0) == 1 then
             local sticky = ring:GetAttribute("ic-sticky")
             if sticky then
                 local key = ring:GetAttribute("ic-active")
@@ -629,6 +649,10 @@ SecureHandlerWrapScript(close, "OnClick", close, [[
 -- ic-take-pad), and Square out of combat.
 SecureHandlerWrapScript(ring, "OnShow", ring, [[
     self:RunAttribute("ic-take-pad", true)
+    -- (no aim direction held yet: one let go of while the ring was hidden went to the game's binding)
+    for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
+        self:SetAttribute("ic-aim-" .. key, nil)
+    end
     local combat = PlayerInCombat()
     for _, modifier in ipairs(newtable("", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "CTRL-ALT-", "CTRL-ALT-SHIFT-")) do
         self:SetBindingClick(true, modifier .. "PAD2", "ImprovedForeverRingClose", "LeftButton")
