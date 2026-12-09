@@ -91,11 +91,11 @@ end
 
 -- While the ring is up this child takes the sticks, so the right stick
 -- aims without turning the camera. EnableGamePadStick takes both sticks
--- (whatever the handler returns), so the left one walks through bindings
--- instead: its directions arrive as keys (GamePadStickAxisButtons) and the
--- ring binds them to the movement actions while it's up (OnShow below). It
--- shows and hides with the ring, so the secure show / hide drives it in
--- combat too; the pad state the pick reads is unaffected.
+-- (whatever the handler returns), so the left one pauses while it is on
+-- (only while the right stick aims: aimWatch below); the left stick is not
+-- bound to movement keys (OnShow below). It shows and hides with the ring,
+-- so the secure show / hide drives it in combat too; the pad state the pick
+-- reads is unaffected.
 local stickCapture = CreateFrame("Frame", nil, ring)
 stickCapture:SetAllPoints(ring)
 if stickCapture.EnableGamePadStick then
@@ -624,9 +624,9 @@ SecureHandlerWrapScript(close, "OnClick", close, [[
     return false
 ]])
 
--- While the ring is up it owns R2, Circle, L1, R1, the D-pad and both
--- sticks' directions (the left one's walk), whatever they do otherwise (R2,
--- L1, R1: once let go, ic-take-pad), and Square out of combat.
+-- While the ring is up it owns R2, Circle, L1, R1, the D-pad and the right
+-- stick's directions, whatever they do otherwise (R2, L1, R1: once let go,
+-- ic-take-pad), and Square out of combat.
 SecureHandlerWrapScript(ring, "OnShow", ring, [[
     self:RunAttribute("ic-take-pad", true)
     local combat = PlayerInCombat()
@@ -640,14 +640,16 @@ SecureHandlerWrapScript(ring, "OnShow", ring, [[
         end
         self:SetBindingClick(true, modifier .. "PADDLEFT", "ImprovedForeverRingPage", "PADDLEFT")
         self:SetBindingClick(true, modifier .. "PADDRIGHT", "ImprovedForeverRingPage", "PADDRIGHT")
-        -- (the right stick aims; the left one walks, its sticks being taken)
+        -- (the right stick aims. The left one is not bound: it walks as the
+        -- game's own analog stick, which turns the character to face the way
+        -- it's pushed. Bound to MOVEFORWARD / MOVEBACKWARD / STRAFE* it added
+        -- keyboard moves on top of that, so a slight pull back backpedalled,
+        -- and a key still held when the ring closed lost its release (the
+        -- character kept running). The cost: it pauses while the right stick
+        -- aims, as the sticks are taken then)
         for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
             self:SetBindingClick(true, modifier .. key, "ImprovedForeverRingAim", key)
         end
-        self:SetBinding(true, modifier .. "PADLSTICKUP", "MOVEFORWARD")
-        self:SetBinding(true, modifier .. "PADLSTICKDOWN", "MOVEBACKWARD")
-        self:SetBinding(true, modifier .. "PADLSTICKLEFT", "STRAFELEFT")
-        self:SetBinding(true, modifier .. "PADLSTICKRIGHT", "STRAFERIGHT")
     end
 ]])
 SecureHandlerWrapScript(ring, "OnHide", ring, [[
