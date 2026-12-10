@@ -164,6 +164,9 @@ end
 local function HoldCamera()
     if cameraHeld then return true end
     if not IF.db then return false end
+    -- ("Keep walking while aiming" off, the Wheels settings: the sticks are taken instead, so the camera is
+    -- still, the game's least turn speed (0.1 in Forever) still turning it a little, and walking pauses)
+    if IF.db.ringKeepWalking == false then return false end
     -- (in combat unless known to be refused there: "cameraInCombat", learnt
     -- the first time it's tried in a fight)
     if IF.InCombat() and IF.db.cameraInCombat == false then return false end
@@ -1867,6 +1870,15 @@ end)
 function IF.SetRingRelease(on)
     IF.db.ringRelease = on and true or nil
     IF.ApplyRingBindings()
+end
+
+-- "Keep walking while aiming" (the Wheels settings page): on unless turned off (false kept)
+function IF.RingKeepWalking()
+    return not (IF.db and IF.db.ringKeepWalking == false)
+end
+
+function IF.SetRingKeepWalking(on)
+    if on then IF.db.ringKeepWalking = nil else IF.db.ringKeepWalking = false end
 end
 
 -- The flick's take-backs (the Wheels settings page): "r3" (R3 clicked with the stick pushed) or "l2";
