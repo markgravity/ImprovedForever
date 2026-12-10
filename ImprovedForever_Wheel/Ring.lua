@@ -1881,6 +1881,15 @@ function IF.SetRingKeepWalking(on)
     if on then IF.db.ringKeepWalking = nil else IF.db.ringKeepWalking = false end
 end
 
+IF.AddCommand("keepwalking", function(args)
+    if args[1] == "on" or args[1] == "off" then
+        if IF.InCombat() then return IF.Print("not in a fight.") end
+        IF.SetRingKeepWalking(args[1] == "on")
+    end
+    IF.Print("Keep walking while aiming: " .. (IF.RingKeepWalking() and "on (the camera turns a little)"
+        or "off (the camera still, walking paused while the stick aims)"))
+end, "on | off: walk on while a wheel's stick aims (the camera turning a little), or keep the camera still")
+
 -- The flick's take-backs (the Wheels settings page): "r3" (R3 clicked with the stick pushed) or "l2";
 -- on unless turned off (false kept, nil: on)
 function IF.RingCancelOn(which)
