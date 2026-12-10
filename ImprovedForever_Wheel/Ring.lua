@@ -133,7 +133,7 @@ local AIM_ON_SQ, AIM_OFF_SQ = 0.3 * 0.3, 0.2 * 0.2
 local capturing = false
 
 -- The camera held instead, when the game lets it: while the ring is up the
--- pad's turn speeds (GamePadCameraYawSpeed / PitchSpeed) are 0, so the right
+-- pad's turn speeds (GamePadCameraYawSpeed / PitchSpeed) are 0 or near it, so the right
 -- stick aims without turning the camera and the sticks are never taken: the
 -- left one walks on, with no pause while aiming nor when the click that opens
 -- the ring tips the right stick. Their values wait in IF.db.cameraSaved (put
@@ -141,6 +141,10 @@ local capturing = false
 -- say), or combat starting while held (its restore could be refused then):
 -- the sticks are taken, as before.
 local CAMERA_CVARS = { "GamePadCameraYawSpeed", "GamePadCameraPitchSpeed" }
+-- The turn speeds tried, in order: the game refuses a value under its own bound (its settings'
+-- sliders go from 0.5) and keeps the old one, so 0 may never take. A speed this low (at most a
+-- thirteenth of the default 1.3) leaves the camera all but still
+local HOLD_VALUES = { "0", "0.01", "0.1" }
 local cameraHeld = false
 
 local function ReleaseCamera()
@@ -170,7 +174,14 @@ local function HoldCamera()
     IF.db.cameraSaved = saved
     cameraHeld = true
     for _, name in ipairs(CAMERA_CVARS) do
-        if not SetCVarSafe(name, "0") or tonumber(GetCVarSafe(name)) ~= 0 then
+        local held
+        for _, value in ipairs(HOLD_VALUES) do
+            if SetCVarSafe(name, value) and tonumber(GetCVarSafe(name)) == tonumber(value) then
+                held = true
+                break
+            end
+        end
+        if not held then
             ReleaseCamera()
             if IF.InCombat() then IF.db.cameraInCombat = false end
             return false
