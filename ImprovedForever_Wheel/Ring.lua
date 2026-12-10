@@ -312,6 +312,20 @@ ring:SetAttribute("ic-pick-body", [[
     end
     return best
 ]])
+-- How far the stronger stick is out (its length squared): told apart from
+-- ic-pick-body's nil, a stick back near the middle from one out in a gap
+ring:SetAttribute("ic-stick-reach", [[
+    local state = GetGamePadState()
+    local sticks = state and state.sticks
+    local lengthSq = 0
+    for _, attribute in ipairs(newtable("ic-stick", "ic-stick2")) do
+        local stick = sticks and sticks[self:GetAttribute(attribute) or 0]
+        if stick and stick.x and stick.y and stick.x * stick.x + stick.y * stick.y > lengthSq then
+            lengthSq = stick.x * stick.x + stick.y * stick.y
+        end
+    end
+    return lengthSq
+]])
 
 -- Shared by the snippets: put R2 (use), L2 (close: the left hand's, the
 -- right thumb being on the stick), L1 and R1 (wheels) on the ring's
@@ -570,7 +584,8 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
         for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
             if ring:GetAttribute("ic-aim-" .. key) then held = true end
         end
-        local letGo = not down and (not held or not ring:RunAttribute("ic-pick-body", 0.5))
+        -- (by its reach, not by a pick: out in a gap's middle it points at no slot but isn't let go of)
+        local letGo = not down and (not held or ring:RunAttribute("ic-stick-reach") < 0.5)
         -- A press, or one direction of two let go (the stick turning round the rim, or a diagonal
         -- coming back): the slot it points at now. Let go of: the stick springs back along the line it
         -- pointed, so its reading on the way is the slot it was on, which the highlight showed (the
@@ -582,7 +597,16 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
         -- as the ring opened (or tipped by R3) uses nothing.
         local pick
         if not letGo then
-            if not clicking then pick = ring:RunAttribute("ic-pick-body", 0.12) end
+            if not clicking then
+                pick = ring:RunAttribute("ic-pick-body", 0.12)
+                -- Out past half way and in a gap's middle (no slot within 35 degrees): nothing picked. The
+                -- slot it went past on its way there (a flick that curved out, a turn round the rim) is
+                -- dropped, so it isn't used when the stick is let go of there
+                if not pick and ring:RunAttribute("ic-stick-reach") >= 0.25 then
+                    ring:SetAttribute("ic-sticky", nil)
+                    ring:SetAttribute("ic-out", nil)
+                end
+            end
         elseif ring:GetAttribute("ic-aimed") then
             local stick = state and state.sticks and state.sticks[ring:GetAttribute("ic-stick") or 0]
             local x, y = stick and stick.x or 0, stick and stick.y or 0
