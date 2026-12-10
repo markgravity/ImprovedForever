@@ -1,7 +1,9 @@
 -- R3 rings. Press R3 (optionally holding L1/L2/R1/R2) to open a ring, point
 -- at a slot with the right stick (the pick stays when it springs back; the
 -- left stick still walks, as with the native radial) or step with the
--- D-pad, then press R2 to use it. Circle closes. L1/R1 switch wheels,
+-- D-pad, then press R2 to use it. Circle or L2 closes, and so does clicking
+-- R3 with the stick still pushed (a flick held on a slot, let go of
+-- nothing, "Use on release" on). L1/R1 switch wheels,
 -- D-pad left / right its pages: every ring is cut into pages of eight, like
 -- Forever's native radial menu (GamepadRadial), whose art and layout the
 -- ring copies. Square (out of combat) puts the picked slot on the crossbar
@@ -297,12 +299,13 @@ ring:SetAttribute("ic-pick-body", [[
     return best
 ]])
 
--- Shared by the snippets: put R2 (use), L1 and R1 (wheels) on the ring's
+-- Shared by the snippets: put R2 (use), L2 (close: the left hand's, the
+-- right thumb being on the stick), L1 and R1 (wheels) on the ring's
 -- buttons. One still held (the combo that opened it: R1 + R3) is taken only
 -- once let go: a key's release goes where its binding points by then, and
 -- the game's own binding, which got the press, must get it too or it stays
 -- down (the crossbar's page, a targeting modifier). `opening`: check all
--- three; else only those still waiting.
+-- four; else only those still waiting.
 ring:SetAttribute("ic-take-pad", [[
     local opening = ...
     if not self:IsShown() then
@@ -311,7 +314,7 @@ ring:SetAttribute("ic-take-pad", [[
     local state = GetGamePadState()
     local buttons = state and state.buttons
     local waiting = false
-    for _, key in ipairs(newtable("PADRTRIGGER", "PADLSHOULDER", "PADRSHOULDER")) do
+    for _, key in ipairs(newtable("PADRTRIGGER", "PADLTRIGGER", "PADLSHOULDER", "PADRSHOULDER")) do
         if opening or self:GetAttribute("ic-wait-" .. key) then
             local index = self:GetAttribute("ic-btn-" .. key)
             if buttons and index and buttons[index] then
@@ -319,8 +322,11 @@ ring:SetAttribute("ic-take-pad", [[
                 waiting = true
             else
                 self:SetAttribute("ic-wait-" .. key, nil)
-                local target = key == "PADRTRIGGER" and "ImprovedForeverRingUse" or "ImprovedForeverRingPage"
-                local click = key == "PADRTRIGGER" and "LeftButton" or key
+                -- (L2 closes on its press; its release then goes to the game's crossbar modifier, which
+                -- is let go of already)
+                local target = (key == "PADRTRIGGER" and "ImprovedForeverRingUse")
+                    or (key == "PADLTRIGGER" and "ImprovedForeverRingClose") or "ImprovedForeverRingPage"
+                local click = (key == "PADRTRIGGER" or key == "PADLTRIGGER") and "LeftButton" or key
                 for _, modifier in ipairs(newtable("", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "CTRL-ALT-", "CTRL-ALT-SHIFT-")) do
                     self:SetBindingClick(true, modifier .. key, target, click)
                 end
@@ -331,9 +337,12 @@ ring:SetAttribute("ic-take-pad", [[
 ]])
 
 -- R3: open the ring for the held combo. It stays up until R2 uses a slot
--- or Circle closes it. R3 again while it's up, the same combo held (a
--- double click), uses the wheel's most recent action (RecentSlot.lua) and
--- closes it; with another combo held it does nothing. It acts on the press
+-- or Circle / L2 closes it. R3 again while it's up with the stick pushed
+-- closes it, nothing used: a flick held on a slot, taken back (the thumb is
+-- on the stick, Circle out of its reach). With the stick in the middle and
+-- the same combo held (a double click), it uses the wheel's most recent
+-- action (RecentSlot.lua) and closes it; with another combo held it does
+-- nothing. It acts on the press
 -- or the release, as action buttons do (ActionButtonUseKeyDown).
 local trigger = SecureButton("ImprovedForeverRingTrigger")
 trigger:RegisterForClicks("AnyDown", "AnyUp")
@@ -371,6 +380,13 @@ SecureHandlerWrapScript(trigger, "OnClick", trigger, [[
     local combo = single or "R3"
     if ring:IsShown() then
         self:SetAttribute("ic-mode", nil)
+        -- (the stick out past half way: a flick held, taken back. The click itself tips a stick in the
+        -- middle far less than that)
+        local stick = state and state.sticks and state.sticks[ring:GetAttribute("ic-stick") or 0]
+        if stick and stick.x and stick.y and stick.x * stick.x + stick.y * stick.y >= 0.25 then
+            ring:Hide()
+            return false
+        end
         local wheel = ring:GetAttribute((ring:GetAttribute("ic-active") or "") .. "-wheel")
         local actionType = wheel and self:GetAttribute("ic-combo-" .. combo) == wheel
             and ring:GetAttribute("recent-" .. wheel .. "-type")
@@ -764,7 +780,7 @@ bind:SetScript("OnClick", function()
     if IF.RingBindPicked then IF.RingBindPicked() end
 end)
 
--- Circle: close.
+-- Circle and L2: close.
 local close = SecureButton("ImprovedForeverRingClose")
 close:RegisterForClicks("AnyDown")
 SecureHandlerWrapScript(close, "OnClick", close, [[
@@ -772,9 +788,9 @@ SecureHandlerWrapScript(close, "OnClick", close, [[
     return false
 ]])
 
--- While the ring is up it owns R2, Circle, L1, R1, the D-pad and the right
--- stick's directions, whatever they do otherwise (R2, L1, R1: once let go,
--- ic-take-pad), and Square out of combat.
+-- While the ring is up it owns R2, L2, Circle, L1, R1, the D-pad and the
+-- right stick's directions, whatever they do otherwise (R2, L2, L1, R1: once
+-- let go, ic-take-pad), and Square out of combat.
 SecureHandlerWrapScript(ring, "OnShow", ring, [[
     self:RunAttribute("ic-take-pad", true)
     -- (no aim direction held yet: one let go of while the ring was hidden went to the game's binding)
@@ -946,7 +962,7 @@ local function SetPrompts(pages, canBind, upDown)
     local bindLabel = _G.CONTEXT_ACTION_LABEL_BIND_TO_GAMEPAD_ACTION_BAR or "Bind"
     prompts:SetText(Glyph("RT") .. " Use      "
         .. (promptBind and (Glyph("X") .. " " .. (promptBind == true and bindLabel or promptBind) .. "      ") or "")
-        .. Glyph("B") .. " Close"
+        .. Glyph("B") .. " " .. Glyph("LT") .. " Close"
         .. (promptPages and ("      " .. Glyph("DPAD_LR") .. " Page") or "")
         .. (promptUpDown and ("      " .. Glyph("DPAD_UD") .. " " .. promptUpDown) or ""))
 end
