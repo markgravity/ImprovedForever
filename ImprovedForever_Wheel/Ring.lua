@@ -1,9 +1,9 @@
 -- R3 rings. Press R3 (optionally holding L1/L2/R1/R2) to open a ring, point
 -- at a slot with the right stick (the pick stays when it springs back; the
 -- left stick still walks, as with the native radial) or step with the
--- D-pad, then press R2 to use it. Circle or L2 closes, and so does clicking
+-- D-pad, then press R2 to use it. Circle closes, and so do L2 and clicking
 -- R3 with the stick still pushed (a flick held on a slot, let go of
--- nothing, "Use on release" on). L1/R1 switch wheels,
+-- nothing, "Use on release" on), each a Wheels setting. L1/R1 switch wheels,
 -- D-pad left / right its pages: every ring is cut into pages of eight, like
 -- Forever's native radial menu (GamepadRadial), whose art and layout the
 -- ring copies. Square (out of combat) puts the picked slot on the crossbar
@@ -314,7 +314,10 @@ ring:SetAttribute("ic-take-pad", [[
     local state = GetGamePadState()
     local buttons = state and state.buttons
     local waiting = false
-    for _, key in ipairs(newtable("PADRTRIGGER", "PADLTRIGGER", "PADLSHOULDER", "PADRSHOULDER")) do
+    local keys = newtable("PADRTRIGGER", "PADLSHOULDER", "PADRSHOULDER")
+    -- (L2 only with its Wheels setting on: "ic-cancel-l2")
+    if self:GetAttribute("ic-cancel-l2") == 1 then keys[#keys + 1] = "PADLTRIGGER" end
+    for _, key in ipairs(keys) do
         if opening or self:GetAttribute("ic-wait-" .. key) then
             local index = self:GetAttribute("ic-btn-" .. key)
             if buttons and index and buttons[index] then
@@ -383,7 +386,8 @@ SecureHandlerWrapScript(trigger, "OnClick", trigger, [[
         -- (the stick out past half way: a flick held, taken back. The click itself tips a stick in the
         -- middle far less than that)
         local stick = state and state.sticks and state.sticks[ring:GetAttribute("ic-stick") or 0]
-        if stick and stick.x and stick.y and stick.x * stick.x + stick.y * stick.y >= 0.25 then
+        if ring:GetAttribute("ic-cancel-r3") == 1 and stick and stick.x and stick.y
+                and stick.x * stick.x + stick.y * stick.y >= 0.25 then
             ring:Hide()
             return false
         end
@@ -962,7 +966,7 @@ local function SetPrompts(pages, canBind, upDown)
     local bindLabel = _G.CONTEXT_ACTION_LABEL_BIND_TO_GAMEPAD_ACTION_BAR or "Bind"
     prompts:SetText(Glyph("RT") .. " Use      "
         .. (promptBind and (Glyph("X") .. " " .. (promptBind == true and bindLabel or promptBind) .. "      ") or "")
-        .. Glyph("B") .. " " .. Glyph("LT") .. " Close"
+        .. Glyph("B") .. ((IF.db and IF.db.ringCancelL2 ~= false) and (" " .. Glyph("LT")) or "") .. " Close"
         .. (promptPages and ("      " .. Glyph("DPAD_LR") .. " Page") or "")
         .. (promptUpDown and ("      " .. Glyph("DPAD_UD") .. " " .. promptUpDown) or ""))
 end
@@ -1684,6 +1688,10 @@ function IF.ApplyRingBindings()
     trigger:SetAttribute("ic-keydown", use:GetAttribute("ic-keydown"))
     -- "Use on release" (the Wheels settings): a slot is used when the stick is let go of; R2 closes the wheel
     ring:SetAttribute("ic-release", IF.db and IF.db.ringRelease and 1 or 0)
+    -- Taking a flick back (the Wheels settings, each on unless turned off): R3 clicked with the stick still
+    -- pushed, and L2, close the wheel
+    ring:SetAttribute("ic-cancel-r3", (IF.db and IF.db.ringCancelR3 == false) and 0 or 1)
+    ring:SetAttribute("ic-cancel-l2", (IF.db and IF.db.ringCancelL2 == false) and 0 or 1)
     -- The key prefixes R3 reaches us under for a combo with a ring: the
     -- modifier its held button makes (GamePadEmulate*), or none (R3 alone,
     -- or held with a button that isn't one). Only those are taken: the rest
@@ -1858,5 +1866,18 @@ end)
 -- The "Use on release" setting (the Wheels settings page)
 function IF.SetRingRelease(on)
     IF.db.ringRelease = on and true or nil
+    IF.ApplyRingBindings()
+end
+
+-- The flick's take-backs (the Wheels settings page): "r3" (R3 clicked with the stick pushed) or "l2";
+-- on unless turned off (false kept, nil: on)
+function IF.RingCancelOn(which)
+    local key = which == "l2" and "ringCancelL2" or "ringCancelR3"
+    return not (IF.db and IF.db[key] == false)
+end
+
+function IF.SetRingCancel(which, on)
+    local key = which == "l2" and "ringCancelL2" or "ringCancelR3"
+    if on then IF.db[key] = nil else IF.db[key] = false end
     IF.ApplyRingBindings()
 end
