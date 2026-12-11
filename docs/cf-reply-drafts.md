@@ -133,15 +133,15 @@ All show mergeable / clean against main (GitHub, 12-11). None merged, none teste
 
 ### Ping (R3), 2 threads
 
-Our old advice ("set them to Native in the Wheels tab") is wrong: the tab has no such option. The command below does it. Read from the code, not tested in game.
+Our old advice ("set them to Native in the Wheels tab") is wrong: the tab has no such option. The commands below do it. This comes from reading the code and is not tested in game; it may not be the only cause (a wheel on L2 / R2 also takes the ping if the game does not treat that trigger as a modifier).
 
 **1. user_2ugft25k446b3bdk** (thread 100075153, sent a report today, L2/R2 wheels, still no ping)
 
-> @user_2ugft25k446b3bdk Thanks for the report, and sorry, there is no "Native" choice in the Wheels tab. A wheel on R3 alone, L1 + R3 or R1 + R3 takes the ping away, and L1 and R1 have wheels by default. Please type these one at a time: /if ring R3 native, /if ring L1 native, /if ring R1 native. Then try R3. If it still does not ping, tell me.
+> @user_2ugft25k446b3bdk Thanks for the report. Sorry, the Wheels tab has no "Native" choice. Please try this: a wheel on R3 alone, L1 + R3 or R1 + R3 takes the ping away, and L1 and R1 get wheels by default. Type these one at a time: /if ring R3 native, /if ring L1 native, /if ring R1 native. Then try R3. If it still does not ping, tell me which buttons open a wheel and what this prints: /dump GetCVar("GamePadEmulateShift"), GetCVar("GamePadEmulateCtrl"), GetCVar("GamePadEmulateAlt")
 
 **2. SaltyBob** (thread 8692823, could not find "Native")
 
-> @SaltyBob Sorry, my last answer was unclear: there is no "Native" choice in that window. L1 and R1 have wheels by default, and those take the ping. Please type these one at a time: /if ring R3 native, /if ring L1 native, /if ring R1 native. Then R3 should ping again. Tell me if it does not.
+> @SaltyBob Sorry, my last answer was unclear: that window has no "Native" choice. L1 and R1 get wheels by default, and those can take the ping. Please try these, one at a time: /if ring R3 native, /if ring L1 native, /if ring R1 native. If R3 still does not ping after that, tell me which buttons open a wheel.
 
 ### Questions never answered, 5 threads
 
