@@ -129,7 +129,7 @@ All show mergeable / clean against main (GitHub, 12-11). None merged, none teste
 | #54 | Bindings: a row per press | - | |
 | #56 | Map: first peek closes on release | - | Small |
 
-## Older threads: 16 replies, not posted yet (2026-12-11)
+## Older threads: 16 replies, all posted 2026-12-11 (owner OK)
 
 ### Ping (R3), 2 threads
 

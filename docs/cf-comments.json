@@ -378,10 +378,10 @@
   "status": "fixed"
  },
  "100075153": {
-  "date": "2026-12-09",
-  "note": "replied 0.13.3",
+  "date": "2026-12-11",
+  "note": "replied: /if ring native workaround, asked emulate CVars; R3 ping bug open",
   "project": "improved-forever",
-  "seen": 100095063,
+  "seen": 100107184,
   "status": "noted"
  },
  "100076278": {
@@ -461,6 +461,20 @@
   "seen": 8613081,
   "status": "resolved"
  },
+ "8634739": {
+  "date": "2026-12-11",
+  "note": "answered: bind face buttons in Bindings tab",
+  "project": "improved-forever",
+  "seen": 100107189,
+  "status": "resolved"
+ },
+ "8636175": {
+  "date": "2026-12-11",
+  "note": "asked what fails on ROG Ally X",
+  "project": "improved-forever",
+  "seen": 100107188,
+  "status": "noted"
+ },
  "8642029": {
   "date": "2026-12-11",
   "note": "thanks",
@@ -475,6 +489,13 @@
   "seen": 8642423,
   "status": "ignore"
  },
+ "8645846": {
+  "date": "2026-12-11",
+  "note": "answered: Immersion moves player frame",
+  "project": "improved-forever",
+  "seen": 100107190,
+  "status": "resolved"
+ },
  "8646112": {
   "date": "2026-12-11",
   "note": "old request list, partly shipped, continued in thread 8693345; no reply",
@@ -482,12 +503,40 @@
   "seen": 8670464,
   "status": "noted"
  },
+ "8646232": {
+  "date": "2026-12-11",
+  "note": "answered: keep game gamepad UI on",
+  "project": "improved-forever",
+  "seen": 100107187,
+  "status": "resolved"
+ },
  "8649281": {
   "date": "2026-11-17",
   "note": "wheel size slider shipped in Wheel 0.11.0, they thanked us",
   "project": "improved-forever-wheel",
   "seen": 8675467,
   "status": "resolved"
+ },
+ "8656428": {
+  "date": "2026-12-11",
+  "note": "answered: out of range greys out / Action bar off",
+  "project": "improved-forever-immersion",
+  "seen": 100107192,
+  "status": "resolved"
+ },
+ "8660019": {
+  "date": "2026-12-11",
+  "note": "told: Action bar right/up sliders",
+  "project": "improved-forever-immersion",
+  "seen": 100107203,
+  "status": "resolved"
+ },
+ "8661013": {
+  "date": "2026-12-11",
+  "note": "asked if Sell list highlight still sticks",
+  "project": "improved-forever",
+  "seen": 100107194,
+  "status": "noted"
  },
  "8663466": {
   "date": "2026-11-17",
@@ -538,12 +587,26 @@
   "seen": 8734847,
   "status": "resolved"
  },
+ "8673464": {
+  "date": "2026-12-11",
+  "note": "told: action bar move/resize, or off",
+  "project": "improved-forever-immersion",
+  "seen": 100107202,
+  "status": "resolved"
+ },
  "8673636": {
   "date": "2026-11-17",
   "note": "player comment about the Party casting idea, nothing asked",
   "project": "improved-forever",
   "seen": 8681191,
   "status": "ignore"
+ },
+ "8674828": {
+  "date": "2026-12-11",
+  "note": "told: combo points + raid markers shipped",
+  "project": "improved-forever-immersion",
+  "seen": 100107200,
+  "status": "resolved"
  },
  "8676474": {
   "date": "2026-11-17",
@@ -558,6 +621,13 @@
   "project": "improved-forever-immersion",
   "seen": 8679608,
   "status": "resolved"
+ },
+ "8678195": {
+  "date": "2026-12-11",
+  "note": "performance noted, suggested Player card and ring off",
+  "project": "improved-forever-immersion",
+  "seen": 100107197,
+  "status": "noted"
  },
  "8678467": {
   "date": "2026-11-17",
@@ -700,17 +770,17 @@
   "status": "noted"
  },
  "8692823": {
-  "date": "2026-11-17",
-  "note": "R3 ping",
+  "date": "2026-12-11",
+  "note": "replied: /if ring native workaround; R3 ping bug open",
   "project": "improved-forever-wheel",
-  "seen": 8733402,
-  "status": "resolved"
+  "seen": 100107186,
+  "status": "noted"
  },
  "8693345": {
-  "date": "2026-11-17",
-  "note": "nameplate distance; red line in melee range next update",
+  "date": "2026-12-11",
+  "note": "wish: melee range colour, distance number",
   "project": "improved-forever-immersion",
-  "seen": 8734863,
+  "seen": 100107208,
   "status": "noted"
  },
  "8693942": {
@@ -777,10 +847,10 @@
   "status": "noted"
  },
  "8707613": {
-  "date": "2026-11-17",
-  "note": "asked: quest, tracker, version",
+  "date": "2026-12-11",
+  "note": "asked if still on Quest Tracker 0.6.8, pad or mouse",
   "project": "improved-forever-quest-tracker",
-  "seen": 8734851,
+  "seen": 100107199,
   "status": "noted"
  },
  "8707782": {
@@ -854,11 +924,11 @@
   "status": "resolved"
  },
  "8715630": {
-  "date": "2026-11-17",
-  "note": "Xbox: /if buttons xbox",
+  "date": "2026-12-11",
+  "note": "wish: Xbox choice on setup screen",
   "project": "improved-forever",
-  "seen": 8733397,
-  "status": "resolved"
+  "seen": 100107205,
+  "status": "noted"
  },
  "8715957": {
   "date": "2026-11-17",
@@ -882,10 +952,10 @@
   "status": "resolved"
  },
  "8718316": {
-  "date": "2026-11-17",
-  "note": "more customization; line thickness sliders next update",
+  "date": "2026-12-11",
+  "note": "wish: quest card options; asked resolution + UI scale",
   "project": "improved-forever-immersion",
-  "seen": 8734862,
+  "seen": 100107206,
   "status": "noted"
  },
  "8718662": {
