@@ -454,6 +454,34 @@
   "seen": 100106264,
   "status": "noted"
  },
+ "8565035": {
+  "date": "2026-12-11",
+  "note": "player apologised, no issue left",
+  "project": "improved-forever",
+  "seen": 8613081,
+  "status": "resolved"
+ },
+ "8642029": {
+  "date": "2026-12-11",
+  "note": "thanks",
+  "project": "improved-forever",
+  "seen": 8642029,
+  "status": "resolved"
+ },
+ "8642423": {
+  "date": "2026-12-11",
+  "note": "insult, no question",
+  "project": "improved-forever",
+  "seen": 8642423,
+  "status": "ignore"
+ },
+ "8646112": {
+  "date": "2026-12-11",
+  "note": "old request list, partly shipped, continued in thread 8693345; no reply",
+  "project": "improved-forever-immersion",
+  "seen": 8670464,
+  "status": "noted"
+ },
  "8649281": {
   "date": "2026-11-17",
   "note": "wheel size slider shipped in Wheel 0.11.0, they thanked us",
@@ -475,12 +503,26 @@
   "seen": 8733405,
   "status": "resolved"
  },
+ "8664646": {
+  "date": "2026-12-11",
+  "note": "player solved it (other bag addon)",
+  "project": "improved-forever",
+  "seen": 8675487,
+  "status": "resolved"
+ },
  "8665086": {
   "date": "2026-11-17",
   "note": "Use on release exists (Wheel 0.13.0)",
   "project": "improved-forever-wheel",
   "seen": 8665086,
   "status": "resolved"
+ },
+ "8666188": {
+  "date": "2026-12-11",
+  "note": "chatter between players",
+  "project": "improved-forever",
+  "seen": 8667138,
+  "status": "ignore"
  },
  "8669934": {
   "date": "2026-11-17",
@@ -508,6 +550,13 @@
   "note": "R3 ping workaround given, they confirmed",
   "project": "improved-forever",
   "seen": 8679986,
+  "status": "resolved"
+ },
+ "8677529": {
+  "date": "2026-12-11",
+  "note": "thanks, action bar style shipped",
+  "project": "improved-forever-immersion",
+  "seen": 8679608,
   "status": "resolved"
  },
  "8678467": {
@@ -573,6 +622,13 @@
   "seen": 8733447,
   "status": "noted"
  },
+ "8683359": {
+  "date": "2026-12-11",
+  "note": "player confirms fixed",
+  "project": "improved-forever",
+  "seen": 8752489,
+  "status": "resolved"
+ },
  "8684113": {
   "date": "2026-11-17",
   "note": "praise",
@@ -637,11 +693,11 @@
   "status": "resolved"
  },
  "8691169": {
-  "date": "2026-11-17",
-  "note": "R3 ping",
+  "date": "2026-12-11",
+  "note": "replied: update to Core 0.21.3, tell us if still pings",
   "project": "improved-forever-wheel",
-  "seen": 8733403,
-  "status": "resolved"
+  "seen": 100106723,
+  "status": "noted"
  },
  "8692823": {
   "date": "2026-11-17",
@@ -714,11 +770,11 @@
   "status": "resolved"
  },
  "8702256": {
-  "date": "2026-11-17",
-  "note": "Wheel is pad-only by design",
+  "date": "2026-12-11",
+  "note": "wish: clickable wheel for Steam Deck trackpad; no reply",
   "project": "improved-forever-wheel",
-  "seen": 8733464,
-  "status": "resolved"
+  "seen": 8750349,
+  "status": "noted"
  },
  "8707613": {
   "date": "2026-11-17",
@@ -945,10 +1001,10 @@
   "status": "noted"
  },
  "8733747": {
-  "date": "2026-11-17",
-  "note": "released 2026-11-17, told the player",
+  "date": "2026-12-11",
+  "note": "thanks after release",
   "project": "improved-forever",
-  "seen": 8734950,
+  "seen": 8741425,
   "status": "resolved"
  },
  "8734887": {

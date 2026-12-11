@@ -41,7 +41,7 @@ Posted:
 
 > @Frampton1337 Core 0.21.3 is out: you can now pick L2 and R3 in either order. (A correction to my last message: the old version did not save a wrong combo, it refused it when R3 was picked first.) Please update, bind it again and tell me if it still pings.
 
-**Not posted, needs the owner's OK**: GooseZA, thread 8691169 (Wheel), probably the same bind bug.
+**Posted 2026-12-11** (comment 100106723): GooseZA, thread 8691169 (Wheel), probably the same bind bug.
 
 > @GooseZA Core 0.21.3 is out and fixes a binding bug: with the controller, picking R3 before L2 or R2 was refused. Please update and bind again. If it still only pings or won't take the bind, tell me.
 
@@ -128,3 +128,81 @@ All show mergeable / clean against main (GitHub, 12-11). None merged, none teste
 | #53 | Bindings: unbind every rank, cast the bound rank | - | |
 | #54 | Bindings: a row per press | - | |
 | #56 | Map: first peek closes on release | - | Small |
+
+## Older threads: 16 replies, not posted yet (2026-12-11)
+
+### Ping (R3), 2 threads
+
+Our old advice ("set them to Native in the Wheels tab") is wrong: the tab has no such option. The command below does it. Read from the code, not tested in game.
+
+**1. user_2ugft25k446b3bdk** (thread 100075153, sent a report today, L2/R2 wheels, still no ping)
+
+> @user_2ugft25k446b3bdk Thanks for the report, and sorry, there is no "Native" choice in the Wheels tab. A wheel on R3 alone, L1 + R3 or R1 + R3 takes the ping away, and L1 and R1 have wheels by default. Please type these one at a time: /if ring R3 native, /if ring L1 native, /if ring R1 native. Then try R3. If it still does not ping, tell me.
+
+**2. SaltyBob** (thread 8692823, could not find "Native")
+
+> @SaltyBob Sorry, my last answer was unclear: there is no "Native" choice in that window. L1 and R1 have wheels by default, and those take the ping. Please type these one at a time: /if ring R3 native, /if ring L1 native, /if ring R1 native. Then R3 should ping again. Tell me if it does not.
+
+### Questions never answered, 5 threads
+
+**3. Simzelp** (8646232: should Blizzard's gamepad UI be on?)
+
+> @Simzelp Yes, keep the game's gamepad UI on. The addon is built on top of it, and with it off the action bar shows keyboard numbers.
+
+**4. selroyjenkin** (8636175: Asus ROG Ally X)
+
+> @selroyjenkin Thanks! The addon works on top of the game's own controller support, so the game has to see the controller first. What goes wrong on your Ally X: no input at all, wrong buttons, or wrong button pictures? For Xbox pictures, type /if buttons xbox.
+
+**5. Justice__Owen** (8634739: spells on A B X Y without a trigger?)
+
+> @Justice__Owen Yes. In the Bindings tab you can put a spell on A, B, X or Y alone. That button then casts it instead of what it did before.
+
+**6. Mhiaxxa** (8645846: move the player frame)
+
+> @Mhiaxxa Thanks! The Immersion module can do this now: in the Immersion tab you can move and resize the player frame.
+
+**7. Penguinturd17** (8656428: range indicator on spells)
+
+> @Penguinturd17 Thanks! In the current Immersion version an action out of range greys out on the action bar. If you prefer the game's own bar, turn off "Action bar" in the Immersion tab.
+
+### Waiting on us after they answered, 3 threads
+
+**8. bknie1** (8661013: highlight stays in the auction Sell list)
+
+> @bknie1 Sorry for the late answer. The auction module has had several updates since. Does the highlight still stick in the Sell list on the latest version?
+
+**9. LunarWhaler** (8678195: frame rate drop, MSI GE76 laptop)
+
+> @LunarWhaler Sorry for the late answer, and thanks for narrowing it down to the player frame. I have noted it. You can turn off "Player card and ring" alone in the Immersion tab and keep the rest.
+
+**10. RaluRules** (8707613: cannot use quest items from the tracker)
+
+> @RaluRules Sorry for the late answer. Does it still happen on Quest Tracker 0.6.8? If so, tell me whether it fails with the controller, the mouse, or both.
+
+### Features that shipped, 3 threads
+
+**11. goblineer** (8674828: combo points, raid markers)
+
+> @goblineer Both are in Immersion now: combo points on the target and its nameplate, and raid markers on the nameplates and the target header.
+
+**12. user_mmvs2opwwfwspi4q12618** (8673464: move / scale the action bar, full hotbar)
+
+> @user_mmvs2opwwfwspi4q12618 You can now move and resize the action bar in the Immersion tab. For your full hotbar, turn off "Action bar" there and the game's own bar is used.
+
+**13. kenisamsbe** (8660019: action bar in the middle, 2560x1440)
+
+> @kenisamsbe You can move it now: in the Immersion tab use "Action bar: right" (a minus moves it left) and "Action bar: up" to put it in the middle.
+
+### New requests, 3 threads
+
+**14. SleepyGarry_** (8715630: Xbox choice on the setup screen)
+
+> @SleepyGarry_ Good idea, noted. Until then /if buttons xbox does it.
+
+**15. user_0ljuqbqh06o5ijcy** (8718316: quest card options, only 1-2 quests shown)
+
+> @user_0ljuqbqh06o5ijcy Noted: font size, quest count and background for the quest cards. For the 1-2 quests: what resolution and UI scale do you use?
+
+**16. Justice__Owen** (8693345: another colour for melee range, distance number)
+
+> @Justice__Owen Noted: a colour choice for the melee range line, and the distance number on both the header and the nameplate with a switch for each.
