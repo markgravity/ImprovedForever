@@ -53,9 +53,9 @@ Feature, not built. Recorded in `docs/feature-requests.md`.
 
 ## 7. 8712792, Wheel: "Use on release" works half the time (Jenyku)
 
-Finding: covered by PR #49 (flick picks where the stick pointed, no more stuck open, fast flicks). Send after it ships.
+Finding: covered by PR #49 (flick picks where the stick pointed, no more stuck open, fast flicks). Text changed when posting: #49 is not merged, so the reply no longer promises the next update.
 
-> @Jenyku The next Wheel update has fixes for flicking: fast flicks and flicks that left the wheel open should now cast the spell you pointed at. Please update when it's out and tell me if it still misses.
+> @Jenyku We have a fix for flicking waiting for review: it's for fast flicks and flicks that left the wheel open. It isn't released yet; once a Wheel update with it is out, please try it and tell me if it still misses.
 
 ## 8. 8708941, Wheel: icon changes but no wheel (user_1nez5zkj1o7c5z7s)
 

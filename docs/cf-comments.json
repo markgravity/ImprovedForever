@@ -7,10 +7,10 @@
   "status": "ignore"
  },
  "100001879": {
-  "date": "2026-12-09",
-  "note": "Core 0.21.1; asked info",
+  "date": "2026-12-11",
+  "note": "replied: asked class + version",
   "project": "improved-forever",
-  "seen": 100095131,
+  "seen": 100106282,
   "status": "noted"
  },
  "100002132": {
@@ -91,11 +91,11 @@
   "status": "resolved"
  },
  "100007722": {
-  "date": "2026-12-09",
-  "note": "old report / praise / blamed other addon",
+  "date": "2026-12-11",
+  "note": "replied: turn parts off, say which",
   "project": "improved-forever-immersion",
-  "seen": 100017684,
-  "status": "ignore"
+  "seen": 100106292,
+  "status": "noted"
  },
  "100007748": {
   "date": "2026-11-28",
@@ -316,9 +316,9 @@
  },
  "100061457": {
   "date": "2026-12-11",
-  "note": "bind order fixed on branch fix/cf-comments-1211 (Core 0.21.3); reply draft not posted",
+  "note": "replied with workaround; fix in Core 0.21.3, tell them on release",
   "project": "improved-forever-wheel",
-  "seen": 100095250,
+  "seen": 100106267,
   "status": "fixed"
  },
  "100062336": {
@@ -406,11 +406,11 @@
   "status": "noted"
  },
  "100080222": {
-  "date": "2026-12-07",
-  "note": "fixed in Immersion 0.15.0, told player",
+  "date": "2026-12-11",
+  "note": "replied: reinstall + /if report",
   "project": "improved-forever-immersion",
-  "seen": 100082356,
-  "status": "resolved"
+  "seen": 100106262,
+  "status": "noted"
  },
  "100083921": {
   "date": "2026-12-09",
@@ -427,17 +427,31 @@
   "status": "resolved"
  },
  "100088551": {
-  "date": "2026-12-09",
-  "note": "asked details",
+  "date": "2026-12-11",
+  "note": "replied: asked if 'task added' shows",
   "project": "improved-forever-auction",
-  "seen": 100095064,
+  "seen": 100106266,
   "status": "noted"
  },
  "100092270": {
-  "date": "2026-12-09",
-  "note": "replied",
+  "date": "2026-12-11",
+  "note": "replied: turn off Square always attacks",
   "project": "improved-forever",
-  "seen": 100095061,
+  "seen": 100106269,
+  "status": "noted"
+ },
+ "100096458": {
+  "date": "2026-12-11",
+  "note": "replied: global search on the list",
+  "project": "improved-forever-auction",
+  "seen": 100106272,
+  "status": "noted"
+ },
+ "100101709": {
+  "date": "2026-12-11",
+  "note": "replied: try Scan on open off",
+  "project": "improved-forever-auction",
+  "seen": 100106264,
   "status": "noted"
  },
  "8649281": {
@@ -567,11 +581,11 @@
   "status": "resolved"
  },
  "8684426": {
-  "date": "2026-11-17",
-  "note": "released 2026-11-17, told the player",
+  "date": "2026-12-11",
+  "note": "replied: objective buzz on the list",
   "project": "improved-forever-vibration",
-  "seen": 8734966,
-  "status": "resolved"
+  "seen": 100106285,
+  "status": "noted"
  },
  "8685774": {
   "date": "2026-11-17",
@@ -602,10 +616,10 @@
   "status": "resolved"
  },
  "8688885": {
-  "date": "2026-11-17",
-  "note": "they found the workaround themselves (Hide Blizzard Tooltips off)",
+  "date": "2026-12-11",
+  "note": "replied: BagPad workaround",
   "project": "improved-forever-auction",
-  "seen": 8699716,
+  "seen": 100106295,
   "status": "resolved"
  },
  "8688925": {
@@ -728,11 +742,11 @@
   "status": "noted"
  },
  "8708941": {
-  "date": "2026-11-17",
-  "note": "asked: which wheel/buttons, version; dependency link 404 noted",
+  "date": "2026-12-11",
+  "note": "replied: click R3",
   "project": "improved-forever-wheel",
-  "seen": 8734856,
-  "status": "noted"
+  "seen": 100106277,
+  "status": "resolved"
  },
  "8709166": {
   "date": "2026-11-17",
@@ -770,17 +784,17 @@
   "status": "noted"
  },
  "8712792": {
-  "date": "2026-11-17",
-  "note": "asked: Use on release on?, version, which wheel",
+  "date": "2026-12-11",
+  "note": "replied: fix in review (PR #49), tell them on release",
   "project": "improved-forever-wheel",
-  "seen": 8734852,
+  "seen": 100106274,
   "status": "noted"
  },
  "8712952": {
-  "date": "2026-11-17",
-  "note": "R3 ping",
+  "date": "2026-12-11",
+  "note": "replied: where the settings are",
   "project": "improved-forever-wheel",
-  "seen": 8733401,
+  "seen": 100106279,
   "status": "resolved"
  },
  "8715630": {
@@ -826,11 +840,11 @@
   "status": "resolved"
  },
  "8719599": {
-  "date": "2026-11-17",
-  "note": "released 2026-11-17, told the player",
+  "date": "2026-12-11",
+  "note": "replied: asked new /if report and R3 binding",
   "project": "improved-forever-immersion",
-  "seen": 8734951,
-  "status": "resolved"
+  "seen": 100106289,
+  "status": "noted"
  },
  "8720844": {
   "date": "2026-11-17",
@@ -1099,11 +1113,11 @@
   "status": "noted"
  },
  "8760351": {
-  "date": "2026-11-25",
-  "note": "Core 0.20.1 released 2026-11-25, told the player",
+  "date": "2026-12-11",
+  "note": "replied: update, /if cornerkeys log",
   "project": "improved-forever",
-  "seen": 100005426,
-  "status": "resolved"
+  "seen": 100106281,
+  "status": "noted"
  },
  "8761996": {
   "date": "2026-12-09",
