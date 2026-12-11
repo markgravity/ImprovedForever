@@ -2,7 +2,7 @@
 
 ## Core 0.21.3
 
-- Fixed: binding a combo with the controller in the Bindings tab, picking R3 before L2 (or any button before L1 / L2 / R1 / R2) made the wrong press, R3 + L2 instead of L2 + R3, so pressing L2 + R3 only pinged. The trigger or shoulder is now always the one held, in whatever order you pick them.
+- Fixed: binding a combo with the controller in the Bindings tab, picking R3 before L2 (or any button before L1 / L2 / R1 / R2) was refused ("can't go on that press"), as it was read as R3 + L2. The trigger or shoulder is now the one held, in whatever order you pick them.
 
 ## QuestTracker 0.6.8
 

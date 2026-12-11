@@ -316,7 +316,7 @@
  },
  "100061457": {
   "date": "2026-12-11",
-  "note": "replied with workaround; fix in Core 0.21.3, tell them on release",
+  "note": "replied; bind order fix in Core 0.21.3 (tell them on release). Ping after binding unexplained for this player",
   "project": "improved-forever-wheel",
   "seen": 100106267,
   "status": "fixed"

@@ -1,6 +1,6 @@
 # CurseForge reply drafts, 2026-12-11
 
-Nothing here is posted. Post after the owner's OK (skill `curseforge-comments`), then `--mark` the thread.
+All 15 "now" replies were posted on 2026-12-11 after the owner's OK. The "after release" one is not posted.
 Replies marked **after release** only make sense once the version named is out.
 
 ## 1. 100080222, Immersion: secret number error in dungeons (Justice__Owen)
@@ -27,7 +27,9 @@ Finding: nothing in the code explains it. Y "Track Recipe" is the game's own tra
 
 ## 4. 100061457, Wheel: L2 + R3 only pings (Frampton1337)
 
-Finding: bug, fixed on this branch (Core 0.21.3). Picking R3 first and L2 second saved "R3 + L2".
+Finding: one bug fixed on this branch (Core 0.21.3): picking R3 first and L2 second was refused. Tested in game.
+The posted reply says it "saved the wrong combo", which is not what the old code does (it refuses it), and
+the ping they get once L2 + R3 is bound is NOT explained yet (maybe their pad reports L2 only as an axis: unchecked).
 
 Now (workaround):
 
