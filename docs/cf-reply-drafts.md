@@ -1,6 +1,6 @@
 # CurseForge reply drafts, 2026-12-11
 
-All 15 "now" replies were posted on 2026-12-11 after the owner's OK. The "after release" one is not posted.
+All 15 "now" replies were posted on 2026-12-11 after the owner's OK. Core 0.21.3 went out the same day and the "after release" one was posted (reply 100106455, with a correction).
 Replies marked **after release** only make sense once the version named is out.
 
 ## 1. 100080222, Immersion: secret number error in dungeons (Justice__Owen)
@@ -37,7 +37,13 @@ Now (workaround):
 
 **After release** of Core 0.21.3:
 
-> @Frampton1337 Core 0.21.3 is out: you can now pick L2 and R3 in either order. Please update, bind it again and tell me if it still pings.
+Posted:
+
+> @Frampton1337 Core 0.21.3 is out: you can now pick L2 and R3 in either order. (A correction to my last message: the old version did not save a wrong combo, it refused it when R3 was picked first.) Please update, bind it again and tell me if it still pings.
+
+**Not posted, needs the owner's OK**: GooseZA, thread 8691169 (Wheel), probably the same bind bug.
+
+> @GooseZA Core 0.21.3 is out and fixes a binding bug: with the controller, picking R3 before L2 or R2 was refused. Please update and bind again. If it still only pings or won't take the bind, tell me.
 
 ## 5. 100092270, Core: wand option on a Shaman blocks another radial's RT + X (Ryklin)
 
