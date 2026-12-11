@@ -76,9 +76,11 @@ def comments(project):
     while True:
         body = get(f"{SITE}/mods/{project}/comments?page={page}&size={PAGE}")
         found += body.get("data") or []
-        total = (body.get("pagination") or {}).get("totalCount", 0)
+        pages = body.get("pagination") or {}
+        total = pages.get("totalCount", 0)
         page += 1
-        if not body.get("data") or page * PAGE >= total:
+        # (the server may give fewer a page than asked)
+        if not body.get("data") or page * (pages.get("pageSize") or PAGE) >= total:
             return found
 
 
