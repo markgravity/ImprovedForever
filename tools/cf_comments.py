@@ -81,7 +81,25 @@ def comments(project):
         page += 1
         # (the server may give fewer a page than asked)
         if not body.get("data") or page * (pages.get("pageSize") or PAGE) >= total:
-            return found
+            return nest(found)
+
+
+def nest(found):
+    """A reply cut from its thread by a page's end comes on its own, with its
+    parent's ID: put back under it"""
+    tops = {c["id"]: c for c in found if not c.get("parentId")}
+    owner = {r["id"]: top for top in tops.values() for r in flat(top)}
+    loose = sorted((c for c in found if c.get("parentId")), key=lambda c: c["datePosted"])
+    for reply in loose:
+        top = tops.get(reply["parentId"]) or owner.get(reply["parentId"])
+        if not top:
+            tops[reply["id"]] = reply      # (its parent is gone: kept, so nobody is missed)
+            owner[reply["id"]] = reply
+        elif reply["id"] not in owner:
+            top.setdefault("replies", [])
+            top["replies"] = (top["replies"] or []) + [reply]
+            owner[reply["id"]] = top
+    return list(tops.values())
 
 
 def flat(comment):
