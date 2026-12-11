@@ -128,6 +128,13 @@ Asked on the project pages' comments; thread ID in brackets. Not promised unless
 - **Quest cards**: where the quest arrow went from the target header, padding flush to the edge
   (`8747608`).
 
+### CurseForge requests (2026-12-11 triage)
+Not promised publicly (reply drafts in `docs/cf-reply-drafts.md`, not posted).
+- **Auction: search every category** (`100096458`): the Buy tab's left column has no "All", so a
+  search stays inside one main category. Small: an "All" entry first in that column, no category filter.
+- **Vibration: quest objective completed** (`8684426`, asked three times): only "Quest turned in"
+  exists. Small: a new event beside it, fired when an objective of a watched quest turns done.
+
 ### Not possible from an addon (answered, no plan)
 - Remap physical buttons (Switch Pro A/B swap) while keeping the on-screen layout
   (u/ufointrovert, pgpi1ko): happens before the game; only `/if buttons` labels.

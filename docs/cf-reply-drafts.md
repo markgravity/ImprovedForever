@@ -1,0 +1,122 @@
+# CurseForge reply drafts, 2026-12-11
+
+Nothing here is posted. Post after the owner's OK (skill `curseforge-comments`), then `--mark` the thread.
+Replies marked **after release** only make sense once the version named is out.
+
+## 1. 100080222, Immersion: secret number error in dungeons (Justice__Owen)
+
+Finding: the stack lines match the raid marker code from before Immersion 0.15.0 (shifted by 148 lines, so
+the installed file matches no release exactly). 0.15.0 and later skip the hidden width, so no code change.
+Their 12-10 post also cites lines and a `targettarget` check that are not in our Immersion code.
+Nameplates turning default on zoning in: not investigated in game.
+
+> @Justice__Owen Thanks for the details. Those errors come from older Immersion code: the current version (0.16.0) already skips the hidden value that causes them. Could you delete the ImprovedForever_Immersion folder, install it again, and if anything still errors, type /if report and paste the result? It lists the versions you really have running. For the default nameplates inside dungeons: the game protects some nameplates there, and I still need to check which ones we can style.
+
+## 2. 100101709, Auction: freeze when opening the AH (Saelvethil)
+
+Finding (hypothesis, not reproduced): "Scan on open" requests every auction when the AH opens, at most once
+in 15 minutes, which would explain "sometimes". No code change.
+
+> @Saelvethil Sorry about that. My guess is the full price scan that runs when the auction house opens (once every 15 minutes at most). Could you turn off "Scan on open" in the Auction settings and tell me if the freezing stops? That would confirm it.
+
+## 3. 100088551, Auction: recipes added as tasks don't show (Saelvethil)
+
+Finding: nothing in the code explains it. Y "Track Recipe" is the game's own tracking and does not add one of our tasks.
+
+> @Saelvethil Thanks. "Track Recipe" (Y) is the game's own tracking, so it does not add a task to our list. With hold A, a panel opens next to the professions window: you need to press A once more on it, and the chat should say "task added". Do you get that message? If you do and the Auction Tasks tab is still empty, please tell me the recipe name and paste /if report.
+
+## 4. 100061457, Wheel: L2 + R3 only pings (Frampton1337)
+
+Finding: bug, fixed on this branch (Core 0.21.3). Picking R3 first and L2 second saved "R3 + L2".
+
+Now (workaround):
+
+> @Frampton1337 Found it: when binding with the controller, the order you pick the buttons mattered, and picking R3 first then L2 saved the wrong combo. For now: pick L2 first, then R3, then save. The line at the bottom should read L2 + R3. The next update accepts either order. If it still only pings with L2 + R3 shown, tell me.
+
+**After release** of Core 0.21.3:
+
+> @Frampton1337 Core 0.21.3 is out: you can now pick L2 and R3 in either order. Please update, bind it again and tell me if it still pings.
+
+## 5. 100092270, Core: wand option on a Shaman blocks another radial's RT + X (Ryklin)
+
+Finding: "Square shoots the wand" does nothing without a wand. "Square always attacks" does take the button while an
+enemy is targeted, also with RT held (it then presses the game's right bar slot, not the other addon's).
+
+> @Ryklin Thanks for digging into it. The wand option does nothing without a wand equipped, so I think it's the option next to it, "Square always attacks" (General tab): it takes X while an enemy is targeted, even with RT held. Could you turn that off and try the other radial again? If it was already off, paste /if report.
+
+## 6. 100096458, Auction: search all categories (Saelvethil)
+
+Finding: confirmed. The left column has no "All" entry, so a search is always inside one main category.
+Feature, not built. Recorded in `docs/feature-requests.md`.
+
+> @Saelvethil You're right, right now a search only looks inside the category picked on the left. Searching everything is a good idea, I've added it to the list.
+
+## 7. 8712792, Wheel: "Use on release" works half the time (Jenyku)
+
+Finding: covered by PR #49 (flick picks where the stick pointed, no more stuck open, fast flicks). Send after it ships.
+
+> @Jenyku The next Wheel update has fixes for flicking: fast flicks and flicks that left the wheel open should now cast the spell you pointed at. Please update when it's out and tell me if it still misses.
+
+## 8. 8708941, Wheel: icon changes but no wheel (user_1nez5zkj1o7c5z7s)
+
+> @user_1nez5zkj1o7c5z7s The icon at the bottom right shows which wheel you'd get. To open it, keep holding the shoulder button or trigger and click the right stick in (R3). Defaults: L1 + R3 quest items, R1 + R3 consumables, L2 + R3 emotes.
+
+## 9. 8712952, Wheel: where are the settings (user_1nez5zkj1o7c5z7s)
+
+> @user_1nez5zkj1o7c5z7s Press Start twice to open the settings (or type /if), then go to the Wheels tab. To open a wheel, hold the shoulder button or trigger and click the right stick in (R3).
+
+## 10. 8766487, Core: "No interface frame to focus!" (user_ew9uyn03xorydb2u, abnormalIncalculableNightfall)
+
+Finding: the game's own message when its Back / View button has nothing to focus; here, a touchpad corner sending Back.
+
+> @user_ew9uyn03xorydb2u @abnormalIncalculableNightfall That message comes from the game when the touchpad click reaches it as the Back button, so our corner never gets it. Please update to the latest version. If a corner still does nothing, type /if cornerkeys log, press the corner, and paste what it prints.
+
+## 11. 100001879, Core: "Square always attacks" not working
+
+> @user_73io1avdab23v93p28790 Could you tell me your class and your Improved Forever version? Note that in a stance, a druid form or stealth, Square stays the game's own button on purpose. Also check it is turned on in the General tab and that you have an enemy targeted.
+
+## 12. 8684426, Vibration: buzz when a quest objective completes
+
+Feature, not built (only "Quest turned in" exists). Recorded in `docs/feature-requests.md`.
+
+> @user_808jbg3pumurcjk459789 Sorry, I got it wrong the first time: you want the buzz when an objective is done, not when you hand the quest in. It's on the list.
+
+## 13. 8719599, Immersion: pasted blocked-action reports
+
+Finding: the reports are from Core 0.20.0 / Wheel 0.13.1. One blames MapUtils; the other is `RunBinding()` /
+`DescendStop()` from our Wheel, which runs the game's own R3 binding on a "Native" combo. If R3 is bound to a
+protected action (sit / descend), that can still happen today. Not changed.
+
+> @user_aouh5j8tx5ir6lqh @corgi_fanclub Thanks for the reports. Could you both update to the latest versions and send a new /if report if it still happens? @user_aouh5j8tx5ir6lqh what is your right stick click bound to in the game's key bindings? If it's sit or descend, binding it to something else should stop that error.
+
+## 14. 100007722, Immersion: performance, enemy player names
+
+> @user_0rx32r4dqrmd978e35753 If it runs badly for you, try turning parts off in the Immersion settings (nameplates first, they matter most in a crowded city) and tell me which one makes the difference. Enemy names are part of Immersion's nameplates, under the Top tab.
+
+## 15. 8688885, Auction: no prices with BagPad (Saelvethil, others)
+
+> @Saelvethil @user_61gq9lirx14ep5na If prices don't show with BagPad, turn off "Hide Blizzard Tooltips" in BagPad's settings.
+
+## No reply needed (marked)
+
+100084358 (thanks, fixed), 8724408 (confirms fixed), 8730103 (thanks), 100017684 and 8782346 (players answering each other).
+
+## Open pull requests
+
+All show mergeable / clean against main (GitHub, 12-11). None merged, none tested by us.
+
+| PR | What | CF thread / issue | Note |
+|---|---|---|---|
+| #59 | Wheel: cooldown swipe uses a duration object in combat | issues #18, #25, #35 | Small, tested in game by the author. Looks safe to merge first |
+| #49 | Wheel: walking and flicking while open | thread 8712792 | Tested in game. Changes the camera speed CVars while a wheel is up: worth a try yourself |
+| #57 | Wheel: cancel a flick | - | Contains #49 |
+| #58 | Wheel: still camera option | - | Contains #57 and #49 |
+| #50 | Wheel: slots stay where put | - | |
+| #51 | Wheel: a flick into a gap picks nothing | - | Contains #50 |
+| #55 | L2 / R2 + bound face button runs the bar slot | near 100092270, not a fix for it | Not checked in game. It uses the same `/click` macro as the wand's Square, which may be why macros don't run there (issue #48) |
+| #46 | Auction: Sell tab finds gear listings | - | Small, tested in game by the author |
+| #47 | Immersion: macro cooldown in combat | issue #42 | Small |
+| #52 | Settings panel keeps its buttons | - | Small |
+| #53 | Bindings: unbind every rank, cast the bound rank | - | |
+| #54 | Bindings: a row per press | - | |
+| #56 | Map: first peek closes on release | - | Small |

@@ -139,6 +139,13 @@
   "seen": 100082466,
   "status": "noted"
  },
+ "100017684": {
+  "date": "2026-12-11",
+  "note": "players chatting",
+  "project": "improved-forever-immersion",
+  "seen": 100017684,
+  "status": "ignore"
+ },
  "100017698": {
   "date": "2026-12-09",
   "note": "asked update + report",
@@ -308,11 +315,11 @@
   "status": "resolved"
  },
  "100061457": {
-  "date": "2026-12-09",
-  "note": "replied",
+  "date": "2026-12-11",
+  "note": "bind order fixed on branch fix/cf-comments-1211 (Core 0.21.3); reply draft not posted",
   "project": "improved-forever-wheel",
-  "seen": 100095069,
-  "status": "noted"
+  "seen": 100095250,
+  "status": "fixed"
  },
  "100062336": {
   "date": "2026-12-04",
@@ -413,10 +420,10 @@
   "status": "noted"
  },
  "100084358": {
-  "date": "2026-12-09",
-  "note": "Wheel 0.13.3",
+  "date": "2026-12-11",
+  "note": "thanks: binding kept",
   "project": "improved-forever-wheel",
-  "seen": 100095068,
+  "seen": 100095401,
   "status": "resolved"
  },
  "100088551": {
@@ -847,10 +854,10 @@
   "status": "resolved"
  },
  "8724408": {
-  "date": "2026-11-17",
-  "note": "released 2026-11-17, told the player",
+  "date": "2026-12-11",
+  "note": "confirms fixed",
   "project": "improved-forever-quest-tracker",
-  "seen": 8734957,
+  "seen": 8739701,
   "status": "resolved"
  },
  "8725498": {
@@ -903,10 +910,10 @@
   "status": "noted"
  },
  "8730103": {
-  "date": "2026-11-17",
-  "note": "released 2026-11-17, told the player",
+  "date": "2026-12-11",
+  "note": "thanks",
   "project": "improved-forever-immersion",
-  "seen": 8734959,
+  "seen": 8737849,
   "status": "resolved"
  },
  "8730116": {
@@ -1236,6 +1243,13 @@
   "note": "old report / praise / blamed other addon",
   "project": "improved-forever-vibration",
   "seen": 8782321,
+  "status": "ignore"
+ },
+ "8782346": {
+  "date": "2026-12-11",
+  "note": "players chatting",
+  "project": "improved-forever-wheel",
+  "seen": 8782346,
   "status": "ignore"
  },
  "8782502": {
