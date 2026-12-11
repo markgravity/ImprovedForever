@@ -327,6 +327,19 @@ function W:Build(parent)
     pane.row2:SetPoint("RIGHT", pane, "RIGHT", 0, 0)
     pane.row2:SetHeight(70)
     pane.row2.slot = 2
+    -- (the third and fourth: a flick taken back with R3, or with L2)
+    pane.row3 = IF.FieldRow(pane, 400, function() W:ToggleCancel("r3") end, function() W:ToggleCancel("r3") end,
+        function() end)
+    pane.row3:SetPoint("TOPLEFT", pane.row2, "BOTTOMLEFT", 0, -8)
+    pane.row3:SetPoint("RIGHT", pane, "RIGHT", 0, 0)
+    pane.row3:SetHeight(70)
+    pane.row3.slot = 3
+    pane.row4 = IF.FieldRow(pane, 400, function() W:ToggleCancel("l2") end, function() W:ToggleCancel("l2") end,
+        function() end)
+    pane.row4:SetPoint("TOPLEFT", pane.row3, "BOTTOMLEFT", 0, -8)
+    pane.row4:SetPoint("RIGHT", pane, "RIGHT", 0, 0)
+    pane.row4:SetHeight(70)
+    pane.row4.slot = 4
     pane:Hide()
     f.pane = pane
 
@@ -880,12 +893,21 @@ function W:ToggleRelease()
     menu.Render()
 end
 
+-- A flick taken back: "r3" (R3 clicked with the stick still pushed) or "l2"
+function W:ToggleCancel(which)
+    if IF.InCombat() then return end
+    IF.SetRingCancel(which, not IF.RingCancelOn(which))
+    menu.Render()
+end
+local SETTINGS_ROWS = 4
+
 function W:Press(name)
     local wheel = self:Current()
     -- The settings shown on the right: left / right change the size, Circle goes back to the wheel
     if self.settings and self.zone == nil then
         if name == "UP" or name == "DOWN" then
-            self.settingsRow = (self.settingsRow or 1) == 1 and 2 or 1
+            local n = (self.settingsRow or 1) + (name == "DOWN" and 1 or -1)
+            self.settingsRow = (n - 1) % SETTINGS_ROWS + 1
             menu.Render()
         elseif (name == "LEFT" or name == "RIGHT") and (self.settingsRow or 1) == 1 then
             self:SizeStep(name == "LEFT" and -5 or 5)
@@ -893,6 +915,10 @@ function W:Press(name)
             self:SizeSet(100)
         elseif (name == "LEFT" or name == "RIGHT" or name == "A") and self.settingsRow == 2 then
             self:ToggleRelease()
+        elseif (name == "LEFT" or name == "RIGHT" or name == "A") and self.settingsRow == 3 then
+            self:ToggleCancel("r3")
+        elseif (name == "LEFT" or name == "RIGHT" or name == "A") and self.settingsRow == 4 then
+            self:ToggleCancel("l2")
         elseif name == "B" then
             self.settings = false
             menu.Render()
@@ -1208,6 +1234,20 @@ function W:Render()
         r2:SetControl({ onoff = true, value = function() return IF.db.ringRelease and "on" or "off" end }, "toggle",
             row == 2, false)
         r2.focus:Light(IF.Input.Pad() and row == 2, false)
+        local r3 = f.pane.row3
+        r3.name:SetText("R3 takes a flick back")
+        r3.line:SetText("With the stick still pushed, click it (R3) to close the wheel without using anything. "
+            .. "With the stick in the middle, R3 again still uses the wheel's last action.")
+        r3:SetControl({ onoff = true, value = function() return IF.RingCancelOn("r3") and "on" or "off" end }, "toggle",
+            row == 3, false)
+        r3.focus:Light(IF.Input.Pad() and row == 3, false)
+        local r4 = f.pane.row4
+        r4.name:SetText("L2 closes the wheel")
+        r4.line:SetText("L2 closes the wheel without using anything, as Circle. Off if you open a wheel with L2 + R3 "
+            .. "and press R3 twice there for its last action: L2 let go of and pressed again would close it.")
+        r4:SetControl({ onoff = true, value = function() return IF.RingCancelOn("l2") and "on" or "off" end }, "toggle",
+            row == 4, false)
+        r4.focus:Light(IF.Input.Pad() and row == 4, false)
     end
     if not isNew then f.hideButton.label:SetText(wheel.hidden and "Show wheel" or "Hide wheel") end
     -- The box over the wheel: naming
