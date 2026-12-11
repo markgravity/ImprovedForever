@@ -1,7 +1,9 @@
 -- R3 rings. Press R3 (optionally holding L1/L2/R1/R2) to open a ring, point
 -- at a slot with the right stick (the pick stays when it springs back; the
 -- left stick still walks, as with the native radial) or step with the
--- D-pad, then press R2 to use it. Circle closes. L1/R1 switch wheels,
+-- D-pad, then press R2 to use it. Circle closes, and so do L2 and clicking
+-- R3 with the stick still pushed (a flick held on a slot, let go of
+-- nothing, "Use on release" on), each a Wheels setting. L1/R1 switch wheels,
 -- D-pad left / right its pages: every ring is cut into pages of eight, like
 -- Forever's native radial menu (GamepadRadial), whose art and layout the
 -- ring copies. Square (out of combat) puts the picked slot on the crossbar
@@ -91,11 +93,11 @@ end
 
 -- While the ring is up this child takes the sticks, so the right stick
 -- aims without turning the camera. EnableGamePadStick takes both sticks
--- (whatever the handler returns), so the left one walks through bindings
--- instead: its directions arrive as keys (GamePadStickAxisButtons) and the
--- ring binds them to the movement actions while it's up (OnShow below). It
--- shows and hides with the ring, so the secure show / hide drives it in
--- combat too; the pad state the pick reads is unaffected.
+-- (whatever the handler returns), so the left one pauses while it is on
+-- (only while the right stick aims: aimWatch below); the left stick is not
+-- bound to movement keys (OnShow below). It shows and hides with the ring,
+-- so the secure show / hide drives it in combat too; the pad state the pick
+-- reads is unaffected.
 local stickCapture = CreateFrame("Frame", nil, ring)
 stickCapture:SetAllPoints(ring)
 if stickCapture.EnableGamePadStick then
@@ -131,7 +133,71 @@ end
 -- character keeps walking; pushing the aim stick takes both, as before.
 local AIM_ON_SQ, AIM_OFF_SQ = 0.3 * 0.3, 0.2 * 0.2
 local capturing = false
+
+-- The camera held instead, when the game lets it: while the ring is up the
+-- pad's turn speeds (GamePadCameraYawSpeed / PitchSpeed) are 0 or near it, so the right
+-- stick aims without turning the camera and the sticks are never taken: the
+-- left one walks on, with no pause while aiming nor when the click that opens
+-- the ring tips the right stick. Their values wait in IF.db.cameraSaved (put
+-- back at login, after a /reload or a crash mid-wheel). Refused (in combat,
+-- say), or combat starting while held (its restore could be refused then):
+-- the sticks are taken, as before.
+local CAMERA_CVARS = { "GamePadCameraYawSpeed", "GamePadCameraPitchSpeed" }
+-- The turn speeds tried, in order: the game refuses a value under its own bound (its settings'
+-- sliders go from 0.5) and keeps the old one, so 0 may never take. A speed this low (at most a
+-- thirteenth of the default 1.3) leaves the camera all but still
+local HOLD_VALUES = { "0", "0.01", "0.1" }
+local cameraHeld = false
+
+local function ReleaseCamera()
+    if not cameraHeld then return true end
+    for name, value in pairs(IF.db and IF.db.cameraSaved or {}) do
+        -- (only one that changed: a refused hold changed nothing, and its put-back would be refused too)
+        local now = GetCVarSafe(name)
+        if now ~= value and tonumber(now) ~= tonumber(value) and not SetCVarSafe(name, value) then return false end
+    end
+    if IF.db then IF.db.cameraSaved = nil end
+    cameraHeld = false
+    return true
+end
+
+local function HoldCamera()
+    if cameraHeld then return true end
+    if not IF.db then return false end
+    -- ("Keep walking while aiming" off, the Wheels settings: the sticks are taken instead, so the camera is
+    -- still, the game's least turn speed (0.1 in Forever) still turning it a little, and walking pauses)
+    if IF.db.ringKeepWalking == false then return false end
+    -- (in combat unless known to be refused there: "cameraInCombat", learnt
+    -- the first time it's tried in a fight)
+    if IF.InCombat() and IF.db.cameraInCombat == false then return false end
+    local saved = {}
+    for _, name in ipairs(CAMERA_CVARS) do
+        local value = GetCVarSafe(name)
+        if value == nil then return false end
+        saved[name] = value
+    end
+    IF.db.cameraSaved = saved
+    cameraHeld = true
+    for _, name in ipairs(CAMERA_CVARS) do
+        local held
+        for _, value in ipairs(HOLD_VALUES) do
+            if SetCVarSafe(name, value) and tonumber(GetCVarSafe(name)) == tonumber(value) then
+                held = true
+                break
+            end
+        end
+        if not held then
+            ReleaseCamera()
+            if IF.InCombat() then IF.db.cameraInCombat = false end
+            return false
+        end
+    end
+    if IF.InCombat() then IF.db.cameraInCombat = true end
+    return true
+end
+
 local function SetCapture(on)
+    if cameraHeld then on = false end
     if on == capturing then return end
     capturing = on
     if stickCapture.EnableGamePadStick then stickCapture:EnableGamePadStick(on) end
@@ -154,15 +220,45 @@ afterCapture:SetScript("OnUpdate", function(self, elapsed)
     self.held = (self.held or 0) + elapsed
     if self.held >= RELEASE_MAX or not AimStickPushed() then self:Hide() end
 end)
+
+-- The camera held a moment after the ring goes, as afterCapture: until the
+-- aim stick is back near the middle (at most RELEASE_MAX), then put back
+-- (tried again each frame until the game takes it)
+local cameraRelease = CreateFrame("Frame", nil, UIParent)
+cameraRelease:Hide()
+cameraRelease:SetScript("OnUpdate", function(self, elapsed)
+    self.held = (self.held or 0) + elapsed
+    if (self.held >= RELEASE_MAX or not AimStickPushed()) and ReleaseCamera() then self:Hide() end
+end)
+
 ring:HookScript("OnHide", function()
-    if AimStickPushed() then
+    if cameraHeld then
+        cameraRelease.held = 0
+        cameraRelease:Show()
+    elseif AimStickPushed() then
         afterCapture.held = 0
         afterCapture:Show()
     end
 end)
-ring:HookScript("OnShow", function() afterCapture:Hide() end)
+ring:HookScript("OnShow", function()
+    afterCapture:Hide()
+    cameraRelease:Hide()
+    HoldCamera()
+end)
 
--- (the camera-speed hold of an earlier version: put back if left set)
+-- Combat starting with the camera held: put back while it still can be
+-- (PLAYER_REGEN_DISABLED comes before the lockdown), the sticks taken for
+-- the rest of this wheel
+local cameraEvents = CreateFrame("Frame")
+cameraEvents:RegisterEvent("PLAYER_REGEN_DISABLED")
+cameraEvents:SetScript("OnEvent", function()
+    if cameraHeld and not (IF.db and IF.db.cameraInCombat) then
+        cameraRelease:Hide()
+        ReleaseCamera()
+    end
+end)
+
+-- (the camera held when a /reload or a crash came first: put back)
 IF.OnLogin(function()
     for name, value in pairs(IF.db.cameraSaved or {}) do SetCVarSafe(name, value) end
     IF.db.cameraSaved = nil
@@ -206,12 +302,13 @@ ring:SetAttribute("ic-pick-body", [[
     return best
 ]])
 
--- Shared by the snippets: put R2 (use), L1 and R1 (wheels) on the ring's
+-- Shared by the snippets: put R2 (use), L2 (close: the left hand's, the
+-- right thumb being on the stick), L1 and R1 (wheels) on the ring's
 -- buttons. One still held (the combo that opened it: R1 + R3) is taken only
 -- once let go: a key's release goes where its binding points by then, and
 -- the game's own binding, which got the press, must get it too or it stays
 -- down (the crossbar's page, a targeting modifier). `opening`: check all
--- three; else only those still waiting.
+-- four; else only those still waiting.
 ring:SetAttribute("ic-take-pad", [[
     local opening = ...
     if not self:IsShown() then
@@ -220,7 +317,10 @@ ring:SetAttribute("ic-take-pad", [[
     local state = GetGamePadState()
     local buttons = state and state.buttons
     local waiting = false
-    for _, key in ipairs(newtable("PADRTRIGGER", "PADLSHOULDER", "PADRSHOULDER")) do
+    local keys = newtable("PADRTRIGGER", "PADLSHOULDER", "PADRSHOULDER")
+    -- (L2 only with its Wheels setting on: "ic-cancel-l2")
+    if self:GetAttribute("ic-cancel-l2") == 1 then keys[#keys + 1] = "PADLTRIGGER" end
+    for _, key in ipairs(keys) do
         if opening or self:GetAttribute("ic-wait-" .. key) then
             local index = self:GetAttribute("ic-btn-" .. key)
             if buttons and index and buttons[index] then
@@ -228,8 +328,11 @@ ring:SetAttribute("ic-take-pad", [[
                 waiting = true
             else
                 self:SetAttribute("ic-wait-" .. key, nil)
-                local target = key == "PADRTRIGGER" and "ImprovedForeverRingUse" or "ImprovedForeverRingPage"
-                local click = key == "PADRTRIGGER" and "LeftButton" or key
+                -- (L2 closes on its press; its release then goes to the game's crossbar modifier, which
+                -- is let go of already)
+                local target = (key == "PADRTRIGGER" and "ImprovedForeverRingUse")
+                    or (key == "PADLTRIGGER" and "ImprovedForeverRingClose") or "ImprovedForeverRingPage"
+                local click = (key == "PADRTRIGGER" or key == "PADLTRIGGER") and "LeftButton" or key
                 for _, modifier in ipairs(newtable("", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "CTRL-ALT-", "CTRL-ALT-SHIFT-")) do
                     self:SetBindingClick(true, modifier .. key, target, click)
                 end
@@ -240,9 +343,12 @@ ring:SetAttribute("ic-take-pad", [[
 ]])
 
 -- R3: open the ring for the held combo. It stays up until R2 uses a slot
--- or Circle closes it. R3 again while it's up, the same combo held (a
--- double click), uses the wheel's most recent action (RecentSlot.lua) and
--- closes it; with another combo held it does nothing. It acts on the press
+-- or Circle / L2 closes it. R3 again while it's up with the stick pushed
+-- closes it, nothing used: a flick held on a slot, taken back (the thumb is
+-- on the stick, Circle out of its reach). With the stick in the middle and
+-- the same combo held (a double click), it uses the wheel's most recent
+-- action (RecentSlot.lua) and closes it; with another combo held it does
+-- nothing. It acts on the press
 -- or the release, as action buttons do (ActionButtonUseKeyDown).
 local trigger = SecureButton("ImprovedForeverRingTrigger")
 trigger:RegisterForClicks("AnyDown", "AnyUp")
@@ -280,6 +386,14 @@ SecureHandlerWrapScript(trigger, "OnClick", trigger, [[
     local combo = single or "R3"
     if ring:IsShown() then
         self:SetAttribute("ic-mode", nil)
+        -- (the stick out past half way: a flick held, taken back. The click itself tips a stick in the
+        -- middle far less than that)
+        local stick = state and state.sticks and state.sticks[ring:GetAttribute("ic-stick") or 0]
+        if ring:GetAttribute("ic-cancel-r3") == 1 and stick and stick.x and stick.y
+                and stick.x * stick.x + stick.y * stick.y >= 0.25 then
+            ring:Hide()
+            return false
+        end
         local wheel = ring:GetAttribute((ring:GetAttribute("ic-active") or "") .. "-wheel")
         local actionType = wheel and self:GetAttribute("ic-combo-" .. combo) == wheel
             and ring:GetAttribute("recent-" .. wheel .. "-type")
@@ -396,8 +510,9 @@ function IF.MakeWheelButton(key)
 end
 
 -- Stick directions (as keys): move the sticky pick. A key going down means
--- the stick just left the middle; a key coming up means it is springing
--- back, so only a firm reading counts then.
+-- the stick just left the middle (or turned round the rim); the last key
+-- coming up means it was let go of, and is springing back along the way it
+-- pointed.
 local aim = SecureButton("ImprovedForeverRingAim")
 aim:RegisterForClicks("AnyDown", "AnyUp")
 -- (its action, when it has one, is done on the key's release whatever ActionButtonUseKeyDown says:
@@ -408,13 +523,68 @@ SecureHandlerWrapScript(aim, "OnClick", aim, [[
     local ring = self:GetFrameRef("ring")
     if ring:GetAttribute("ic-waiting") then ring:RunAttribute("ic-take-pad") end
     if ring:IsShown() then
-        local pick = ring:RunAttribute("ic-pick-body", down and 0.12 or 0.5)
+        -- R3 still held: the click that opened the wheel tips the stick, which is no flick
+        local state = GetGamePadState()
+        local r3 = ring:GetAttribute("ic-btn-PADRSTICK")
+        local clicking = down and r3 and state and state.buttons and state.buttons[r3] and true or false
+        -- The directions held (as keys, "ic-aim-<key>", cleared as the ring shows): the stick is let go
+        -- of when the last one comes up, whatever its reading then; or when any comes up with the stick
+        -- back under half way (a direction whose release never came here would hold the wheel open)
+        if button then ring:SetAttribute("ic-aim-" .. button, (down and not clicking) or nil) end
+        if down and not clicking then
+            -- Aimed this time ("ic-aimed"), and the way it went out ("ic-out"): read as the frame comes,
+            -- a fast flick reads farther out than the key's threshold, so this is the pick when the
+            -- let-go's reading can't be trusted (and the press itself was too short for "ic-sticky")
+            ring:SetAttribute("ic-aimed", true)
+            local out = ring:RunAttribute("ic-pick-body", 0.04)
+            if out then ring:SetAttribute("ic-out", out) end
+        end
+        local held = false
+        for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
+            if ring:GetAttribute("ic-aim-" .. key) then held = true end
+        end
+        local letGo = not down and (not held or not ring:RunAttribute("ic-pick-body", 0.5))
+        -- A press, or one direction of two let go (the stick turning round the rim, or a diagonal
+        -- coming back): the slot it points at now. Let go of: the stick springs back along the line it
+        -- pointed, so its reading on the way is the slot it was on, which the highlight showed (the
+        -- pick of the last key may be older: a flick that curved on its way out, or a turn round the
+        -- rim that crossed into the next slot without a key). But only while it still points the way
+        -- the stick went (within a quarter turn of the pick, else of the direction let go of): a fast
+        -- spring back, read a frame late, can be past the middle already, at the slot across; then the
+        -- pick stands, else the way it went out. Only when aimed this time, so a stick already pushed
+        -- as the ring opened (or tipped by R3) uses nothing.
+        local pick
+        if not letGo then
+            if not clicking then pick = ring:RunAttribute("ic-pick-body", 0.12) end
+        elseif ring:GetAttribute("ic-aimed") then
+            local stick = state and state.sticks and state.sticks[ring:GetAttribute("ic-stick") or 0]
+            local x, y = stick and stick.x or 0, stick and stick.y or 0
+            local before = ring:GetAttribute("ic-sticky") or ring:GetAttribute("ic-out")
+            local active = ring:GetAttribute("ic-active") or ""
+            local dx, dy = 0, 0
+            if before then
+                dx = ring:GetAttribute(active .. "-dx-" .. before) or 0
+                dy = ring:GetAttribute(active .. "-dy-" .. before) or 0
+            elseif button == "PADRSTICKRIGHT" then
+                dx = 1
+            elseif button == "PADRSTICKLEFT" then
+                dx = -1
+            elseif button == "PADRSTICKUP" then
+                dy = 1
+            elseif button == "PADRSTICKDOWN" then
+                dy = -1
+            end
+            if x * dx + y * dy > 0 then
+                pick = ring:RunAttribute("ic-pick-body", 0.04)
+            end
+            pick = pick or before
+        end
         if pick then
             ring:SetAttribute("ic-sticky", pick)
         end
         -- "Use on release" (the Wheels settings): the stick let go of (no direction held any more), the
         -- slot it pointed at is used, as the game's own wheel does
-        if not down and not pick and (ring:GetAttribute("ic-release") or 0) == 1 then
+        if letGo and (ring:GetAttribute("ic-release") or 0) == 1 then
             local sticky = ring:GetAttribute("ic-sticky")
             if sticky then
                 local key = ring:GetAttribute("ic-active")
@@ -603,6 +773,7 @@ SecureHandlerWrapScript(page, "OnClick", page, [[
         target = wheel .. ((number - 1 + step) % of + 1)
     end
     ring:SetAttribute("ic-sticky", nil)
+    ring:SetAttribute("ic-out", nil)
     ring:SetAttribute("ic-active", target)
     return false
 ]])
@@ -616,7 +787,7 @@ bind:SetScript("OnClick", function()
     if IF.RingBindPicked then IF.RingBindPicked() end
 end)
 
--- Circle: close.
+-- Circle and L2: close.
 local close = SecureButton("ImprovedForeverRingClose")
 close:RegisterForClicks("AnyDown")
 SecureHandlerWrapScript(close, "OnClick", close, [[
@@ -624,11 +795,17 @@ SecureHandlerWrapScript(close, "OnClick", close, [[
     return false
 ]])
 
--- While the ring is up it owns R2, Circle, L1, R1, the D-pad and both
--- sticks' directions (the left one's walk), whatever they do otherwise (R2,
--- L1, R1: once let go, ic-take-pad), and Square out of combat.
+-- While the ring is up it owns R2, L2, Circle, L1, R1, the D-pad and the
+-- right stick's directions, whatever they do otherwise (R2, L2, L1, R1: once
+-- let go, ic-take-pad), and Square out of combat.
 SecureHandlerWrapScript(ring, "OnShow", ring, [[
     self:RunAttribute("ic-take-pad", true)
+    -- (no aim direction held yet: one let go of while the ring was hidden went to the game's binding)
+    for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
+        self:SetAttribute("ic-aim-" .. key, nil)
+    end
+    self:SetAttribute("ic-aimed", nil)
+    self:SetAttribute("ic-out", nil)
     local combat = PlayerInCombat()
     for _, modifier in ipairs(newtable("", "SHIFT-", "CTRL-", "ALT-", "CTRL-SHIFT-", "ALT-SHIFT-", "CTRL-ALT-", "CTRL-ALT-SHIFT-")) do
         self:SetBindingClick(true, modifier .. "PAD2", "ImprovedForeverRingClose", "LeftButton")
@@ -640,14 +817,16 @@ SecureHandlerWrapScript(ring, "OnShow", ring, [[
         end
         self:SetBindingClick(true, modifier .. "PADDLEFT", "ImprovedForeverRingPage", "PADDLEFT")
         self:SetBindingClick(true, modifier .. "PADDRIGHT", "ImprovedForeverRingPage", "PADDRIGHT")
-        -- (the right stick aims; the left one walks, its sticks being taken)
+        -- (the right stick aims. The left one is not bound: it walks as the
+        -- game's own analog stick, which turns the character to face the way
+        -- it's pushed. Bound to MOVEFORWARD / MOVEBACKWARD / STRAFE* it added
+        -- keyboard moves on top of that, so a slight pull back backpedalled,
+        -- and a key still held when the ring closed lost its release (the
+        -- character kept running). The cost: it pauses while the right stick
+        -- aims, as the sticks are taken then)
         for _, key in ipairs(newtable("PADRSTICKUP", "PADRSTICKDOWN", "PADRSTICKLEFT", "PADRSTICKRIGHT")) do
             self:SetBindingClick(true, modifier .. key, "ImprovedForeverRingAim", key)
         end
-        self:SetBinding(true, modifier .. "PADLSTICKUP", "MOVEFORWARD")
-        self:SetBinding(true, modifier .. "PADLSTICKDOWN", "MOVEBACKWARD")
-        self:SetBinding(true, modifier .. "PADLSTICKLEFT", "STRAFELEFT")
-        self:SetBinding(true, modifier .. "PADLSTICKRIGHT", "STRAFERIGHT")
     end
 ]])
 SecureHandlerWrapScript(ring, "OnHide", ring, [[
@@ -790,7 +969,7 @@ local function SetPrompts(pages, canBind, upDown)
     local bindLabel = _G.CONTEXT_ACTION_LABEL_BIND_TO_GAMEPAD_ACTION_BAR or "Bind"
     prompts:SetText(Glyph("RT") .. " Use      "
         .. (promptBind and (Glyph("X") .. " " .. (promptBind == true and bindLabel or promptBind) .. "      ") or "")
-        .. Glyph("B") .. " Close"
+        .. Glyph("B") .. ((IF.db and IF.db.ringCancelL2 ~= false) and (" " .. Glyph("LT")) or "") .. " Close"
         .. (promptPages and ("      " .. Glyph("DPAD_LR") .. " Page") or "")
         .. (promptUpDown and ("      " .. Glyph("DPAD_UD") .. " " .. promptUpDown) or ""))
 end
@@ -1512,6 +1691,10 @@ function IF.ApplyRingBindings()
     trigger:SetAttribute("ic-keydown", use:GetAttribute("ic-keydown"))
     -- "Use on release" (the Wheels settings): a slot is used when the stick is let go of; R2 closes the wheel
     ring:SetAttribute("ic-release", IF.db and IF.db.ringRelease and 1 or 0)
+    -- Taking a flick back (the Wheels settings, each on unless turned off): R3 clicked with the stick still
+    -- pushed, and L2, close the wheel
+    ring:SetAttribute("ic-cancel-r3", (IF.db and IF.db.ringCancelR3 == false) and 0 or 1)
+    ring:SetAttribute("ic-cancel-l2", (IF.db and IF.db.ringCancelL2 == false) and 0 or 1)
     -- The key prefixes R3 reaches us under for a combo with a ring: the
     -- modifier its held button makes (GamePadEmulate*), or none (R3 alone,
     -- or held with a button that isn't one). Only those are taken: the rest
@@ -1565,6 +1748,8 @@ function IF.ApplyRingBindings()
         trigger:SetAttribute("ic-btn-" .. combo, GamePadIndex(binding))
         ring:SetAttribute("ic-btn-" .. binding, GamePadIndex(binding))
     end
+    -- (R3 held: the stick tipped by the click, not aimed; the aim keys)
+    ring:SetAttribute("ic-btn-PADRSTICK", GamePadIndex(KEY))
     ClearOverrideBindings(trigger)
     -- Only while the game has the gamepad's focus (Binds.lua): a window
     -- holding it keeps R3 for itself
@@ -1684,5 +1869,36 @@ end)
 -- The "Use on release" setting (the Wheels settings page)
 function IF.SetRingRelease(on)
     IF.db.ringRelease = on and true or nil
+    IF.ApplyRingBindings()
+end
+
+-- "Keep walking while aiming" (the Wheels settings page): on unless turned off (false kept)
+function IF.RingKeepWalking()
+    return not (IF.db and IF.db.ringKeepWalking == false)
+end
+
+function IF.SetRingKeepWalking(on)
+    if on then IF.db.ringKeepWalking = nil else IF.db.ringKeepWalking = false end
+end
+
+IF.AddCommand("keepwalking", function(args)
+    if args[1] == "on" or args[1] == "off" then
+        if IF.InCombat() then return IF.Print("not in a fight.") end
+        IF.SetRingKeepWalking(args[1] == "on")
+    end
+    IF.Print("Keep walking while aiming: " .. (IF.RingKeepWalking() and "on (the camera turns a little)"
+        or "off (the camera still, walking paused while the stick aims)"))
+end, "on | off: walk on while a wheel's stick aims (the camera turning a little), or keep the camera still")
+
+-- The flick's take-backs (the Wheels settings page): "r3" (R3 clicked with the stick pushed) or "l2";
+-- on unless turned off (false kept, nil: on)
+function IF.RingCancelOn(which)
+    local key = which == "l2" and "ringCancelL2" or "ringCancelR3"
+    return not (IF.db and IF.db[key] == false)
+end
+
+function IF.SetRingCancel(which, on)
+    local key = which == "l2" and "ringCancelL2" or "ringCancelR3"
+    if on then IF.db[key] = nil else IF.db[key] = false end
     IF.ApplyRingBindings()
 end
