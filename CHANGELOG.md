@@ -1,5 +1,9 @@
 # Changelog
 
+## Vibration 0.7.1
+
+- Added: "Quest objective done" event (Progress): a short double tick when an objective of a quest you track turns done, beside "Quest turned in".
+
 ## Core 0.21.3
 
 - Fixed: binding a combo with the controller in the Bindings tab, picking R3 before L2 (or any button before L1 / L2 / R1 / R2) was refused ("can't go on that press"), as it was read as R3 + L2. The trigger or shoulder is now the one held, in whatever order you pick them.

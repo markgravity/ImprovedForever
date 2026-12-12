@@ -265,6 +265,9 @@ V.EVENTS = {
         pattern = "rise", tip = "You reach a new level." },
     { key = "questDone", group = "progress", label = "Quest turned in", icon = EVENT_ICONS .. "levelup", on = true,
         pattern = "triple", tip = "You hand in a quest." },
+    { key = "objectiveDone", group = "progress", label = "Quest objective done", icon = EVENT_ICONS .. "levelup",
+        on = true, pattern = "double", tip = "An objective of a quest you track turns done (the last kill, the"
+            .. " last item...). Handing in the quest is its own event." },
 }
 local EVENT = {}
 for _, e in ipairs(V.EVENTS) do EVENT[e.key] = e end
@@ -1489,9 +1492,39 @@ local CAST_HANDLERS = {
     end,
 }
 
+-- Objectives of the quests you track: each one's done state is kept, and one
+-- that turns done fires "objectiveDone". The first scan (login, loading
+-- screen) and a quest met for the first time only record, never fire.
+local objDone = {}
+local function ScanObjectives(fire)
+    local log = C_QuestLog
+    if not (log and log.GetNumQuestLogEntries and log.GetInfo and log.GetQuestObjectives) then return end
+    local seen, turned = {}, false
+    for i = 1, log.GetNumQuestLogEntries() do
+        local info = log.GetInfo(i)
+        local id = info and not info.isHeader and info.questID
+        if id and QuestUtils_IsQuestWatched and QuestUtils_IsQuestWatched(id) then
+            local ok, objectives = pcall(log.GetQuestObjectives, id)
+            local old = objDone[id]
+            local now = {}
+            if ok and objectives then
+                for n, o in ipairs(objectives) do
+                    now[n] = o.finished and true or false
+                    if fire and old and now[n] and old[n] == false then turned = true end
+                end
+                seen[id] = now
+            end
+        end
+    end
+    objDone = seen
+    if turned then V.Fire("objectiveDone") end
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LEVEL_UP")
 events:RegisterEvent("QUEST_TURNED_IN")
+events:RegisterEvent("QUEST_LOG_UPDATE")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
 -- (melee auto-attack starting; ranged's is START_AUTOREPEAT_SPELL)
 events:RegisterEvent("PLAYER_ENTER_COMBAT")
 events:RegisterEvent("START_AUTOREPEAT_SPELL")
@@ -1508,6 +1541,11 @@ events:SetScript("OnEvent", function(_, event, ...)
         V.Fire("levelUp")
     elseif event == "QUEST_TURNED_IN" then
         V.Fire("questDone")
+        ScanObjectives(false)
+    elseif event == "QUEST_LOG_UPDATE" then
+        ScanObjectives(true)
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        ScanObjectives(false)
     elseif event == "PLAYER_ENTER_COMBAT" then
         -- (started by an ability: its own feel just played, kept)
         if last.instant and GetTime() - last.instant < 0.3 then return end
