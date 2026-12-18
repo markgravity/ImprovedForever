@@ -189,8 +189,9 @@ function O.Apply()
             b:SetAttribute("useOnKeyDown", onDown)
             b:SetAttribute("ic-single", m.single)
             b:SetAttribute("ic-double", m.double)
-            b:SetAttribute("ic-lt", nil)
-            b:SetAttribute("ic-rt", nil)
+            -- (a crossbar button, L2 / R2 held: the game's button of that bar,
+            -- not ours; L2 + Triangle ran the action put on Triangle)
+            IF.Native.SetLayerClicks(b, key)
             -- (with priority, as the wheels' and the bags' presses: the
             -- game's own gamepad bindings, its Main Menu wheel on Options,
             -- would win over a plain override)

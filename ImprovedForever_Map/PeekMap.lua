@@ -602,6 +602,24 @@ hold:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -20, 20)
 hold:RegisterForClicks("AnyDown", "AnyUp")
 SecureHandlerWrapScript(hold, "OnClick", hold, [[
     self:SetAttribute("type", nil)
+    -- L2 / R2 held on a crossbar button: the game's button of that bar, not
+    -- the map (Native.SetLayerClicks; they aren't modifiers, the key comes
+    -- the same). Its release then finds no peek to close
+    if down then
+        local state = GetGamePadState()
+        local pad = state and state.buttons
+        local lt, rt = self:GetAttribute("ic-lt"), self:GetAttribute("ic-rt")
+        if pad and (lt or rt) then
+            local layer = ((lt and pad[lt]) and "LT" or "") .. ((rt and pad[rt]) and "RT" or "")
+            local click = layer ~= "" and self:GetAttribute("ic-layer-" .. layer)
+            if click then
+                self:SetAttribute("useOnKeyDown", true)
+                self:SetAttribute("macrotext", click)
+                self:SetAttribute("type", "macro")
+                return
+            end
+        end
+    end
     return self:RunAttribute("ic-peek", down, self:GetAttribute("ic-macro"))
 ]])
 
@@ -693,6 +711,8 @@ function PeekMap.Apply()
     hold:SetAttribute("ic-macro", macro)
     ClearOverrideBindings(hold)
     local key = PeekMap.Key() and IF.Binds.KeyOf(PeekMap.Key())
+    -- (on a crossbar button: L2 / R2 + it stays the bar's)
+    if IF.Native and IF.Native.SetLayerClicks then IF.Native.SetLayerClicks(hold, key) end
     -- (kept while the map has the gamepad: its release closes it)
     if key and macro then SetOverrideBindingClick(hold, true, key, hold:GetName(), "LeftButton") end
 end
