@@ -43,15 +43,20 @@ function IF.ActionEntry(action)
     end
 end
 
--- A wheel's slots (holes allowed) as ring entries, in slot order
+-- A wheel's slots as ring entries, each in its own slot's place: an empty
+-- slot stays a hole (its wedge empty; a flick toward it takes the nearest filled slot), so
+-- Top, Right, Bottom and Left stay where they were put. entries.n: the last
+-- slot filled (with holes, # can't be trusted)
 function IF.SlotEntries(slots, max)
-    local entries = {}
+    local entries, last = {}, 0
     for i = 1, max do
         local entry = slots[i] and IF.ActionEntry(slots[i])
         if entry then
-            entries[#entries + 1] = entry
+            entries[i] = entry
+            last = i
         end
     end
+    entries.n = last
     return entries
 end
 
