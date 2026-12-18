@@ -366,14 +366,15 @@ local function Send()
     if AH.IsThrottledMessageSystemReady and not AH.IsThrottledMessageSystemReady() then
         return -- (sent on AUCTION_HOUSE_THROTTLED_SYSTEM_READY)
     end
-    local key = search.itemKey or AH.MakeItemKey(search.itemID)
+    -- (selling gear: its own level's key; Forever never answers SendSellSearchQuery, so searched as buying is)
+    local key = search.itemKey
+        or (not search.commodity and search.itemLevel and AH.MakeItemKey(search.itemID, search.itemLevel))
+        or AH.MakeItemKey(search.itemID)
     if search.commodity then
         AH.SendSearchQuery(key, { { sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false } }, false)
-    elseif search.itemKey then
-        -- (buying: that exact item, its auctions one by one)
-        AH.SendSearchQuery(key, { { sortOrder = Enum.AuctionHouseSortOrder.Buyout, reverseSort = false } }, false)
     else
-        AH.SendSellSearchQuery(key, { { sortOrder = Enum.AuctionHouseSortOrder.Buyout, reverseSort = false } }, false)
+        -- (that exact item, its auctions one by one: buying, and selling gear)
+        AH.SendSearchQuery(key, { { sortOrder = Enum.AuctionHouseSortOrder.Buyout, reverseSort = false } }, false)
     end
     search.sent, search.sentAt = true, GetTime()
     A.lastQuery = search
