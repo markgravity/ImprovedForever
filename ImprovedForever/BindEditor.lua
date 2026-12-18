@@ -249,6 +249,23 @@ local function PressesOf(e, map)
     return map[e.action] or {}
 end
 
+-- A card's presses each with the rank it runs ({ press, rank }; rank nil:
+-- a card without ranks), in PressesOf's order
+local function PressRanks(e, map)
+    map = map or ActionPresses()
+    local list = {}
+    if not (e and e.ranks) then
+        for _, press in ipairs(PressesOf(e, map)) do list[#list + 1] = { press = press } end
+        return list
+    end
+    for i, r in ipairs(e.ranks) do
+        for _, press in ipairs(map["spell:" .. r.id] or {}) do
+            list[#list + 1] = { press = press, rank = r.rank or ("Rank " .. i) }
+        end
+    end
+    return list
+end
+
 -- The rank of a spell card that is bound ("Rank 2"), or nil
 local function BoundRank(e, map)
     if not (e and e.ranks) then return nil end
@@ -357,13 +374,34 @@ local function WithPresses(entries)
     return entries
 end
 
+-- A card on more than one press (a spell, Rank 1 on one and Rank 2 on
+-- another): a row for each, its press and the rank it runs, so every one
+-- shows in the list; Triangle on one takes off that press alone (onePress)
+local function OnePerPress(entries)
+    local list, map = {}, ActionPresses()
+    for _, e in ipairs(entries) do
+        local bound = (not e.header and not e.def) and PressRanks(e, map) or {}
+        if #bound > 1 then
+            for _, b in ipairs(bound) do
+                local copy = {}
+                for k, v in pairs(e) do copy[k] = v end
+                copy.onePress, copy.press, copy.rank = b.press, PressText(b.press, 14), b.rank
+                list[#list + 1] = copy
+            end
+        else
+            list[#list + 1] = e
+        end
+    end
+    return list
+end
+
 local function Lists()
     local lists = {}
     -- (keys only: the cards that take one)
     local function add(key, label, fn)
         lists[#lists + 1] = { key = key, label = label, entries = function()
             local entries = WithPresses(fn())
-            if not KeysOnly() then return entries end
+            if not KeysOnly() then return OnePerPress(entries) end
             local list = {}
             for _, e in ipairs(entries) do
                 if e.header or e.takesKey then list[#list + 1] = e end
@@ -410,7 +448,7 @@ function P:OpenPicker()
         status = function()
             local e = P:Entry()
             if not e then return "" end
-            local press = PressesOf(e)[1]
+            local press = e.onePress or PressesOf(e)[1]
             local key = KeyOf(e)
             if KeysOnly() then return "|cffffffff" .. (e.name or "") .. "|r:  " .. (key and B.KeyText(key) or "no key") end
             return "|cffffffff" .. (e.name or "") .. "|r:  " .. (press and PressText(press, 14) or "no controller press")
@@ -693,7 +731,8 @@ function P:PollLayer()
     end
     -- (nothing held, nothing being bound: the layer of the card's own press, if it has one)
     if #list == 0 and not cp then
-        local press = PressesOf(self:Entry())[1]
+        local e = self:Entry()
+        local press = (e and e.onePress) or PressesOf(e)[1]
         local held = press and B.Parse(press)
         if held then
             local on = {}
@@ -813,16 +852,19 @@ local function ReplaceText(spec, names, name)
     return B.Text(spec, 16) .. " runs |cffffffff" .. names .. "|r.\nReplace it with |cffffffff" .. (name or "") .. "|r?"
 end
 
+-- A press (a spec or a corner) left with nothing of ours
+local function TakeOffPress(press)
+    local region = CornerOf(press)
+    if region and LayerOfPress(press) then touch.SetLayerAction(region, LayerOfPress(press), "none")
+    elseif region and IsDoubleTap(press) then touch.SetDouble(region, "none")
+    elseif region then touch.SetAction(region, "none")
+    else B.SetAction(press, nil) end
+end
+
 -- Takes an action off every press it is on but keep (a spec or a corner)
 local function TakeOff(action, keep)
     for _, press in ipairs(ActionPresses()[action] or {}) do
-        if press ~= keep then
-            local region = CornerOf(press)
-            if region and LayerOfPress(press) then touch.SetLayerAction(region, LayerOfPress(press), "none")
-            elseif region and IsDoubleTap(press) then touch.SetDouble(region, "none")
-            elseif region then touch.SetAction(region, "none")
-            else B.SetAction(press, nil) end
-        end
+        if press ~= keep then TakeOffPress(press) end
     end
 end
 
@@ -1267,6 +1309,11 @@ function P:Unbind(which)
         return Done((e.name or "") .. ": " .. B.KeyText(key) .. " unbound")
     end
     if not presses[1] then return menu.Toast((e and e.name or "It") .. " isn't bound") end
+    -- (a row of a card on several presses: the press it shows, alone)
+    if e.onePress and not e.def then
+        TakeOffPress(e.onePress)
+        return Done((e.name or "") .. ": " .. PressText(e.onePress) .. " unbound")
+    end
     if e.def then
         B.Assign(e.def.id, nil)
         if e.def.corner or IF.Actions.IsWindow(e.def.id) then
@@ -1602,7 +1649,7 @@ function P:Render()
         return
     end
     self.keyed = false
-    local press = PressesOf(e)[1]
+    local press = (e and e.onePress) or PressesOf(e)[1]
     -- (on another controller a corner, or the View button, isn't drawn)
     local spot = press and SPOT[CornerOf(press) and press or select(2, B.Parse(press))]
     if not (spot and Visible(spot)) then press = nil end
