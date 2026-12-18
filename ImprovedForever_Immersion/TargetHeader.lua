@@ -271,7 +271,10 @@ local function Combo(instant)
     end
     local ok, n = pcall(GetComboPoints, "player", "target")
     if comboDemo then ok, n = true, comboDemo end
-    if not ok or type(n) ~= "number" or (issecretvalue and issecretvalue(n)) then return end
+    if not ok or type(n) ~= "number" or (issecretvalue and issecretvalue(n)) then
+        if instant then ComboSet(0) end
+        return
+    end
     if n == comboShown then return end
     if instant or not look:IsShown() then return ComboSet(n) end
     local before = comboShown
@@ -747,6 +750,8 @@ end
 castEvents:RegisterEvent("PLAYER_TARGET_CHANGED")
 castEvents:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_TARGET_CHANGED" then
+        -- (new target: gems follow without gain / spend animations; unreadable count clears them)
+        if not pcall(Combo, true) then ComboSet(0) end
         cast.holdUntil = nil
         cast:Check()
     elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
@@ -963,8 +968,14 @@ end
 -- (drawn each frame; one error said once, then no more)
 local broken
 local driver = CreateFrame("Frame")
+local comboAcc = 0
 driver:SetScript("OnUpdate", function(_, elapsed)
     if broken then return end
+    comboAcc = comboAcc + elapsed
+    if comboAcc >= 0.1 then
+        comboAcc = 0
+        pcall(Combo)
+    end
     local ok, err = pcall(Draw, elapsed)
     if not ok then
         broken = true
