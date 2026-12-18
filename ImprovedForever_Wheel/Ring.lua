@@ -332,6 +332,22 @@ SecureHandlerWrapScript(trigger, "OnClick", trigger, [[
     end
     local key = self:GetAttribute("ic-combo-" .. combo) or "native"
     self:SetAttribute("ic-mode", key)
+    if key == "native" then
+        -- R3's own action (the ping; tap = ping) can't be handed back to the
+        -- game once this key is ours: the engine does it, R3 has no binding to
+        -- run from addon code (C_Ping.TogglePingListener is protected). Done
+        -- here instead, as a secure /ping.
+        self:SetAttribute("spell", nil)
+        self:SetAttribute("item", nil)
+        self:SetAttribute("unit", nil)
+        self:SetAttribute("macrotext", "/ping")
+        if (self:GetAttribute("ic-keydown") or 1) == 1 then
+            self:SetAttribute("type", "macro")
+            return
+        end
+        self:SetAttribute("ic-recent-pending", "macro")
+        return false
+    end
     if key ~= "native" then
         ring:SetAttribute("ic-sticky", nil)
         ring:SetAttribute("ic-active", ring:GetAttribute("ic-first-" .. key) or key)

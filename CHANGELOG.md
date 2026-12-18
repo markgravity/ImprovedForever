@@ -1,5 +1,9 @@
 # Changelog
 
+## Wheel 0.13.4
+
+- Fixed: R3's ping (#63) did nothing once Wheel was on, even with no wheel on R3 alone. Wheel keeps R3 for its combos, and R3's own ping has no binding it can hand the press back to, so an R3 combo left on "native" now sends the ping itself (tap = ping). Holding R3 for the ping menu is not forwarded.
+
 ## Junk 0.9.0
 
 - Changed: the Destroy panel lists every item in your bags except quest items, the cheapest first (it listed only junk). Hold Destroy All / Sell All still take only the real junk; a card you pick yourself can be destroyed, and sold when a vendor may have it.
