@@ -569,7 +569,7 @@ function touch.Apply()
     -- pad's release closes it)
     -- (and not while the game's own cursor is up on a panel of its that isn't a window, the
     -- native party panel: its click is the game's then. Not in combat: it stays ours there)
-    local free = (not WindowsShown() and not touch.CursorUp()) or UnitAffectingCombat("player") or touch.DoubleOpen()
+    local free = (((not WindowsShown()) or settings.closeWithPad == true) and not touch.CursorUp()) or UnitAffectingCombat("player") or touch.DoubleOpen()
     local inGame = (IF.Binds.InGame() and free) or (IF.PeekMap and IF.PeekMap.IsPeeking())
     local shapes = IF.PadStyle() == "Shapes"
     local ours = settings.enabled ~= false and shapes and IF.Binds.PadOverrides()

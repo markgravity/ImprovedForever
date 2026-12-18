@@ -71,6 +71,17 @@ local ITEMS = {
         IF.Touch.Apply()
     end, "Touchpad corners from Steam Input")),
     Item({
+        key = "touchClose", group = "gamepad", label = "Touchpad press closes the window it opened",
+        tip = "Off (default): while a game window is open, the touchpad click is the game's own, which moves "
+            .. "the pad onto the window and back, so pressing a corner again does not close it (B does). "
+            .. "On: the corners stay ours with windows open, so pressing the corner of an open window closes it. "
+            .. "The pad can then no longer be moved onto an open window with the touchpad: bind the "
+            .. "\"Focus panels\" key in the Bindings tab for that.",
+    }, OnOff(function() return IF.Touch.GetSettings().closeWithPad == true end, function(on)
+        IF.Touch.GetSettings().closeWithPad = on or nil
+        IF.Touch.Apply()
+    end, "Touchpad press closes the window it opened")),
+    Item({
         key = "resetBindings", group = "gamepad", label = "Reset all bindings",
         tip = "Puts every binding back to its default: the buttons and keys of the Bindings tab, the actions "
             .. "put on presses and keys, and the touchpad's corners. The crossbar's own slots stay as they are.",
