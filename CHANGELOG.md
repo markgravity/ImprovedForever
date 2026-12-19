@@ -1,5 +1,15 @@
 # Changelog
 
+## Immersion 0.16.1
+
+- Fixed: the combo points now show on the centered target header (they were missing there).
+- Fixed: a macro's cooldown shows on the action bar in combat.
+
+## Core 0.21.4
+
+- Added: touchpad option to close a window by pressing its corner again; the corners stay yours while a focused window is open with it on.
+- Fixed: the settings panel keeps its presses from actions and wheels put on them.
+
 ## Wheel 0.13.4
 
 - Fixed: R3's ping (#63) did nothing once Wheel was on, even with no wheel on R3 alone. Wheel keeps R3 for its combos, and R3's own ping has no binding it can hand the press back to, so an R3 combo left on "native" now sends the ping itself (tap = ping). Holding R3 for the ping menu is not forwarded.
