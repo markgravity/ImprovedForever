@@ -1,5 +1,15 @@
 # Changelog
 
+## Map 0.8.2
+
+- Fixed: the first peek after a reload closes when you let go of its button (#56).
+- Fixed: with the peek map on a face button, L2 / R2 + that button runs the crossbar's slot instead of opening the map (#55).
+
+## Core 0.21.5
+
+- New: an action bound to several presses gets a row for each press in the Bindings tab (#54). Not yet tried: Triangle un-bind of a single row.
+- Fixed: L2 / R2 + a bound face button or D-pad button runs the crossbar's slot instead of the plain binding (#55).
+
 ## Wheel 0.13.6
 
 - New: a wheel's slots stay where you put them, empty gaps kept, instead of packing together (#50).
