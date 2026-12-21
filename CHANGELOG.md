@@ -1,5 +1,14 @@
 # Changelog
 
+## Wheel 0.13.7
+
+- Fixed: a flick into the middle of a gap between slots picks no slot, so RT does not use a neighbour (#51). Flicking from a slot straight into a gap in the same wheel keeps the earlier slot picked; we are checking if that is wanted.
+
+## Core 0.21.6
+
+- Fixed: trigger-layer macros (L2 / R2 + a button) run again with Wand Shoot on (#62).
+- Fixed: a bound spell rank casts that rank, not the highest known, and Triangle un-binds every rank of the spell (#53). Tried with the bindings' override buttons, not yet with the physical pad.
+
 ## Map 0.8.2
 
 - Fixed: the first peek after a reload closes when you let go of its button (#56).
