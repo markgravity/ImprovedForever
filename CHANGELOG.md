@@ -1,5 +1,10 @@
 # Changelog
 
+## Wheel 0.13.5
+
+- Fixed: a spell on cooldown no longer breaks a wheel in combat (#18, #25, #35, #59).
+- New: a flick held on a slot can be taken back with an R3 click or L2; each take-back is a Wheels setting (#57).
+
 ## Minimap 0.7.2
 
 - Clearer message when labels can't work: this WoW Forever client hides the minimap's text from addons (a secret string), a game limit the addon can't work around (#11).
