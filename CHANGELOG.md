@@ -1,5 +1,11 @@
 # Changelog
 
+## Auction 0.12.1
+
+- Fixed: the Sell tab finds a piece of gear's listings (the game never answers the sell search for it), so its price suggestion works again (#46).
+- Fixed: gear with random stats ("of the Bear", "of Strength"...) is priced against listings with the same stats only; it no longer shares one price with every other suffix of the item (#64).
+- Fixed: the Sell tab's market price, sorting, "≈ value" and your last price are kept per item and per random stats.
+
 ## Immersion 0.16.1
 
 - Fixed: the combo points now show on the centered target header (they were missing there).
