@@ -101,6 +101,10 @@ local function Scan()
                             itemLevel = (auction and not commodity and C_Item.GetCurrentItemLevel)
                                 and C_Item.GetCurrentItemLevel(loc) or nil,
                         }
+                        -- (gear's random stats: priced against the same ones only)
+                        local itemKey = auction and not commodity and AH.GetItemKeyFromItem and AH.GetItemKeyFromItem(loc)
+                        e.suffix = itemKey and itemKey.itemSuffix or nil
+                        e.priceKey = A.PriceKey(e.itemID, e.suffix)
                         byKey[key] = e
                         list[#list + 1] = e
                     end
@@ -113,7 +117,7 @@ local function Scan()
     local order = {}
     for i, sec in ipairs(SECTIONS) do order[sec.key] = i end
     local function Worth(e)
-        local unit = A.UnitNet(e.itemID)
+        local unit = A.UnitNet(e.priceKey)
         return math.max((unit or 0) * e.count, e.vendor * e.count)
     end
     table.sort(list, function(a, b)
@@ -537,7 +541,7 @@ end
 -- The picked item's sale
 ---------------------------------------------------------------------------
 local function Suggest()
-    local price, presets, warn, key = A.Suggest(P.entry.itemID, P.listings, P.entry.vendor)
+    local price, presets, warn, key = A.Suggest(P.entry.priceKey, P.listings, P.entry.vendor)
     P.presets, P.warn = presets, warn
     if P.touched and not P.presetLabel then return end
     local picked
@@ -573,7 +577,7 @@ local function Search(retried)
         Suggest()
         if not listings then P.warn = "No answer from the auction house: prices from history" end
         BY.Render()
-    end)
+    end, nil, e.suffix)
 end
 
 -- The picked item (R3 held: its Wiki page)
@@ -759,7 +763,7 @@ local function RenderList()
                 r.count:SetText(e.count > 1 and e.count or "")
                 r.name:SetText(e.name or ("item " .. e.itemID))
                 r.name:SetTextColor(c and c.r or 1, c and c.g or 1, c and c.b or 1)
-                local unit = A.UnitNet(e.itemID)
+                local unit = A.UnitNet(e.priceKey)
                 if e.section == "profit" or (e.section == "keep" and unit) then
                     r.value:SetText("≈ " .. A.Money(unit * e.count))
                 elseif e.section == "unknown" then
@@ -835,7 +839,7 @@ local function RenderLeft()
     local fr, fg, fb = BY.FocusColor()
     left.leftArrow:SetTextColor(fr, fg, fb)
     left.rightArrow:SetTextColor(fr, fg, fb)
-    local market = A.MarketPrice(e.itemID)
+    local market = A.MarketPrice(e.priceKey)
     local parts = {}
     if P.searching then
         parts[#parts + 1] = "Checking the auction house..."
@@ -952,7 +956,7 @@ function ST.Press(name, fast)
         P.price = A.Round(math.max(price, 1))
         P.preset, P.presetLabel, P.picked, P.touched = nil, nil, nil, true
         -- (kept: its next sale starts at it)
-        A.SetMyPrice(e.itemID, P.price)
+        A.SetMyPrice(e.priceKey, P.price)
     elseif name == "LB" or name == "RB" then
         P.duration = math.max(1, math.min(#DURATIONS, P.duration + (name == "RB" and 1 or -1)))
         -- (kept: the next sale starts at it)
@@ -1022,7 +1026,7 @@ function ST.Typed(copper)
     if copper == P.price then return end
     P.price = copper
     P.preset, P.presetLabel, P.picked, P.touched = nil, nil, nil, true
-    A.SetMyPrice(e.itemID, P.price)
+    A.SetMyPrice(e.priceKey, P.price)
     P.message = nil
     BY.Render()
 end
