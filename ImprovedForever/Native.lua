@@ -74,6 +74,52 @@ local function BarOffset(held)
     if #bars == 2 and bars[1] ~= bars[2] then return 3 end
 end
 
+-- The game's crossbar button a pad button presses on the bar of a layer of
+-- triggers held ("LT", "RT", "LTRT"), as a /click; nil: not one of its
+-- buttons, or the bars aren't up. L2 / R2 aren't modifiers: held, a button's
+-- key comes as itself, so an action of ours on it (Override.lua) clicks this
+-- instead and the bar's slot runs as the game's own would (as WandShoot.lua's
+-- Square). A druid's form, a warrior's stance and a rogue's stealth page the
+-- bars, and the button clicked stays on the base page: there it clicks nothing
+local LAYER_BARS = { LT = "leftBar", RT = "rightBar", LTRT = "bottomBar" }
+local _, playerClass = UnitClass("player")
+local PAGED = { DRUID = "[noform] ", WARRIOR = "[noform] ", ROGUE = "[nostealth] " }
+
+function N.LayerClick(key, layer)
+    local n = key and ButtonIndex(key)
+    local unit = PageUnit()
+    local bars = unit and unit.actionBars
+    local bar = bars and LAYER_BARS[layer] and bars[LAYER_BARS[layer]]
+    if not (n and bar) then return nil end
+    -- (1-4 the D-pad's group, 5-8 the face buttons')
+    local group = bar[n <= 4 and "Left" or "Right"]
+    local button = group and group["ActionButton" .. (n <= 4 and n or n - 4)]
+    local name = button and button.GetName and button:GetName()
+    return name and ("/click " .. (PAGED[playerClass] or "") .. name .. " LeftButton true") or nil
+end
+
+-- A trigger's place in GetGamePadState().buttons
+local function PadIndex(button)
+    local index = C_GamePad and C_GamePad.ButtonBindingToIndex and C_GamePad.ButtonBindingToIndex(button)
+    return index and index + 1 or nil
+end
+
+-- For a secure button of ours bound on a pad button: ic-lt / ic-rt (the
+-- triggers' places in GetGamePadState().buttons) and ic-layer-<LT | RT |
+-- LTRT> (N.LayerClick), for its click to run the bar's button while a
+-- trigger is held; all nil when the key isn't one of the crossbar's. Out of
+-- combat (attributes of a protected button)
+function N.SetLayerClicks(button, key)
+    local any = false
+    for _, layer in ipairs({ "LT", "RT", "LTRT" }) do
+        local click = key and N.LayerClick(key, layer)
+        button:SetAttribute("ic-layer-" .. layer, click)
+        any = any or click ~= nil
+    end
+    button:SetAttribute("ic-lt", any and PadIndex("PADLTRIGGER") or nil)
+    button:SetAttribute("ic-rt", any and PadIndex("PADRTRIGGER") or nil)
+end
+
 -- The bar the modifiers held now pick (1 left, 2 right, 3 both), or nil when none is held
 function N.HeldBar()
     if not (N.Available() and IsKeyDown) then return nil end
