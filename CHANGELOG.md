@@ -1,5 +1,9 @@
 # Changelog
 
+## Immersion 1.0.0
+
+- Fixed: the NPC dialog yields to the game's window on reward pages with 3 or more choices, so a DS4 pad can pick any reward (#20).
+
 ## Wheel 0.13.7
 
 - Fixed: a flick into the middle of a gap between slots picks no slot, so RT does not use a neighbour (#51). Flicking from a slot straight into a gap in the same wheel keeps the earlier slot picked; we are checking if that is wanted.
