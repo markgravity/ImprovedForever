@@ -1,5 +1,11 @@
 # Changelog
 
+## Wheel 0.13.6
+
+- New: a wheel's slots stay where you put them, empty gaps kept, instead of packing together (#50).
+- New: "Keep walking while aiming" is a Wheels setting (also `/if keepwalking on | off`): turn it off to keep the camera still while the right stick aims, walking pauses meanwhile. Tried with the command; the settings page itself not yet tried on a pad (#58).
+
+
 ## Wheel 0.13.5
 
 - Fixed: a spell on cooldown no longer breaks a wheel in combat (#18, #25, #35, #59).
