@@ -388,7 +388,7 @@ end
 
 -- itemLevel: gear's own (results of that level preferred, when there are
 -- any); itemKey: a browse result's (buying), searched as it is
--- suffix: the sold one's random stats, only auctions with the same are given
+-- suffix: the sold one's random stats; auctions with a different non-zero suffix are dropped (0/nil kept)
 -- (the sell search is sent without it, as the game's own: every suffix answers)
 function A.Search(itemID, commodity, itemLevel, fn, itemKey, suffix)
     search = { itemID = itemID, commodity = commodity, itemLevel = itemLevel, fn = fn, token = {}, itemKey = itemKey,
@@ -444,7 +444,8 @@ local function ItemResults(itemKey)
         local r = AH.GetItemSearchResultInfo(itemKey, i)
         local suffix = r and r.itemKey and r.itemKey.itemSuffix or 0
         if r and r.buyoutAmount and r.buyoutAmount > 0 and r.quantity > 0
-            and (not search.suffix or suffix == search.suffix) then
+            and (not search.suffix or search.suffix == 0 or suffix == 0 or suffix == search.suffix) then
+            -- (filter by suffix only when both sides have one: a listing with suffix 0/nil is kept)
             -- (an auction's buyout is for all of it)
             -- (an item that doesn't stack: quantity counts the auctions, the buyout is one's price)
             local single = C_Item and C_Item.GetItemMaxStackSizeByID and C_Item.GetItemMaxStackSizeByID(search.itemID) == 1
