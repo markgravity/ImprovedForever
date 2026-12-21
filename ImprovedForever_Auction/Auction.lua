@@ -131,6 +131,12 @@ local function Unpack(s)
     return tonumber(lowest), tonumber(market), tonumber(qty)
 end
 
+-- What an item's prices are kept under: its ID, and for gear with random stats
+-- ("of the Bear") its suffix too, each its own market
+function A.PriceKey(itemID, suffix)
+    return suffix and suffix ~= 0 and (itemID .. ":" .. suffix) or itemID
+end
+
 -- A sighting today: the day's lowest kept, its market and count as last seen
 function A.Record(itemID, lowest, market, qty)
     local items = Realm().items
@@ -382,8 +388,11 @@ end
 
 -- itemLevel: gear's own (results of that level preferred, when there are
 -- any); itemKey: a browse result's (buying), searched as it is
-function A.Search(itemID, commodity, itemLevel, fn, itemKey)
-    search = { itemID = itemID, commodity = commodity, itemLevel = itemLevel, fn = fn, token = {}, itemKey = itemKey }
+-- suffix: the sold one's random stats, only auctions with the same are given
+-- (the sell search is sent without it, as the game's own: every suffix answers)
+function A.Search(itemID, commodity, itemLevel, fn, itemKey, suffix)
+    search = { itemID = itemID, commodity = commodity, itemLevel = itemLevel, fn = fn, token = {}, itemKey = itemKey,
+        suffix = suffix }
     local token = search.token
     C_Timer.After(SEARCH_TIMEOUT, function()
         if search and search.token == token then
@@ -404,7 +413,7 @@ local function Answer(listings)
     if #listings > 0 then
         local plain = {}
         for i, l in ipairs(listings) do plain[i] = { l.unit, l.count } end
-        A.Record(s.itemID, Summarize(plain))
+        A.Record(A.PriceKey(s.itemID, s.suffix), Summarize(plain))
         Changed()
     end
     table.sort(listings, function(a, b) return a.unit < b.unit end)
@@ -433,7 +442,9 @@ local function ItemResults(itemKey)
     local all, sameLevel = {}, {}
     for i = 1, AH.GetNumItemSearchResults(itemKey) do
         local r = AH.GetItemSearchResultInfo(itemKey, i)
-        if r and r.buyoutAmount and r.buyoutAmount > 0 and r.quantity > 0 then
+        local suffix = r and r.itemKey and r.itemKey.itemSuffix or 0
+        if r and r.buyoutAmount and r.buyoutAmount > 0 and r.quantity > 0
+            and (not search.suffix or suffix == search.suffix) then
             -- (an auction's buyout is for all of it)
             -- (an item that doesn't stack: quantity counts the auctions, the buyout is one's price)
             local single = C_Item and C_Item.GetItemMaxStackSizeByID and C_Item.GetItemMaxStackSizeByID(search.itemID) == 1
