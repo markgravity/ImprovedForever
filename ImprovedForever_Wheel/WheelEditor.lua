@@ -340,6 +340,13 @@ function W:Build(parent)
     pane.row4:SetPoint("RIGHT", pane, "RIGHT", 0, 0)
     pane.row4:SetHeight(70)
     pane.row4.slot = 4
+    -- (the fifth: walking on while aiming, the camera turning a little; or the camera still, walking paused)
+    pane.row5 = IF.FieldRow(pane, 400, function() W:ToggleWalking() end, function() W:ToggleWalking() end,
+        function() end)
+    pane.row5:SetPoint("TOPLEFT", pane.row4, "BOTTOMLEFT", 0, -8)
+    pane.row5:SetPoint("RIGHT", pane, "RIGHT", 0, 0)
+    pane.row5:SetHeight(70)
+    pane.row5.slot = 5
     pane:Hide()
     f.pane = pane
 
@@ -899,7 +906,12 @@ function W:ToggleCancel(which)
     IF.SetRingCancel(which, not IF.RingCancelOn(which))
     menu.Render()
 end
-local SETTINGS_ROWS = 4
+function W:ToggleWalking()
+    if IF.InCombat() then return end
+    IF.SetRingKeepWalking(not IF.RingKeepWalking())
+    menu.Render()
+end
+local SETTINGS_ROWS = 5
 
 function W:Press(name)
     local wheel = self:Current()
@@ -919,6 +931,8 @@ function W:Press(name)
             self:ToggleCancel("r3")
         elseif (name == "LEFT" or name == "RIGHT" or name == "A") and self.settingsRow == 4 then
             self:ToggleCancel("l2")
+        elseif (name == "LEFT" or name == "RIGHT" or name == "A") and self.settingsRow == 5 then
+            self:ToggleWalking()
         elseif name == "B" then
             self.settings = false
             menu.Render()
@@ -1248,6 +1262,13 @@ function W:Render()
         r4:SetControl({ onoff = true, value = function() return IF.RingCancelOn("l2") and "on" or "off" end }, "toggle",
             row == 4, false)
         r4.focus:Light(IF.Input.Pad() and row == 4, false)
+        local r5 = f.pane.row5
+        r5.name:SetText("Keep walking while aiming")
+        r5.line:SetText("On: you walk on while the right stick aims, the camera turning a little (the game's slowest "
+            .. "turn speed is as low as it goes). Off: the camera stays still, but you stop while the stick aims.")
+        r5:SetControl({ onoff = true, value = function() return IF.RingKeepWalking() and "on" or "off" end }, "toggle",
+            row == 5, false)
+        r5.focus:Light(IF.Input.Pad() and row == 5, false)
     end
     if not isNew then f.hideButton.label:SetText(wheel.hidden and "Show wheel" or "Hide wheel") end
     -- The box over the wheel: naming
