@@ -1,5 +1,9 @@
 # Changelog
 
+## Minimap 0.7.2
+
+- Clearer message when labels can't work: this WoW Forever client hides the minimap's text from addons (a secret string), a game limit the addon can't work around (#11).
+
 ## Auction 0.12.1
 
 - Fixed: the Sell tab finds a piece of gear's listings (the game never answers the sell search for it), so its price suggestion works again (#46).

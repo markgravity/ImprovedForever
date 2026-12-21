@@ -46,8 +46,8 @@ end
 -- nothing, wherever it's asked (other addons that read it stopped too). So whether it answers
 -- is checked: at its centre it names you (your own arrow), on any client that works. Asked at
 -- login and each time the labels or alerts are turned on, so a fixed client is seen again.
-N.BROKEN_TEXT = "WoW Forever's latest update stopped addons from reading the minimap, so the labels and "
-    .. "alerts can't work for now. They come back by themselves once the game answers again."
+N.BROKEN_TEXT = "This WoW Forever client hides the minimap's text from addons (it returns a secret string), "
+    .. "so minimap labels can't work. It's a game limit, not something this addon can fix."
 N.broken = false
 
 -- (true: it answers, false: it doesn't, nil: can't tell now (the minimap hidden))
