@@ -1,13 +1,13 @@
 # Pad test session 2, 2026-12-21
 
 Mac client (private server, account dailyazeroth), ESP32 pad (xboxsx), Gamepad UI on (`InputDeviceInterfaceStyle` 1).
-Character: Dailyazeroth, Orc? warlock set to level 30 with `.learn all_myclass` and a Smoldering Wand (5208) in the
+Character: Dailyazeroth, warlock set to level 30 with `.learn all_myclass` and a Smoldering Wand (5208) in the
 ranged slot (Shoot, Shadow Bolt Rank 1-4). Each PR checked out on the Mac checkout, `/reload`, `scriptErrors` 1.
 Nothing merged, tagged or commented. A main control was run where the PR changes a behaviour.
 
 | PR | sha | Result | What was tested |
 |---|---|---|---|
-| #62 wand-shoot macros | 0250af0 | **PASS** | Wand Shoot on, wand worn, target Hogger. L2+Square with a player macro on the game's L2 bar slot (macro `/target Defias Thug`): on the PR it ran the macro (target changed to Defias Thug). On main L2+Square did nothing visible (no macro run). Square alone shoots (wheel/menu unaffected). Note: a ForceTaint popup ("action blocked") showed once on the PR after repeated reloads + Esc spam; not reproduced when run cleanly. |
+| #62 wand-shoot macros | 0250af0 | **PASS** | Wand Shoot on, wand worn, target Hogger. L2+Square with a player macro on the game's L2 bar slot (macro `/target Defias Thug`): on the PR it ran the macro (target changed to Defias Thug). On main L2+Square did nothing visible (no macro run). Note: a ForceTaint popup ("action blocked") showed once on the PR after repeated reloads + Esc spam; not reproduced when run cleanly. |
 | #56 first peek closes | 58de73e | **PASS** | Peek-map hotkey Y (PAD4), `/reload`, first hold 2.5 s: map opened and closed on release. On main the first peek after reload stayed open after release. |
 | #50 slots stay in place | 9e9321b | **PASS** | Custom wheel, slots 1, 3, 5, 7 filled (Shadow Bolt, Immolate, Corruption, Shadow Ward): on the PR the wheel shows them at top/right/bottom/left with empty wedges between; on main they pack into top, top-right, right, bottom-right. |
 | #55 trigger layers | 3e4f5e9 | **PASS** | Peek on Y: on the PR L2+Y does not open the map (Emotes wheel/crossbar layer only); Y alone opens it. On main L2+Y opened the peek map too. |
