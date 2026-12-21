@@ -1638,6 +1638,12 @@ local function Tick()
     local gossip, quest = _G.GossipFrame, _G.QuestFrame
     local open = (gossip and gossip:IsShown()) or (quest and quest:IsShown())
     if not open then return Off() end
+    -- (a reward page with 3+ rewards to choose from: the game's window keeps
+    -- it. With ours over it the gamepad cursor stopped at the 2nd reward, #20)
+    if _G.QuestFrameRewardPanel and QuestFrameRewardPanel:IsShown()
+        and (GetNumQuestChoices() or 0) > 2 then
+        return Off()
+    end
     -- (a new page: read again; the game's window lays it out first)
     local panelName = gossip and gossip:IsShown() and "gossip"
         or (_G.QuestFrameDetailPanel and QuestFrameDetailPanel:IsShown() and "detail")
