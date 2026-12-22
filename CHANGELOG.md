@@ -1,5 +1,19 @@
 # Changelog
 
+## Junk 1.0.0
+
+First 1.0 release. Update Core to 1.0.0 too: the reagent fix is in it.
+
+- Fixed: Destroy All / Sell All took ordinary white items (cloth, food, reagents) when the bags held no junk. They now take only junk, and are not offered when there is none.
+- Fixed: class reagents (Flash Powder, poison ingredients, Blinding Powder, candles, runes, seeds...) were counted as junk. They are now kept.
+
+## Core 1.0.0
+
+First 1.0 release.
+
+- Fixed: class reagents (Flash Powder, poison ingredients, Blinding Powder...) were judged junk, so Sell All Junk and the Junk module could take them. They are now kept.
+- Fixed: "Double tap Menu opens this panel" could be turned off but not back on.
+
 ## Immersion 1.0.0
 
 - Fixed: the NPC dialog yields to the game's window on reward pages with 3 or more choices, so a DS4 pad can pick any reward (#20).
