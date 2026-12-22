@@ -21,7 +21,7 @@ local ITEMS = {
             .. "menu. Turn it off if you don't want the double tap to do that. The same as the \"Improved Forever "
             .. "panel\" binding in the Bindings tab; the panel also opens with /if.",
     }, OnOff(function() return IF.db.menuDouble ~= false end, function(on)
-        IF.db.menuDouble = on and nil or false
+        if on then IF.db.menuDouble = nil else IF.db.menuDouble = false end
     end, "Double tap Menu opens this panel")),
     Item({
         key = "wandShoot", group = "gamepad", label = "Square shoots the wand",
