@@ -421,7 +421,7 @@ local CHECKS = {
                 local id = b == 0 and bag[s]
                 return id and { itemID = id, stackCount = 1 } or nil
             end,
-            PickupContainerItem = function(_, s) gone.held = bag[s] end,
+            PickupContainerItem = function(_, s) gone.held, gone.slot = bag[s] or nil, s end,
         }
         C_Item = { GetItemInfo = function(id)
             local d = ITEMS[id]
@@ -430,7 +430,17 @@ local CHECKS = {
         local cursorHas, clear, delete = CursorHasItem, ClearCursor, DeleteCursorItem
         CursorHasItem = function() return gone.held ~= nil end
         ClearCursor = function() gone.held = nil end
-        DeleteCursorItem = function() gone[#gone + 1] = gone.held gone.held = nil end
+        -- (as the game: one destroy per button press; a destroyed item
+        -- leaves its slot empty)
+        local calls = 0
+        DeleteCursorItem = function()
+            calls = calls + 1
+            gone[#gone + 1] = gone.held
+            for s, id in pairs(bag) do
+                if id == gone.held and s == gone.slot then bag[s] = false end
+            end
+            gone.held = nil
+        end
 
         -- (printed: the report drops this file's own lines)
         local function expect(ok, message)
@@ -441,7 +451,7 @@ local CHECKS = {
             for i = #gone, 1, -1 do gone[i] = nil end
             IF.ItemValue.Changed()
             DS.items = DS.Scan()
-            DS.DestroyAll()
+            DS.DestroyNext()
             table.sort(gone)
             return table.concat(gone, ",")
         end
@@ -480,6 +490,35 @@ local CHECKS = {
                 expect(e.verdict == "keep", d[1] .. ": " .. e.verdict .. ", wanted keep")
             end
         end
+
+        -- (three junk: a hold each, one destroy call per hold, the count
+        -- said; nothing on the press; the whites stay)
+        local said, print_ = nil, IF.Print
+        IF.Print = function(m) said = m end
+        bag = { 1, 117, 1, 2589, 1 }
+        for i = #gone, 1, -1 do gone[i] = nil end
+        IF.ItemValue.Changed()
+        DS.HideNativeFocus = function() end
+        local vendor = DS.AtVendor
+        DS.AtVendor = function() return false end
+        DS.Open()
+        for left = 2, 0, -1 do
+            calls = 0
+            DS.Press("X", true)
+            expect(calls == 0, "destroyed on the press")
+            DS.holdStart = GetTime() - 5
+            DS.Press("X", false)
+            expect(calls == 1, calls .. " destroy calls in one press")
+            expect(said:find(left == 0 and "no junk left" or (left .. " junk left"), 1, true),
+                "wrong count, wanted " .. left .. ": " .. tostring(said))
+            IF.ItemValue.Changed()
+            DS.Refresh()
+        end
+        expect(table.concat(gone, ",") == "1,1,1", "destroyed " .. table.concat(gone, ","))
+        expect(not DS.HasAll(), "no junk left, hold still offered")
+        DS.Close()
+        DS.panel:Hide()
+        DS.HideNativeFocus, IF.Print, DS.AtVendor = dim, print_, vendor
 
         C_Container, C_Item, IF.Upgrades = container, item, upgrades
         CursorHasItem, ClearCursor, DeleteCursorItem = cursorHas, clear, delete

@@ -3,17 +3,19 @@
 -- to throw away; so does Triangle in the loot window once the bags are
 -- full, where Cross swaps: the junk goes, the loot that didn't fit comes in
 -- its place. What it lists: every item in the bags but a quest's, the cheapest
--- first. Hold-all (Destroy All / Sell All) takes only the true junk, by the
--- core's verdict (ImprovedForever's ItemValue.lua: greys, the player's marks,
--- gear the class can't use or has outgrown, cheap white gear; never what
--- sells better at the auction house, an upgrade, a reagent); with no junk
--- there is no hold-all. Each card shows its auction worth when priced
--- (Auction.lua). Laid
+-- first. The second hold (Destroy Next Junk / Sell All) takes only the true
+-- junk, by the core's verdict (ImprovedForever's ItemValue.lua: greys, the
+-- player's marks, gear the class can't use or has outgrown, cheap white gear;
+-- never what sells better at the auction house, an upgrade, a reagent); with
+-- no junk it isn't offered. The game lets one item be destroyed per button
+-- press, so each hold destroys one and says how many junk are left. Each
+-- card shows its auction worth when priced (Auction.lua). Laid
 -- out as Forever's loot window: a list of item cards, the picked one's
 -- tooltip beside it. Holding Cross until the picked card has filled, then
--- letting go, destroys it; holding Square and letting go destroys them all
--- (at a vendor: sells them all); R1 marks the picked one junk / not junk
--- (Junk.lua, remembered); Circle closes, R3 shows / hides the tooltip. From
+-- letting go, destroys it; holding Square and letting go destroys the
+-- cheapest junk (at a vendor: sells all the junk); R1 marks the picked one
+-- junk / not junk (Junk.lua, remembered); Circle closes, R3 shows / hides the
+-- tooltip. From
 -- the loot window Cross swaps and Triangle destroys only (both held); at a
 -- vendor Triangle sells.
 -- With the mouse: a key binding or /if destroy opens it (with the bags full,
@@ -29,7 +31,7 @@ local KC = K.C
 local DS = {}
 IF.Destroy = DS
 
-local HOLD_ALL = 1.2          -- Square held this long, then let go: destroy all
+local HOLD_ALL = 1.2          -- Square held this long, then let go: the next junk (vendor: sell all)
 local HOLD_ONE = 0.6          -- Cross (or Triangle) held this long, then let go: destroy the picked one
 local DEFAULT_KEY = "PADRTRIGGER+PADRSTICK"   -- one button, or "held+pressed"
 
@@ -54,7 +56,7 @@ end
 
 -- Every item in the bags except a quest's, the cheapest first (by what the
 -- stack sells for). Only the true junk (the core's "junk" verdict) is marked
--- `bulk`: Sell All and Destroy All take those and nothing else.
+-- `bulk`: Sell All and Destroy Next Junk take those and nothing else.
 function DS.Scan()
     local all = IV.Bags(function(e) return e.tag ~= "Quest" end)
     local list = {}
@@ -78,16 +80,19 @@ end
 ---------------------------------------------------------------------------
 local blocked = false
 
+-- One per button press (the game blocks a second). Returns whether it went,
+-- and whether the game's destroy was called at all (false: a stale or locked
+-- entry, the press still unused)
 local function DestroyOne(entry)
     local info = SlotInfo(entry.bag, entry.slot)
-    if not info or info.itemID ~= entry.itemID or info.isLocked then return false end
+    if not info or info.itemID ~= entry.itemID or info.isLocked then return false, false end
     ClearCursor()
     C_Container.PickupContainerItem(entry.bag, entry.slot)
-    if not CursorHasItem() then return false end
+    if not CursorHasItem() then return false, false end
     blocked = false
     DeleteCursorItem()
     if CursorHasItem() then ClearCursor() end
-    return not blocked
+    return not blocked, true
 end
 
 local watch = CreateFrame("Frame")
@@ -426,7 +431,7 @@ function DS.Render()
     DS.top = math.max(1, math.min(DS.top, math.max(1, n - ROWS + 1)))
     local total = 0
     for _, e in ipairs(items) do total = total + e.value end
-    -- (a swap / destroy-all / sell-all count only the junk among them)
+    -- (a sell-all and the next-junk hold count only the junk among them)
     -- From the loot window a destroy loots in the junk's place: a swap
     local swap = DS.origin == "loot"
     titleText:SetText("Destroy")
@@ -441,7 +446,7 @@ function DS.Render()
     for _, e in ipairs(items) do
         if e.bulk then junkN = junkN + 1 end
     end
-    -- (no junk to take: no hold-all offered)
+    -- (no junk to take: the second hold isn't offered)
     local hasAll = DS.HasAll()
     summary:SetText(n == 0 and "Nothing to throw away" or
         (n .. (n == 1 and " item" or " items") .. " · worth " .. Money(total)
@@ -501,8 +506,7 @@ function DS.Render()
                 list[#list + 1] = { "Y", "Hold to Destroy" }
             end
             if hasAll then
-                list[#list + 1] = { "X", swap and "Hold to Swap All" or DS.AtVendor() and "Hold to Sell All"
-                    or "Hold to Destroy All" }
+                list[#list + 1] = { "X", DS.AllText(junkN) }
             end
         end
         -- (closed by the corner's button or Esc; marked by a right-click)
@@ -521,8 +525,7 @@ function DS.Render()
     elseif swap then
         press = press .. "   " .. Glyph("Y") .. " Hold to Destroy"
     end
-    local all = not hasAll and "   " or "   " .. Glyph("X") .. (swap and " Hold to Swap All   "
-        or DS.AtVendor() and " Hold to Sell All   " or " Hold to Destroy All   ")
+    local all = not hasAll and "   " or "   " .. Glyph("X") .. " " .. DS.AllText(junkN) .. "   "
     if picked and IF.Junk then
         all = all .. Glyph("RB") .. (picked.junk and " Not Junk   " or " Mark Junk   ")
     end
@@ -623,7 +626,7 @@ function DS.Press(name, down)
             holdBar:Hide()
             if held >= HOLD_ALL then
                 HoldDone()
-                if DS.AtVendor() then DS.SellAll() else DS.DestroyAll() end
+                if DS.AtVendor() then DS.SellAll() else DS.DestroyNext() end
             end
         end
         return
@@ -757,6 +760,13 @@ function DS.AtVendor()
     return merchant and merchant:IsShown() or false
 end
 
+-- What the second hold does: a vendor takes all the junk at once, a destroy
+-- only the next one (junkN: how many are left)
+function DS.AllText(junkN)
+    if DS.AtVendor() then return "Hold to Sell All" end
+    return (DS.origin == "loot" and "Hold to Swap Next Junk (" or "Hold to Destroy Next Junk (") .. junkN .. " left)"
+end
+
 -- Something for a hold-all to take (at a vendor: something it buys)
 function DS.HasAll()
     local vendor = DS.AtVendor()
@@ -791,30 +801,39 @@ function DS.Destroy(e, noLoot)
     local name = e.link or "item"
     if DestroyOne(e) then
         IF.Print("destroyed " .. name .. (e.count > 1 and (" x" .. e.count) or ""))
-        if not noLoot then DS.LootAfter("one") end
+        if not noLoot then DS.LootAfter() end
     elseif blocked then
         IF.Print("the game doesn't let addons destroy items here.")
     end
     C_Timer.After(0.2, DS.Refresh)
 end
 
-function DS.DestroyAll()
+-- The cheapest junk (the list's order), one: the game allows one destroy per
+-- press. From the loot window, one slot freed: one item looted in its place
+function DS.DestroyNext()
     if IF.InCombat() then return end
-    local done = 0
+    local went, called, gone = false, false, nil
+    local junkN = 0
     for _, e in ipairs(DS.items) do
-        if not e.bulk then
-            -- (listed, not junk: never in a destroy-all)
-        elseif DestroyOne(e) then
-            done = done + 1
-        elseif blocked then
-            break
+        if e.bulk then
+            junkN = junkN + 1
+            -- (listed but not junk: never taken here)
+            if not called then
+                went, called = DestroyOne(e)
+                if called then gone = e end
+            end
         end
     end
-    if blocked and done == 0 then
+    if went then
+        local left = junkN - 1
+        local name = (gone.link or "item") .. (gone.count > 1 and (" x" .. gone.count) or "")
+        local nextStep = left == 0 and "no junk left."
+            or (left .. " junk left: hold " .. (IF.Input.Pad() and IF.ButtonName("PAD3") or "the button")
+                .. " again.")
+        IF.Print("destroyed " .. name .. ". " .. nextStep)
+        DS.LootAfter()
+    elseif called then
         IF.Print("the game doesn't let addons destroy items here.")
-    else
-        IF.Print("destroyed " .. done .. (done == 1 and " item." or " items."))
-        if done > 0 then DS.LootAfter("all") end
     end
     C_Timer.After(0.3, DS.Refresh)
 end
@@ -1098,27 +1117,23 @@ local function LootTargets()
     return list
 end
 
--- After a destroy from the loot window: its loot in the junk's place
--- ("one": the item that didn't fit, "all": everything left), once the
--- bags have the room (their next update)
+-- After a destroy from the loot window: its loot in the junk's place (the
+-- item that didn't fit), once the bags have the room (their next update)
 local lootAfter, lootAfterAt
-function DS.LootAfter(what)
+function DS.LootAfter()
     local loot = _G.LootFrame
     if DS.origin ~= "loot" or not (loot and loot:IsShown()) then return end
-    if lootAfter ~= "all" then lootAfter = what end
+    lootAfter = true
     lootAfterAt = GetTime()
 end
 
 local function LootNow()
-    local what = lootAfter
+    local wanted = lootAfter
     lootAfter = nil
-    if not what or GetTime() - (lootAfterAt or 0) > 3 or IF.InCombat() then return end
+    if not wanted or GetTime() - (lootAfterAt or 0) > 3 or IF.InCombat() then return end
     local targets = LootTargets()
     failedSlot = nil
-    for i, slot in ipairs(targets) do
-        if what == "one" and i > 1 then break end
-        LootSlot(slot)
-    end
+    if targets[1] then LootSlot(targets[1]) end
 end
 
 -- With the mouse: a button of ours under the loot window instead (the
