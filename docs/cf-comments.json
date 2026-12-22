@@ -470,10 +470,10 @@
  },
  "100111811": {
   "date": "2026-12-22",
-  "note": "Junk bulk takes white items with no junk: fix in progress; asked about Flash Powder",
+  "note": "fixed in Core 1.0.0 + Junk 1.0.0, told the player",
   "project": "improved-forever-junk",
-  "seen": 100168559,
-  "status": "noted"
+  "seen": 100170413,
+  "status": "resolved"
  },
  "100115443": {
   "date": "2026-12-22",
@@ -491,10 +491,10 @@
  },
  "100142615": {
   "date": "2026-12-22",
-  "note": "double tap Menu switch stuck off: fix in progress",
+  "note": "fixed in Core 1.0.0, told the player",
   "project": "improved-forever",
-  "seen": 100168560,
-  "status": "noted"
+  "seen": 100170414,
+  "status": "resolved"
  },
  "100144157": {
   "date": "2026-12-22",
