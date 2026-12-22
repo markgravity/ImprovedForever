@@ -91,6 +91,7 @@ function frameMeta.SetAttribute(self, k, v) self.__attr[k] = v end
 function frameMeta.GetValue() return 0 end
 function frameMeta.GetMinMaxValues() return 0, 1 end
 function frameMeta.GetFont() return "Fonts\\FRIZQT__.TTF", 12, "" end
+function frameMeta.GetFontString(self) return Frame(nil, self) end
 function frameMeta.GetNumChildren() return 0 end
 function frameMeta.GetChildren() return end
 function frameMeta.GetRegions() return end
@@ -445,6 +446,28 @@ local CHECKS = {
             return table.concat(gone, ",")
         end
         local whites = { 5140, 2928, 8924, 2930, 8923, 5173, 5530, 2589, 117 }
+        -- (the panel itself: rendered, and Square held only with junk to take)
+        local function held(ids)
+            bag = ids
+            IF.ItemValue.Changed()
+            DS.Open()
+            DS.Press("X", true)
+            local on = DS.holdStart ~= nil
+            DS.holdStart = nil
+            DS.Close()
+            DS.panel:Hide()
+            return on
+        end
+        -- (the game's own focus: nothing of it in the stand-in to dim)
+        local input, dim = IF.Input.Pad, DS.HideNativeFocus
+        DS.HideNativeFocus = function() end
+        for _, pad in ipairs({ true, false }) do
+            IF.Input.Pad = function() return pad end
+            expect(not held(whites), "only white items: Square's hold started")
+            expect(held({ 1, 117 }), "junk in the bags: Square's hold didn't start")
+        end
+        IF.Input.Pad, DS.HideNativeFocus = input, dim
+
         local got = run(whites)
         expect(got == "", "only white items: destroyed " .. got)
         local mixed = { 1 }
