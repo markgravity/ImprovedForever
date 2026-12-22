@@ -1,5 +1,11 @@
 # Changelog
 
+## QuestTracker 1.0.0
+
+First 1.0 release.
+
+- Fixed: clicking a quest item on the tracker with the mouse did nothing when the game casts on key down (its default).
+
 ## Junk 1.0.1
 
 - Fixed: holding Destroy All with several junk items removed only one and could show the game's "blocked an action" warning. The game allows one destroy per button press, so the button is now "Destroy Next Junk": each hold destroys the cheapest junk and says how many are left.
