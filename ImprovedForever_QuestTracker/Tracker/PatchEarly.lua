@@ -8,6 +8,20 @@ local _, IQT = ...
 
 local M = IFObjectiveTrackerFrameMixin
 
+-- Our quest POI buttons (the XML: tools/fork_objective_tracker.py) are the
+-- game's POIButtonTemplate, whose mixin reads the game's shared QuestCache:
+-- an entry made first by our button is tainted, and the world map reading
+-- it (QuestDataProvider) then adds its next pins tainted, blocked in combat
+-- (SetPassThroughButtons). Ours from our own cache.
+IFObjectiveTrackerPOIButtonMixin = {}
+function IFObjectiveTrackerPOIButtonMixin:GetQuestClassification()
+	local questID = self:GetQuestID()
+	if questID then
+		return IFQuestCache:Get(questID):GetQuestClassification()
+	end
+	return nil
+end
+
 -- Ours is in this (hidden while Edit Mode shows the game's: Patch.lua)
 IQT.holder = CreateFrame("Frame", nil, nil)
 IQT.holder:SetParent(UIParent)

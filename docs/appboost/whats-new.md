@@ -1,6 +1,6 @@
 # What's new (source: CHANGELOG.md; newest first)
 
-- **QuestTracker 1.0.0**: quest items on the tracker work with a mouse click.
+- **QuestTracker 1.0.0**: quest items on the tracker work with a mouse click; no more blocked errors opening the map in combat.
 - **Junk 1.0.1**: Destroy All is now Destroy Next Junk (one junk per hold, the game allows one destroy per press), with the count left; no more blocked-action warning from it.
 - **Core 1.0.0 / Junk 1.0.0**: class reagents are never junk; Destroy All / Sell All take only junk; the double tap Menu setting can be turned back on.
 - **Core 0.21.3**: binding a controller combo works in whatever order you pick the buttons; the trigger or shoulder is the one held.

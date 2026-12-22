@@ -49,6 +49,11 @@ PATCHES = [
     ("Blizzard_ObjectiveTrackerContainer.lua",
      "\t\tif EditModeManagerFrame:IsEditModeActive() then",
      "\t\tif EditModeManagerFrame and EditModeManagerFrame:IsEditModeActive() then"),
+    # The POI buttons' classification from our quest cache: the game's mixin
+    # reads its shared QuestCache (Tracker/PatchEarly.lua)
+    ("Blizzard_ObjectiveTrackerQuestPOIBlock.xml",
+     'inherits="POIButtonTemplate" virtual="true"',
+     'inherits="POIButtonTemplate" mixin="IFObjectiveTrackerPOIButtonMixin" virtual="true"'),
     # No Maw on Forever, and its buff check reads the player's auras, secret
     # (in combat) to addon code: ours never shows the Maw block
     ("Blizzard_ScenarioObjectiveTracker.xml",

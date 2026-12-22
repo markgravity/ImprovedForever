@@ -2,7 +2,7 @@
 ..\..\..\..\..\WoW\Data\Interface\AddOns\Blizzard_SharedXML\UI.xsd">
 <!-- Forked from WoW Forever's Blizzard_ObjectiveTracker/Blizzard_ObjectiveTrackerQuestPOIBlock.xml by
      tools/fork_objective_tracker.py: don't edit, rerun the script. -->
-	<Button name="IFObjectiveTrackerPOIButtonTemplate" inherits="POIButtonTemplate" virtual="true">
+	<Button name="IFObjectiveTrackerPOIButtonTemplate" inherits="POIButtonTemplate" mixin="IFObjectiveTrackerPOIButtonMixin" virtual="true">
 		<KeyValues>
 			<KeyValue key="buttonContext" value="ButtonContext_QuestPOIButton" type="string"/>
 		</KeyValues>
