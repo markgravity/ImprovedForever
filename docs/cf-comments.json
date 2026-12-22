@@ -294,10 +294,10 @@
   "status": "ignore"
  },
  "100053271": {
-  "date": "2026-12-09",
-  "note": "asked check",
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
   "project": "improved-forever-immersion",
-  "seen": 100095065,
+  "seen": 100170434,
   "status": "noted"
  },
  "100053482": {
@@ -392,10 +392,10 @@
   "status": "noted"
  },
  "100076279": {
-  "date": "2026-12-07",
-  "note": "asked which settings changed",
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
   "project": "improved-forever",
-  "seen": 100082357,
+  "seen": 100170428,
   "status": "noted"
  },
  "100079132": {
@@ -468,12 +468,33 @@
   "seen": 100168563,
   "status": "noted"
  },
+ "100109393": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-immersion",
+  "seen": 100170432,
+  "status": "noted"
+ },
+ "100110023": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever",
+  "seen": 100170427,
+  "status": "noted"
+ },
  "100111811": {
   "date": "2026-12-22",
   "note": "fixed in Core 1.0.0 + Junk 1.0.0, told the player",
   "project": "improved-forever-junk",
   "seen": 100170413,
   "status": "resolved"
+ },
+ "100112601": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-immersion",
+  "seen": 100170433,
+  "status": "noted"
  },
  "100115443": {
   "date": "2026-12-22",
@@ -487,6 +508,55 @@
   "note": "wants Chat listed on the main page",
   "project": "improved-forever-chat",
   "seen": 100168569,
+  "status": "noted"
+ },
+ "100121792": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22",
+  "project": "improved-forever-vibration",
+  "seen": 100170437,
+  "status": "resolved"
+ },
+ "100122884": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-immersion",
+  "seen": 100170431,
+  "status": "noted"
+ },
+ "100126315": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22",
+  "project": "improved-forever-wheel",
+  "seen": 100170439,
+  "status": "resolved"
+ },
+ "100126419": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-wheel",
+  "seen": 100170438,
+  "status": "noted"
+ },
+ "100133893": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-quest-tracker",
+  "seen": 100170435,
+  "status": "noted"
+ },
+ "100136804": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-wiki",
+  "seen": 100170440,
+  "status": "noted"
+ },
+ "100138812": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-immersion",
+  "seen": 100170430,
   "status": "noted"
  },
  "100142615": {
@@ -503,12 +573,26 @@
   "seen": 100168564,
   "status": "noted"
  },
+ "100150819": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever-immersion",
+  "seen": 100170429,
+  "status": "noted"
+ },
  "100157306": {
   "date": "2026-12-22",
   "note": "by design: normal map in combat",
   "project": "improved-forever-map",
   "seen": 100168561,
   "status": "resolved"
+ },
+ "100166277": {
+  "date": "2026-12-22",
+  "note": "answered 2026-12-22 (triage)",
+  "project": "improved-forever",
+  "seen": 100170426,
+  "status": "noted"
  },
  "8565035": {
   "date": "2026-12-11",
