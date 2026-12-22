@@ -280,6 +280,8 @@ end
 local legend = K.NewFrame("Frame", nil, panel, "BackdropTemplate")
 legend:SetPoint("TOPRIGHT", panel, "BOTTOMRIGHT", 0, -6)
 legend:SetHeight(36)
+-- (the panel docks at the screen's left edge with no bags open)
+legend:SetClampedToScreen(true)
 legend:SetBackdrop({
     bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 },
