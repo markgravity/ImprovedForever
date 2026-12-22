@@ -1,5 +1,6 @@
 # What's new (source: CHANGELOG.md; newest first)
 
+- **Junk 1.0.1**: Destroy All is now Destroy Next Junk (one junk per hold, the game allows one destroy per press), with the count left; no more blocked-action warning from it.
 - **Core 1.0.0 / Junk 1.0.0**: class reagents are never junk; Destroy All / Sell All take only junk; the double tap Menu setting can be turned back on.
 - **Core 0.21.3**: binding a controller combo works in whatever order you pick the buttons; the trigger or shoulder is the one held.
 - **Core 0.18.0 / Immersion 0.11.0 / Auction 0.9.1 / QuestTracker 0.6.6**: a "What's new" list after an update (a card per module, its changes; General tab button shows it again); settings as a tree of categories with sections and peek-on-change; bind editor shows the bound spell's rank with a rank picker; quest cards, a movable and resizable sidebar, round cooldown tiles with rings, one cinematic world tooltip card, spell tracker mode per spell, muted non-target nameplates, health and power lines in the fishing skill line's look; buy-then-search fix in Auction.
