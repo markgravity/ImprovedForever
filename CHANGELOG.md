@@ -6,6 +6,7 @@ First 1.0 release. Update Core to 1.0.0 too: the reagent fix is in it.
 
 - Fixed: Destroy All / Sell All took ordinary white items (cloth, food, reagents) when the bags held no junk. They now take only junk, and are not offered when there is none.
 - Fixed: class reagents (Flash Powder, poison ingredients, Blinding Powder, candles, runes, seeds...) were counted as junk. They are now kept.
+- Known issue: Destroy All removes only one item per hold, and the game may show a "blocked an action" warning. Hold it again for the next item. A fix is planned for the next version.
 
 ## Core 1.0.0
 
