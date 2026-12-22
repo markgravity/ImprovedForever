@@ -4,6 +4,7 @@
 
 - Fixed: holding Destroy All with several junk items removed only one and could show the game's "blocked an action" warning. The game allows one destroy per button press, so the button is now "Destroy Next Junk": each hold destroys the cheapest junk and says how many are left.
 - From the loot window it is "Swap Next Junk": one junk destroyed, one item looted in its place.
+- Fixed: with no bag open, the controller button legend stays on screen instead of running off the left edge.
 - Sell All at a vendor is unchanged.
 
 ## Junk 1.0.0
