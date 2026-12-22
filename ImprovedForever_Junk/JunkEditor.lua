@@ -19,8 +19,8 @@ local ITEMS = {
         tip = "Marks junk by itself: greys; white gear (green once soulbound) you can't use, of a lighter armor"
             .. " than you wear, too low level or worth next to nothing; recipes you already know. Never an item"
             .. " for a quest in your log or one you can still do (not done yet, for your race and class), one"
-            .. " that starts a quest, an upgrade, a reagent, recipe or tool of your professions or class,"
-            .. " nor what sells for more at the auction house (with Auction's prices). Off: greys and your own"
+            .. " that starts a quest, an upgrade, a spell reagent, a reagent, recipe or tool of your"
+            .. " professions or class, nor what sells for more at the auction house (with Auction's prices). Off: greys and your own"
             .. " marks only.",
     }, OnOff(function() return S().auto end, function(on)
         S().auto = on

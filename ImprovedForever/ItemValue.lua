@@ -314,6 +314,11 @@ end
 -- Item classes always kept: containers, reagents, projectiles, quivers,
 -- quest items, keys (recipes: by their profession, below)
 local KEEP_CLASS = { [1] = true, [5] = true, [6] = true, [11] = true, [12] = true, [13] = true }
+-- Forever files spell reagents under Miscellaneous (15), not class 5: its
+-- "Reagent" subclass (Flash Powder, the poison makings, seeds, candles,
+-- runes), and Blind's powder, filed as a plain odd and end
+local MISC_CLASS, MISC_REAGENT = 15, 1
+local REAGENT_ITEMS = { [5530] = true }   -- Blinding Powder
 -- Spares: consumables (food, potions...) and trade goods (cloth, herbs...),
 -- the things kept for later: sold, never junk by themselves
 local SPARE_CLASS = { [0] = true, [7] = true }
@@ -398,7 +403,9 @@ function IV.Judge(bag, slot, opts)
             "Upgrade")
     end
     if quality == 0 then return done("junk", "Grey: worth only what a vendor pays", "Junk", 0) end
-    if KEEP_CLASS[classID] then return done("keep", "Kept: a container, reagent, ammunition or key", "Kept") end
+    if KEEP_CLASS[classID] or (classID == MISC_CLASS and subclassID == MISC_REAGENT) or REAGENT_ITEMS[id] then
+        return done("keep", "Kept: a container, reagent, ammunition or key", "Kept")
+    end
     if vendor == 0 and not auctionable then return done("keep", "Can't be sold", "Kept") end
 
     e.ah = auctionable and AuctionNet(id, count, forced) or nil

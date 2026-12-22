@@ -6,8 +6,9 @@
 -- first. Hold-all (Destroy All / Sell All) takes only the true junk, by the
 -- core's verdict (ImprovedForever's ItemValue.lua: greys, the player's marks,
 -- gear the class can't use or has outgrown, cheap white gear; never what
--- sells better at the auction house, an upgrade, a reagent of the character's
--- professions); with no junk, the white items a vendor would take. Each card shows its auction worth when priced (Auction.lua). Laid
+-- sells better at the auction house, an upgrade, a reagent); with no junk
+-- there is no hold-all. Each card shows its auction worth when priced
+-- (Auction.lua). Laid
 -- out as Forever's loot window: a list of item cards, the picked one's
 -- tooltip beside it. Holding Cross until the picked card has filled, then
 -- letting go, destroys it; holding Square and letting go destroys them all
@@ -52,19 +53,14 @@ local function Card(e)
 end
 
 -- Every item in the bags except a quest's, the cheapest first (by what the
--- stack sells for). Only the true junk (the core's "junk" verdict; with none,
--- the white items a vendor would take) is marked `bulk`: Sell All and
--- Destroy All take those and nothing else.
+-- stack sells for). Only the true junk (the core's "junk" verdict) is marked
+-- `bulk`: Sell All and Destroy All take those and nothing else.
 function DS.Scan()
     local all = IV.Bags(function(e) return e.tag ~= "Quest" end)
-    local anyJunk = false
-    for _, e in ipairs(all) do
-        if e.verdict == "junk" then anyJunk = true break end
-    end
     local list = {}
     for _, e in ipairs(all) do
         local c = Card(e)
-        c.bulk = e.verdict == "junk" or (not anyJunk and e.verdict == "vendor" and (e.quality or 0) <= 1)
+        c.bulk = e.verdict == "junk"
         c.sellable = e.sellable and (e.verdict == "junk" or e.verdict == "vendor")
         local info = SlotInfo(c.bag, c.slot)
         if info and not info.isLocked then list[#list + 1] = c end
@@ -445,9 +441,11 @@ function DS.Render()
     for _, e in ipairs(items) do
         if e.bulk then junkN = junkN + 1 end
     end
+    -- (no junk to take: no hold-all offered)
+    local hasAll = DS.HasAll()
     summary:SetText(n == 0 and "Nothing to throw away" or
         (n .. (n == 1 and " item" or " items") .. " · worth " .. Money(total)
-            .. " · " .. junkN .. " junk"))
+            .. " · " .. (junkN == 0 and "no junk" or (junkN .. " junk"))))
     more.up:SetShown(DS.top > 1)
     more.down:SetShown(DS.top + ROWS - 1 < n)
     for i, r in ipairs(rows) do
@@ -502,8 +500,10 @@ function DS.Render()
             elseif swap then
                 list[#list + 1] = { "Y", "Hold to Destroy" }
             end
-            list[#list + 1] = { "X", swap and "Hold to Swap All" or DS.AtVendor() and "Hold to Sell All"
-                or "Hold to Destroy All" }
+            if hasAll then
+                list[#list + 1] = { "X", swap and "Hold to Swap All" or DS.AtVendor() and "Hold to Sell All"
+                    or "Hold to Destroy All" }
+            end
         end
         -- (closed by the corner's button or Esc; marked by a right-click)
         MouseLegend(list)
@@ -521,15 +521,15 @@ function DS.Render()
     elseif swap then
         press = press .. "   " .. Glyph("Y") .. " Hold to Destroy"
     end
-    local all = swap and " Hold to Swap All   " or DS.AtVendor() and " Hold to Sell All   "
-        or " Hold to Destroy All   "
+    local all = not hasAll and "   " or "   " .. Glyph("X") .. (swap and " Hold to Swap All   "
+        or DS.AtVendor() and " Hold to Sell All   " or " Hold to Destroy All   ")
     if picked and IF.Junk then
         all = all .. Glyph("RB") .. (picked.junk and " Not Junk   " or " Mark Junk   ")
     end
     -- (L2 or R2, by the side it's on: the pad to the window it was opened from)
     local label, key = DS.switch:Behind()
     local back = label and (Glyph(key) .. " " .. label .. "   ") or ""
-    hints:SetText((n > 0 and (press .. "   " .. Glyph("X") .. all) or "") .. back .. Glyph("B") .. " Close")
+    hints:SetText((n > 0 and (press .. all) or "") .. back .. Glyph("B") .. " Close")
     legend:SetWidth(math.max(PANEL_W, hints:GetStringWidth() + 28))
 end
 
@@ -614,6 +614,7 @@ function DS.Press(name, down)
     if name == "X" then
         -- Hold, then let go: all of them (at a vendor: sold)
         if down then
+            if not DS.HasAll() then return end
             DS.holdStart = GetTime()
             holdBar:Show()
         elseif DS.holdStart then
@@ -754,6 +755,15 @@ end)
 function DS.AtVendor()
     local merchant = _G.MerchantFrame
     return merchant and merchant:IsShown() or false
+end
+
+-- Something for a hold-all to take (at a vendor: something it buys)
+function DS.HasAll()
+    local vendor = DS.AtVendor()
+    for _, e in ipairs(DS.items or {}) do
+        if e.bulk and (not vendor or e.sellable) then return true end
+    end
+    return false
 end
 
 -- Sold by the Junk module's one seller (Junk.lua: judged again, counted

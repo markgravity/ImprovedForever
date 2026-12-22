@@ -396,6 +396,72 @@ local CHECKS = {
         end
         M.Close()
     end },
+    -- (Junk: a bag of reagents and ordinary white items; hold-all takes
+    -- the junk and nothing else, class data as Forever's client has it)
+    { name = "junk bulk", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local DS = IF and IF.Destroy
+        if not DS then return end
+        -- id = { name, quality, sell price, classID, subclassID }
+        local ITEMS = {
+            [5140] = { "Flash Powder", 1, 6, 15, 1 }, [2928] = { "Dust of Decay", 1, 5, 15, 1 },
+            [8924] = { "Dust of Deterioration", 1, 25, 15, 1 }, [2930] = { "Essence of Pain", 1, 12, 15, 1 },
+            [8923] = { "Essence of Agony", 1, 50, 15, 1 }, [5173] = { "Deathweed", 1, 25, 15, 1 },
+            [5530] = { "Blinding Powder", 1, 125, 15, 0 }, [2589] = { "Linen Cloth", 1, 13, 7, 5 },
+            [117] = { "Tough Jerky", 1, 1, 0, 5 },
+            [1] = { "Grey Thing", 0, 5, 15, 0 },
+        }
+        local bag, gone = {}, {}
+        local container, item, upgrades = C_Container, C_Item, IF.Upgrades
+        IF.Upgrades = nil
+        C_Container = {
+            GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end,
+            GetContainerItemInfo = function(b, s)
+                local id = b == 0 and bag[s]
+                return id and { itemID = id, stackCount = 1 } or nil
+            end,
+            PickupContainerItem = function(_, s) gone.held = bag[s] end,
+        }
+        C_Item = { GetItemInfo = function(id)
+            local d = ITEMS[id]
+            return d[1], "[" .. d[1] .. "]", d[2], 1, 1, nil, nil, nil, "", nil, d[3], d[4], d[5], 0
+        end }
+        local cursorHas, clear, delete = CursorHasItem, ClearCursor, DeleteCursorItem
+        CursorHasItem = function() return gone.held ~= nil end
+        ClearCursor = function() gone.held = nil end
+        DeleteCursorItem = function() gone[#gone + 1] = gone.held gone.held = nil end
+
+        -- (printed: the report drops this file's own lines)
+        local function expect(ok, message)
+            if not ok then print("  junk bulk: " .. message) error("junk bulk failed") end
+        end
+        local function run(ids)
+            bag = ids
+            for i = #gone, 1, -1 do gone[i] = nil end
+            IF.ItemValue.Changed()
+            DS.items = DS.Scan()
+            DS.DestroyAll()
+            table.sort(gone)
+            return table.concat(gone, ",")
+        end
+        local whites = { 5140, 2928, 8924, 2930, 8923, 5173, 5530, 2589, 117 }
+        local got = run(whites)
+        expect(got == "", "only white items: destroyed " .. got)
+        local mixed = { 1 }
+        for _, id in ipairs(whites) do mixed[#mixed + 1] = id end
+        got = run(mixed)
+        expect(got == "1", "junk and white items: destroyed '" .. got .. "', wanted '1'")
+        for _, e in ipairs(DS.items) do
+            local d = ITEMS[e.itemID]
+            if d[4] == 15 and d[2] > 0 then
+                expect(e.verdict == "keep", d[1] .. ": " .. e.verdict .. ", wanted keep")
+            end
+        end
+
+        C_Container, C_Item, IF.Upgrades = container, item, upgrades
+        CursorHasItem, ClearCursor, DeleteCursorItem = cursorHas, clear, delete
+        IF.ItemValue.Changed()
+    end },
     -- (the Wheel module: a wheel of each kind made, built and shown)
     { name = "wheel kinds", fn = function()
         local IF = rawget(_G, "ImprovedForever")
