@@ -2,9 +2,9 @@
 
 ## Immersion 1.0.1
 
-- Fixed: an error on one nameplate, which hidden values in a dungeon can cause, turned off all of our nameplates until a /reload. The name's width and "is this your target" are now checked before they are used, and after any other error our nameplates come back at the next loading screen.
-- Fixed: the game's own nameplates could stay invisible after ours were turned off.
-- Where the game hides a mob's name width, the raid marker and the quest "!" sit left of the health line. Where it hides which mob is your target, the target's nameplate shows no combo points and is not highlighted.
+- Fixed: in a dungeon, a mob of one of your quests or a mob with a raid marker turned off all of our nameplates until a /reload. The game hides mobs' names from addons there, and the quest "!" and the marker were placed by the name's width. They now sit left of the health line in dungeons.
+- Fixed: after that, some of the game's own nameplates stayed invisible too, also outside the dungeon.
+- After any other error our nameplates come back at the next loading screen, not only after a /reload.
 
 ## Fishing 1.0.0
 
