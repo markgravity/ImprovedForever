@@ -406,11 +406,11 @@
   "status": "fixed"
  },
  "100080222": {
-  "date": "2026-12-11",
-  "note": "replied: reinstall + /if report",
+  "date": "2026-12-23",
+  "note": "Immersion 1.0.1 released, replied",
   "project": "improved-forever-immersion",
-  "seen": 100106262,
-  "status": "noted"
+  "seen": 100176428,
+  "status": "fixed"
  },
  "100083921": {
   "date": "2026-12-09",
@@ -537,6 +537,13 @@
   "project": "improved-forever-immersion",
   "seen": 100170431,
   "status": "noted"
+ },
+ "100124755": {
+  "date": "2026-12-23",
+  "note": "Immersion 1.0.1 released, replied",
+  "project": "improved-forever-immersion",
+  "seen": 100176427,
+  "status": "fixed"
  },
  "100126315": {
   "date": "2026-12-22",
