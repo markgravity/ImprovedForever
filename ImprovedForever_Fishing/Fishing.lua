@@ -10,6 +10,14 @@
 -- no window of its gamepad UI holds it) and out of combat (bindings can't
 -- change in one: kept as they were through it). R2 then doesn't page the
 -- crossbar; out of the mode, it's the game's again.
+-- Its release always goes to the game: the crossbar picks its bar when R2
+-- goes down or up, and also whenever something else has it look (a slot
+-- changed, a dialog closed, a lure put on the pole: seen in game), by
+-- whether R2 is down right then. Looked at while ours was down, with the
+-- release ours too, it stayed on R2's bar:
+-- Square / X then ran that bar's slot instead of taking the fish. So the
+-- press gives the key back as it runs, and the key is ours again once let
+-- go; and it's never taken while held.
 local IF = ImprovedForever
 local F = IF.Fishing
 
@@ -21,17 +29,17 @@ local POLE_CLASS, POLE_SUBCLASS = 2, 20                 -- (a weapon, a fishing 
 -- (lures, the strongest first: +100, +75, +75, +50, +50, +25)
 local LURES = { 6533, 7307, 6532, 6811, 6530, 6529 }
 
-local owner = CreateFrame("Frame", "ImprovedForeverFishingBinds")
+local owner = CreateFrame("Frame", "ImprovedForeverFishingBinds")   -- (its events and its clock)
 
 -- (a secure button running the cast, or on a second click within DOUBLE the
--- lure's macro; the pad's acts on the key's edge the CVar says, the mouse's
+-- lure's macro; the pad's acts on the press, the mouse's
 -- on release, and not at all after a hold: that was the camera turning)
 local function CastButton(name)
     local button = CreateFrame("Button", name, UIParent, "SecureActionButtonTemplate,SecureHandlerBaseTemplate")
     button:SetSize(1, 1)
     button:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -20, 20)
     button:SetAttribute("type", "macro")
-    -- (both edges: the one it acts on is ic-down's, Override.lua)
+    -- (both edges: the one it acts on is ic-down's)
     button:RegisterForClicks("AnyDown", "AnyUp")
     local window = CreateFrame("Frame", nil, UIParent)
     window:Hide()
@@ -43,6 +51,9 @@ local function CastButton(name)
     -- The second click of a pair puts the lure on (none in the bags: nothing),
     -- any other casts
     SecureHandlerWrapScript(button, "OnClick", button, [[
+        -- (the pad's: the release to the game, see the top)
+        local key = self:GetAttribute("ic-give-back")
+        if key and down then self:ClearBinding(key) end
         if not down ~= not self:GetAttribute("ic-down") then return false end
         if self:GetAttribute("ic-held") then return false end
         local window = self:GetFrameRef("window")
@@ -71,6 +82,7 @@ end
 
 local button = CastButton("ImprovedForeverFishingCast")
 local mouseButton = CastButton("ImprovedForeverFishingCastMouse")
+button:SetAttribute("ic-give-back", KEY)
 
 -- A fishing pole in the main hand
 function F.PoleEquipped()
@@ -97,10 +109,9 @@ end
 -- (the button's macros: the cast, the lure's; only out of combat)
 local function SetMacros()
     if InCombatLockdown() then return end
-    local get = C_CVar and C_CVar.GetCVar or GetCVar
-    local onDown = get and get("ActionButtonUseKeyDown") ~= "0"
-    button:SetAttribute("ic-down", onDown)
-    button:SetAttribute("useOnKeyDown", onDown)
+    -- (on the press, whatever the game's setting: the release is the game's)
+    button:SetAttribute("ic-down", true)
+    button:SetAttribute("useOnKeyDown", true)
     local lure = F.Lure()
     local double = lure and ("/stopcasting\n/use item:" .. lure .. "\n/use " .. MAIN_HAND) or nil
     for _, b in ipairs({ button, mouseButton }) do
@@ -111,21 +122,29 @@ local function SetMacros()
     mouseButton:SetAttribute("useOnKeyDown", false)
 end
 
--- R2 ours in fishing mode while the game has the gamepad's focus
+-- R2 ours in fishing mode while the game has the gamepad's focus; the
+-- binding is the button's own, which its secure click can clear
 local bound = false
 local function Bind()
     if InCombatLockdown() or not IF.db then return end
     local want = F.InMode and F.InMode() and IF.Binds.InGame()
         and not (F.CameraEditing and F.CameraEditing()) or false
     if want == bound then return end
+    -- (held: the game got the press, the release is its too)
+    if want and IsKeyDown and IsKeyDown(KEY) then return end
     bound = want
-    ClearOverrideBindings(owner)
+    ClearOverrideBindings(button)
     if want then
         SetMacros()
-        SetOverrideBindingClick(owner, true, KEY, button:GetName(), "LeftButton")
+        SetOverrideBindingClick(button, true, KEY, button:GetName(), "LeftButton")
     end
 end
 F.Apply = Bind
+-- (pressed: given back; ours again on the frame it's let go)
+local givenBack = false
+button:HookScript("OnClick", function(_, _, down)
+    if down then bound, givenBack = false, true end
+end)
 
 -- The mouse: in the mode, over the world with nothing under the cursor (no
 -- tooltip: a bobber to loot, a creature to talk to stay the game's), the right
@@ -181,6 +200,7 @@ owner:SetScript("OnUpdate", function(_, elapsed)
         end
     end
     MouseBind()
+    if givenBack and not (IsKeyDown and IsKeyDown(KEY)) then givenBack, wait = false, 0 end
     wait = wait - elapsed
     if wait > 0 then return end
     wait = 0.1

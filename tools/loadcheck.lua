@@ -677,6 +677,55 @@ local CHECKS = {
         C_Map, LB.UiMap, IF.Focus.DimNative, IF.Focus.Glow = cmap, uiMap, dim, glow
         if not ok then error(err, 0) end
     end },
+    -- (fishing mode's R2: never taken while held, given back on its press so
+    -- the release is the game's, ours again once let go: else the crossbar
+    -- can stay on R2's bar)
+    { name = "fishing r2 release", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local F = IF and IF.Fishing
+        local button = rawget(_G, "ImprovedForeverFishingCast")
+        if not (F and F.Apply and button) then return end
+        local KEY = "PADRTRIGGER"
+        local clock = rawget(_G, "ImprovedForeverFishingBinds")
+        local held, mode, owners = false, true, {}
+        local keyDown, bindClick, clearBinds = IsKeyDown, SetOverrideBindingClick, ClearOverrideBindings
+        local lock, inMode, inGame = InCombatLockdown, F.InMode, IF.Binds.InGame
+        IsKeyDown = function(key) return key == KEY and held end
+        InCombatLockdown = function() return false end
+        SetOverrideBindingClick = function(owner, _, key) if key == KEY then owners[owner] = true end end
+        ClearOverrideBindings = function(owner) owners[owner] = nil end
+        F.InMode = function() return mode end
+        IF.Binds.InGame = function() return true end
+        local function ours() return next(owners) ~= nil end
+        local function expect(ok, message)
+            if not ok then print("  fishing r2 release: " .. message) error("fishing r2 release failed") end
+        end
+        local ok, err = pcall(function()
+            mode = false
+            F.Apply()
+            mode, held = true, true
+            F.Apply()
+            expect(not ours(), "taken while held")
+            held = false
+            F.Apply()
+            expect(owners[button], "not the button's own binding: its secure click can't clear it")
+            -- (the press: the secure click clears the button's binding)
+            expect(button:GetAttribute("ic-give-back") == KEY, "the press doesn't give the key back")
+            held, owners[button] = true, nil
+            button.__scripts.OnClick(button, "LeftButton", true)
+            clock.__scripts.OnUpdate(clock, 1)
+            expect(not ours(), "taken again before it was let go")
+            held = false
+            clock.__scripts.OnUpdate(clock, 0.001)
+            expect(ours(), "not ours again on the frame it was let go")
+            mode = false
+            F.Apply()
+            expect(not ours(), "still ours out of the mode")
+        end)
+        IsKeyDown, SetOverrideBindingClick, ClearOverrideBindings = keyDown, bindClick, clearBinds
+        InCombatLockdown, F.InMode, IF.Binds.InGame = lock, inMode, inGame
+        if not ok then error(err, 0) end
+    end },
     -- (the Wheel module: a wheel of each kind made, built and shown)
     { name = "wheel kinds", fn = function()
         local IF = rawget(_G, "ImprovedForever")
