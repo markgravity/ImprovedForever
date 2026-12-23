@@ -339,13 +339,15 @@ panel:SetScript("OnUpdate", function()
         Step(held.name)
     end
 end)
-panel:SetScript("OnShow", function()
+-- (HookScript: SetScript would drop the hooks of Focus.Dock, which places the
+-- panel, and of EscapeClose: shown with no place, it was never drawn)
+panel:HookScript("OnShow", function()
     -- (R2 that opened it is still down: its release comes here, harmless)
     TC.switch.focus = "ours"
     TakePad(true)
     IF.Focus.DimNative(panel, true)
 end)
-panel:SetScript("OnHide", function()
+panel:HookScript("OnHide", function()
     TC.switch.focus = "ours"
     TakePad(false)
     IF.Focus.DimNative(panel, false)
