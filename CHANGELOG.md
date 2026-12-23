@@ -5,6 +5,7 @@
 First 1.0 release.
 
 - Fixed: clicking a quest item on the tracker with the mouse did nothing when the game casts on key down (its default).
+- Known issue: if you click a quest name on the tracker and then open the map in combat, the game may show a "blocked an action" warning. A fix is being worked on for a later version.
 
 ## Junk 1.0.1
 
