@@ -528,6 +528,39 @@ local CHECKS = {
         CursorHasItem, ClearCursor, DeleteCursorItem = cursorHas, clear, delete
         IF.ItemValue.Changed()
     end },
+    -- (where a reagent is bought: what vendors always have, not what one has a
+    -- few of, nor what only the Darkmoon Faire sells: Rugged Leather)
+    { name = "task vendors", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local TK = IF and IF.Tasks
+        if not TK then return end
+        local function expect(id, want, what)
+            if TK.FromVendor(id) ~= want then
+                error(what .. ": from a vendor " .. tostring(not want) .. ", wanted " .. tostring(want))
+            end
+        end
+        local count, item, merchant, db, char = GetMerchantNumItems, GetMerchantItemID, C_MerchantFrame, IF.db, IF.charDB
+        local stock = { { 900001, -1 }, { 900002, 3 }, { 900003, 0 }, { 8170, 2 } }
+        IF.db, IF.charDB = setmetatable({ vendorItems = { [8170] = true } }, { __index = db }), char or {}
+        GetMerchantNumItems = function() return #stock end
+        GetMerchantItemID = function(i) return stock[i][1] end
+        C_MerchantFrame = { GetItemInfo = function(i) return { numAvailable = stock[i][2] } end }
+        fire("MERCHANT_SHOW")
+        GetMerchantNumItems, GetMerchantItemID, C_MerchantFrame = count, item, merchant
+        local ok, err = pcall(function()
+            expect(900001, true, "always in stock")
+            expect(900002, false, "three left")
+            expect(900003, false, "sold out")
+            expect(8170, false, "Rugged Leather")
+            expect(2320, true, "Coarse Thread")
+            if IF.Wiki then
+                expect(4234, false, "Heavy Leather")
+                expect(4371, true, "Bronze Tube")
+            end
+        end)
+        IF.db, IF.charDB = db, char
+        if not ok then error(err, 0) end
+    end },
     -- (Add Task's panel: opened, it has a place on screen and Escape closes it;
     -- a frame with no point is never drawn)
     { name = "add task panel placed", fn = function()
