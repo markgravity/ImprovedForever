@@ -1,6 +1,6 @@
 # What's new (source: CHANGELOG.md; newest first)
 
-- **Immersion 1.0.1**: an error on one nameplate (hidden values in dungeons can cause it) no longer turns off all nameplates until a /reload.
+- **Immersion 1.0.1**: nameplates no longer disappear in dungeons when a quest mob or a mob with a raid marker is near.
 - **Fishing 1.0.0**: after putting a lure on with R2 twice, Square / X reels in again instead of casting a spell from R2's bar.
 - **Wiki 1.0.0**: the Wiki page no longer comes back on screen when combat starts with its map open.
 - **QuestTracker 1.0.1**: no more blocked errors in combat after clicking a quest name on the tracker.
