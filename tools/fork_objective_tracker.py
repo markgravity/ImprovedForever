@@ -69,6 +69,11 @@ PATCHES = [
     ("Blizzard_ObjectiveTrackerManager.lua",
      'EventRegistry:RegisterFrameEventAndCallback("VARIABLES_LOADED", self.OnVariablesLoaded, self);',
      'IFObjectiveTrackerAfterLoad(GenerateClosure(self.OnVariablesLoaded, self));'),
+    # No Show Map / Open Details in a quest's menu: run from addon code, the
+    # game's map and quest log end up tainted (blocked in combat)
+    ("Blizzard_QuestObjectiveTracker.lua",
+     '\t\t\tlocal toggleDetailsText = QuestUtil.IsShowingQuestDetails(questID) and OBJECTIVES_HIDE_VIEW_IN_QUESTLOG or OBJECTIVES_VIEW_IN_QUESTLOG;\n\n\t\t\trootDescription:CreateButton(toggleDetailsText, function()\n\t\t\t\tif (InputUtil.IsGamepadUIEnabled() and GamepadHudMode:IsShown()) then\n\t\t\t\t\tGamepadHudMode:Hide();\n\t\t\t\tend\n\t\t\t\tQuestUtil.OpenQuestDetails(questID);\n\t\t\t\tself.restoreGamepadFocusOnMenuClose = false;\n\t\t\tend);\n\n\t\t\trootDescription:CreateButton(OBJECTIVES_SHOW_QUEST_MAP, function()\n\t\t\t\tif (InputUtil.IsGamepadUIEnabled() and GamepadHudMode:IsShown()) then\n\t\t\t\t\tGamepadHudMode:Hide();\n\t\t\t\tend\n\t\t\t\tQuestMapFrame_OpenToQuestDetails(questID);\n\t\t\t\tself.restoreGamepadFocusOnMenuClose = false;\n\t\t\tend);\n\n',
+     '\t\t\t-- (no Show Map / Open Details here: from addon code they taint the map,\n\t\t\t-- blocked in combat; a left click on the title opens the quest: Headers.lua)\n\n'),
 ]
 # Everywhere: the game's menu and frame manager swapped for ours (Menu.lua, Pad.lua)
 EVERYWHERE = [

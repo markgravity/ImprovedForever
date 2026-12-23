@@ -88,23 +88,8 @@ function IFQuestObjectiveTrackerMixin:OnBlockHeaderClick(block, mouseButton)
 				end);
 			end
 
-			local toggleDetailsText = QuestUtil.IsShowingQuestDetails(questID) and OBJECTIVES_HIDE_VIEW_IN_QUESTLOG or OBJECTIVES_VIEW_IN_QUESTLOG;
-
-			rootDescription:CreateButton(toggleDetailsText, function()
-				if (InputUtil.IsGamepadUIEnabled() and GamepadHudMode:IsShown()) then
-					GamepadHudMode:Hide();
-				end
-				QuestUtil.OpenQuestDetails(questID);
-				self.restoreGamepadFocusOnMenuClose = false;
-			end);
-
-			rootDescription:CreateButton(OBJECTIVES_SHOW_QUEST_MAP, function()
-				if (InputUtil.IsGamepadUIEnabled() and GamepadHudMode:IsShown()) then
-					GamepadHudMode:Hide();
-				end
-				QuestMapFrame_OpenToQuestDetails(questID);
-				self.restoreGamepadFocusOnMenuClose = false;
-			end);
+			-- (no Show Map / Open Details here: from addon code they taint the map,
+			-- blocked in combat; a left click on the title opens the quest: Headers.lua)
 
 			if QuestUtil.CanRemoveQuestWatch() then
 				rootDescription:CreateButton(OBJECTIVES_STOP_TRACKING, function()
