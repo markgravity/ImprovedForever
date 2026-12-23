@@ -1,5 +1,11 @@
 # Changelog
 
+## Wiki 1.0.0
+
+First 1.0 release.
+
+- Fixed: when combat started with the Wiki's map open, the Wiki page came back on screen and kept the controller's buttons during the fight. The map and the page now both close.
+
 ## QuestTracker 1.0.1
 
 - Fixed: after clicking a quest's name on the tracker, opening the world map in combat filled the chat with blocked "SetPassThroughButtons" errors. In combat, clicking a quest's name now focuses the quest without opening the map.

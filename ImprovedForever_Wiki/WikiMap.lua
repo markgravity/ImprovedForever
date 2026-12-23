@@ -191,7 +191,13 @@ local function Build()
     end)
     local watch = CreateFrame("Frame")
     watch:RegisterEvent("PLAYER_REGEN_DISABLED")
-    watch:SetScript("OnEvent", function() if win:IsShown() then win:Hide() end end)
+    -- (the book closed with it, its pages dropped first: hiding the map brings
+    -- the book back, up and holding the pad into the combat)
+    watch:SetScript("OnEvent", function()
+        if not win:IsShown() then return end
+        if away then wipe(away.stack) end
+        win:Hide()
+    end)
 end
 
 ---------------------------------------------------------------------------

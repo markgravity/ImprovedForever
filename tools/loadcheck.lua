@@ -524,6 +524,103 @@ local CHECKS = {
         CursorHasItem, ClearCursor, DeleteCursorItem = cursorHas, clear, delete
         IF.ItemValue.Changed()
     end },
+    -- (the Wiki and its map: combat starting with either up, and either closed
+    -- while in combat, leaves nothing of ours holding a button)
+    { name = "wiki stuck input", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local LB = IF and IF.Wiki
+        if not (LB and LB.ShowOnMap) then return end
+        local function expect(ok, message)
+            if not ok then print("  wiki stuck input: " .. message) error("wiki stuck input failed") end
+        end
+        -- (as the game: showing and hiding run their scripts; bindings can't
+        -- change in the lockdown, which begins after PLAYER_REGEN_DISABLED)
+        local show, hide, enable = frameMeta.Show, frameMeta.Hide, rawget(frameMeta, "EnableGamePadButton")
+        local lock, bindClick, clearBinds = InCombatLockdown, SetOverrideBindingClick, ClearOverrideBindings
+        local cmap, uiMap, dim, glow = C_Map, LB.UiMap, IF.Focus.DimNative, IF.Focus.Glow
+        local combat, bound, pads, backwards = false, {}, {}, false
+        local function turn(f, on, script)
+            if f.__shown == on then return end
+            f.__shown = on
+            if f.__scripts[script] then f.__scripts[script](f) end
+        end
+        function frameMeta.Show(f) turn(f, true, "OnShow") end
+        function frameMeta.Hide(f) turn(f, false, "OnHide") end
+        function frameMeta.EnableGamePadButton(f, on) pads[f] = on or nil end
+        InCombatLockdown = function() return combat end
+        SetOverrideBindingClick = function(owner)
+            expect(not combat, "a binding set in the lockdown")
+            bound[owner] = true
+        end
+        ClearOverrideBindings = function(owner)
+            expect(not combat, "bindings cleared in the lockdown")
+            bound[owner] = nil
+        end
+        IF.Focus.DimNative, IF.Focus.Glow = function() end, function() end
+        C_Map = { GetMapArtLayers = function()
+            return { { layerWidth = 100, layerHeight = 100, tileWidth = 100, tileHeight = 100 } }
+        end, GetMapArtLayerTextures = function() return { 1 } end,
+            GetMapInfo = function() return { name = "Zone" } end }
+        LB.UiMap = function() return 1 end
+
+        local book = LB.book
+        local page = { heading = function() return { title = "Page" } end, notes = function() return {}, nil, {} end }
+        local line = { plain = "Thing", spot = { area = 1, x = 50, y = 50 } }
+        local function clean(when)
+            expect(not book.window.__shown, when .. ": the book is up")
+            local map = rawget(_G, "ImprovedForeverWikiMap")
+            expect(not (map and map.__shown), when .. ": the map is up")
+            expect(next(pads) == nil, when .. ": a catcher still has the pad")
+            -- (the other modules' own world bindings are none of the Wiki's)
+            expect(not bound[book.window] and not (map and bound[map]), when .. ": an override binding is left")
+        end
+        local function startCombat()
+            local list = {}
+            for i, f in ipairs(frames) do list[backwards and #frames + 1 - i or i] = f end
+            for _, f in ipairs(list) do
+                if f.__events.PLAYER_REGEN_DISABLED and f.__scripts.OnEvent then
+                    f.__scripts.OnEvent(f, "PLAYER_REGEN_DISABLED")
+                end
+            end
+            combat = true
+        end
+        local function endCombat()
+            combat = false
+            fire("PLAYER_REGEN_ENABLED")
+        end
+        local function open(map)
+            page.tab, page.views = nil, nil
+            book:Open(page)
+            expect(book.window.__shown, "the book didn't open")
+            if map then expect(LB.ShowOnMap(line), "the map didn't open") end
+        end
+        local function body()
+            -- (whichever the game calls first as combat starts: the handlers in
+            -- the order they were made, then the other way round)
+            for _, reverse in ipairs({ false, true }) do
+                backwards = reverse
+                bound, pads = {}, {}
+                for _, map in ipairs({ false, true }) do
+                    local name = map and "map" or "book"
+                    open(map)
+                    if map then rawget(_G, "ImprovedForeverWikiMap"):Hide() end
+                    book:Close()
+                    clean(name .. " closed out of combat")
+                    open(map)
+                    startCombat()
+                    clean(name .. " up as combat starts")
+                    endCombat()
+                    clean(name .. " up, after the combat")
+                end
+            end
+        end
+        local ok, err = pcall(body)
+
+        frameMeta.Show, frameMeta.Hide, frameMeta.EnableGamePadButton = show, hide, enable
+        InCombatLockdown, SetOverrideBindingClick, ClearOverrideBindings = lock, bindClick, clearBinds
+        C_Map, LB.UiMap, IF.Focus.DimNative, IF.Focus.Glow = cmap, uiMap, dim, glow
+        if not ok then error(err, 0) end
+    end },
     -- (the Wheel module: a wheel of each kind made, built and shown)
     { name = "wheel kinds", fn = function()
         local IF = rawget(_G, "ImprovedForever")

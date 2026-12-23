@@ -1,5 +1,6 @@
 # What's new (source: CHANGELOG.md; newest first)
 
+- **Wiki 1.0.0**: the Wiki page no longer comes back on screen when combat starts with its map open.
 - **QuestTracker 1.0.1**: no more blocked errors in combat after clicking a quest name on the tracker.
 - **QuestTracker 1.0.0**: quest items on the tracker work with a mouse click.
 - **Junk 1.0.1**: Destroy All is now Destroy Next Junk (one junk per hold, the game allows one destroy per press), with the count left; no more blocked-action warning from it.
