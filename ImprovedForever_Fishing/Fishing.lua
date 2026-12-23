@@ -125,10 +125,16 @@ end
 -- R2 ours in fishing mode while the game has the gamepad's focus; the
 -- binding is the button's own, which its secure click can clear
 local bound = false
+-- (a wheel up: R2 is its (Ring.lua). Opened with R2 held, it takes R2 once let
+-- go, as we would: the later of the two would win)
+local function WheelUp()
+    local ring = _G.ImprovedForeverRing
+    return ring and ring:IsShown() or false
+end
 local function Bind()
     if InCombatLockdown() or not IF.db then return end
     local want = F.InMode and F.InMode() and IF.Binds.InGame()
-        and not (F.CameraEditing and F.CameraEditing()) or false
+        and not (F.CameraEditing and F.CameraEditing()) and not WheelUp() or false
     if want == bound then return end
     -- (held: the game got the press, the release is its too)
     if want and IsKeyDown and IsKeyDown(KEY) then return end

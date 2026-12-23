@@ -718,6 +718,18 @@ local CHECKS = {
             held = false
             clock.__scripts.OnUpdate(clock, 0.001)
             expect(ours(), "not ours again on the frame it was let go")
+            -- (a wheel opened with R2 held: R2 let go is the wheel's)
+            local ring = rawget(_G, "ImprovedForeverRing")
+            _G.ImprovedForeverRing = { IsShown = function() return true end }
+            held, owners[button] = true, nil
+            button.__scripts.OnClick(button, "LeftButton", true)
+            held = false
+            clock.__scripts.OnUpdate(clock, 0.001)
+            local taken = ours()
+            _G.ImprovedForeverRing = ring
+            expect(not taken, "taken from an open wheel")
+            clock.__scripts.OnUpdate(clock, 1)
+            expect(ours(), "not ours again once the wheel closed")
             mode = false
             F.Apply()
             expect(not ours(), "still ours out of the mode")
