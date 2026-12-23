@@ -240,6 +240,14 @@ local function Level(p, unit)
     end
 end
 
+-- The name's drawn width; nil when it's secret (a dungeon's mob: its name is, so the width too), which
+-- no arithmetic may touch
+local function NameWidth(p)
+    local width = p.name:GetStringWidth()
+    if Secret(width) then return nil end
+    return width or 0
+end
+
 -- The raid marker on a plate (the index can be secret in a fight: handed to the texture, never compared)
 local function Mark(p, unit)
     -- (the game answers a secret number here: handed to its own setter, never compared; none: nil, which
@@ -248,9 +256,14 @@ local function Mark(p, unit)
     local set = ok and SetRaidTargetIconTexture and pcall(SetRaidTargetIconTexture, p.mark, index)
     p.mark:SetShown(set and true or false)
     if set then
-        local width = p.name:GetStringWidth() or 0
+        local width = NameWidth(p)
         p.mark:ClearAllPoints()
-        p.mark:SetPoint("LEFT", p.name, "CENTER", width / 2 + 9, 0)
+        if width then
+            p.mark:SetPoint("LEFT", p.name, "CENTER", width / 2 + 9, 0)
+        else
+            -- (where the name ends can't be known: left of the line)
+            p.mark:SetPoint("RIGHT", p, "LEFT", -4, 0)
+        end
     end
 end
 
@@ -266,15 +279,21 @@ local function QuestMark(p, unit)
     end
     p.quest:SetShown(on)
     if on then
-        local width = p.name:GetStringWidth() or 0
+        local width = NameWidth(p)
         p.quest:ClearAllPoints()
-        p.quest:SetPoint("RIGHT", p.name, "CENTER", -width / 2 - 3, 0)
+        if width then
+            p.quest:SetPoint("RIGHT", p.name, "CENTER", -width / 2 - 3, 0)
+        else
+            -- (left of the line, clear of the raid marker's place there)
+            p.quest:SetPoint("RIGHT", p, "LEFT", -4 - BADGE, 0)
+        end
     end
 end
 
 -- The combo gems over a plate's name: only on your target's, as many as you have
 local function Combo(p, unit)
-    local n = unit and UnitIsUnit(unit, "target") and IN.ComboCount and IN.ComboCount() or 0
+    -- (Flag: whether it's your target can be secret in a dungeon)
+    local n = unit and Flag(IsTarget, unit) and IN.ComboCount and IN.ComboCount() or 0
     if p.comboN == n then return end
     p.comboN = n
     for i = 1, 5 do
@@ -553,13 +572,22 @@ local function CastTick(p)
 end
 
 ---------------------------------------------------------------------------
--- The game's plates in play: unit token -> { game plate, ours }
+-- The game's plates in play: unit token -> { game plate, its look we hid, ours }
 ---------------------------------------------------------------------------
 local active = {}
 
-local function HideGame(game, on)
-    local ok, unitFrame = pcall(function() return game.UnitFrame end)
-    if ok and type(unitFrame) == "table" then pcall(IF.Focus.Fade, unitFrame, on) end
+-- (the game takes its UnitFrame off a plate and back to a pool before we hear the plate is gone: the
+-- one hidden is remembered, so that one is shown again and not left invisible for the next plate)
+local function HideGame(a)
+    local ok, unitFrame = pcall(function() return a.game.UnitFrame end)
+    if not ok or type(unitFrame) ~= "table" then return end
+    a.hidden = unitFrame
+    pcall(IF.Focus.Fade, unitFrame, true)
+end
+
+local function ShowGame(a)
+    if a.hidden then pcall(IF.Focus.Fade, a.hidden, false) end
+    a.hidden = nil
 end
 
 local function IsCreature(unit)
@@ -586,7 +614,7 @@ local function Release(unit)
     local a = active[unit]
     if not a then return end
     active[unit] = nil
-    HideGame(a.game, false)
+    ShowGame(a)
     if a.ours then
         Auras(a.ours, nil)
         CastStop(a.ours)
@@ -610,7 +638,7 @@ local function Add(unit)
     p.seen, p.size = 1, 1
     p.titleUnit = nil
     p.alpha = nil
-    HideGame(game, true)
+    HideGame(a)
     p:ClearAllPoints()
     p:SetPoint("CENTER", game, "CENTER", 0, -PLATE_DROP)
     Refresh(p)
@@ -618,7 +646,7 @@ local function Add(unit)
     CastStart(p)
 end
 
--- (an error said once, then no more)
+-- (an error said once, then no more until the next loading screen)
 local broken
 local function Safe(fn, ...)
     if broken then return end
@@ -629,6 +657,10 @@ local function Safe(fn, ...)
         IF.Print("Immersion: the nameplates stopped after an error: " .. tostring(err))
     end
 end
+
+local leaving = CreateFrame("Frame")
+leaving:RegisterEvent("PLAYER_LEAVING_WORLD")
+leaving:SetScript("OnEvent", function() broken = nil end)
 
 -- (the lines' thickness again, on the plates in use and the ones kept)
 function N.ApplyLine()
