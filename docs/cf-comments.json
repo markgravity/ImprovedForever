@@ -427,11 +427,11 @@
   "status": "resolved"
  },
  "100088551": {
-  "date": "2026-12-11",
-  "note": "replied: asked if 'task added' shows",
+  "date": "2026-12-23",
+  "note": "Auction 1.0.0 released, replied",
   "project": "improved-forever-auction",
-  "seen": 100106266,
-  "status": "noted"
+  "seen": 100175785,
+  "status": "fixed"
  },
  "100092270": {
   "date": "2026-12-22",
@@ -448,10 +448,10 @@
   "status": "noted"
  },
  "100101709": {
-  "date": "2026-12-11",
-  "note": "replied: try Scan on open off",
+  "date": "2026-12-23",
+  "note": "not reproduced, asked for details",
   "project": "improved-forever-auction",
-  "seen": 100106264,
+  "seen": 100175786,
   "status": "noted"
  },
  "100107449": {
@@ -495,6 +495,13 @@
   "project": "improved-forever-immersion",
   "seen": 100170433,
   "status": "noted"
+ },
+ "100112946": {
+  "date": "2026-12-23",
+  "note": "Auction 1.0.0 released, replied",
+  "project": "improved-forever-auction",
+  "seen": 100175784,
+  "status": "fixed"
  },
  "100115443": {
   "date": "2026-12-22",
