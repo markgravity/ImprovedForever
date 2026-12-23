@@ -400,10 +400,10 @@
  },
  "100079132": {
   "date": "2026-12-23",
-  "note": "reproduced, fixing; fix not released yet",
+  "note": "QuestTracker 1.0.1",
   "project": "improved-forever-quest-tracker",
-  "seen": 100174912,
-  "status": "noted"
+  "seen": 100175343,
+  "status": "fixed"
  },
  "100080222": {
   "date": "2026-12-11",
