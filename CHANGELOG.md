@@ -4,7 +4,7 @@
 
 First 1.0 release.
 
-- Fixed: when combat started with the Wiki's map open, the Wiki page came back on screen and kept the controller's buttons during the fight. The map and the page now both close.
+- Fixed: when combat started with the Wiki's map open, the Wiki page came back on screen and kept the controller's buttons during the fight; closed then, it also kept the Esc key until a /reload or the next page. The map and the page now both close.
 
 ## QuestTracker 1.0.1
 
