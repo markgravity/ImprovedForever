@@ -553,10 +553,10 @@
   "status": "noted"
  },
  "100136804": {
-  "date": "2026-12-22",
-  "note": "answered 2026-12-22 (triage)",
+  "date": "2026-12-23",
+  "note": "Wiki 1.0.0 fixes a similar case; theirs not reproduced, asked /if report + where opened",
   "project": "improved-forever-wiki",
-  "seen": 100170440,
+  "seen": 100175577,
   "status": "noted"
  },
  "100138812": {
