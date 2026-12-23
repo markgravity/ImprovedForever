@@ -148,6 +148,37 @@ for _, module in ipairs({ IFQuestObjectiveTracker, IFCampaignQuestObjectiveTrack
 	end
 end
 
+-- A title clicked without its secure button over it (in combat, or a quest
+-- the game's tracker doesn't list: Headers.lua): never open the map from
+-- here (it would taint it), focus the quest instead
+local function PlainLeftClick(mouseButton)
+	return mouseButton ~= "RightButton" and not IsModifiedClick("QUESTWATCHTOGGLE")
+		and not (IsModifiedClick("CHATLINK") and ChatFrameUtil.GetActiveWindow())
+end
+
+for _, module in ipairs({ IFQuestObjectiveTracker, IFCampaignQuestObjectiveTracker }) do
+	local OnBlockHeaderClick = module.OnBlockHeaderClick
+	module.OnBlockHeaderClick = function(self, block, mouseButton)
+		if PlainLeftClick(mouseButton) then
+			local quest = IFQuestCache:Get(block.id)
+			-- (a quest to complete from here opens its own window, not the map)
+			if not (quest.isAutoComplete and quest:IsComplete()) then
+				C_SuperTrack.SetSuperTrackedQuestID(block.id)
+				return
+			end
+		end
+		return OnBlockHeaderClick(self, block, mouseButton)
+	end
+end
+
+do
+	local OnBlockHeaderClick = IFBonusObjectiveTracker.OnBlockHeaderClick
+	IFBonusObjectiveTracker.OnBlockHeaderClick = function(self, block, mouseButton)
+		if PlainLeftClick(mouseButton) then return end
+		return OnBlockHeaderClick(self, block, mouseButton)
+	end
+end
+
 -- The sort menu's button: on the Quests header, left of its minimize
 -- button, the tracker's own filter button art
 local function SortButton()
@@ -177,8 +208,11 @@ local function SortButton()
 end
 SortButton()
 
--- After each layout: the items' secure buttons over them
+-- After each layout: the items' and titles' secure buttons over them
 function IQT.OnTrackerUpdate()
 	IQT.Items.Sync()
+	IQT.Headers.Sync()
+	-- (the game's tracker may lay out after ours)
+	C_Timer.After(0, IQT.Headers.Sync)
 	IQT.SyncWatchOrder()
 end

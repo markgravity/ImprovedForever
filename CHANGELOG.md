@@ -1,5 +1,9 @@
 # Changelog
 
+## QuestTracker 1.0.1
+
+- Fixed: after clicking a quest's name on the tracker, opening the world map in combat filled the chat with blocked "SetPassThroughButtons" errors. In combat, clicking a quest's name now focuses the quest without opening the map.
+
 ## QuestTracker 1.0.0
 
 First 1.0 release.
