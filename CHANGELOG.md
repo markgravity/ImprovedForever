@@ -5,7 +5,6 @@
 First 1.0 release.
 
 - Fixed: clicking a quest item on the tracker with the mouse did nothing when the game casts on key down (its default).
-- Fixed: opening the world map in combat could fill the chat with blocked "SetPassThroughButtons" errors.
 
 ## Junk 1.0.1
 
