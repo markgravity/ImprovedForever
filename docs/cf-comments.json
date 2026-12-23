@@ -552,6 +552,13 @@
   "seen": 100170438,
   "status": "noted"
  },
+ "100132281": {
+  "date": "2026-12-23",
+  "note": "Fishing 1.0.0 released, replied",
+  "project": "improved-forever-fishing",
+  "seen": 100176138,
+  "status": "fixed"
+ },
  "100133893": {
   "date": "2026-12-22",
   "note": "answered 2026-12-22 (triage)",
