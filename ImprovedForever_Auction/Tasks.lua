@@ -31,25 +31,45 @@ local SEED_VENDOR = {
 local seed = {}
 for _, id in ipairs(SEED_VENDOR) do seed[id] = true end
 
+-- The Darkmoon Faire's vendors (Sylannia, Stamp Thunderhorn, Lhara, Professor
+-- Paleo): there a week at a time, a few of each thing. What only they sell
+-- (leather, herbs) is the auction house's
+local FAIRE = { [14844] = true, [14845] = true, [14846] = true, [14847] = true }
+
+-- (vendorItems once: it held what vendors have only a few of too, with no
+-- telling which, so it is learnt again)
 local function Vendors()
-    IF.db.vendorItems = IF.db.vendorItems or {}
-    return IF.db.vendorItems
+    IF.db.vendorItems = nil
+    IF.db.vendorStock = IF.db.vendorStock or {}
+    return IF.db.vendorStock
+end
+
+local function OnlyAtFaire(itemID)
+    local GD = IF.GameData
+    local Q = GD and GD.Q()
+    local vendors = Q and GD.Field(Q.Item, itemID, "vendors")
+    if type(vendors) ~= "table" or next(vendors) == nil then return false end
+    for _, npc in pairs(vendors) do
+        if not FAIRE[npc] then return false end
+    end
+    return true
 end
 
 -- Sold by vendors (seen at one, well known, or in the Wiki's Forever data)
 function TK.FromVendor(itemID)
-    if seed[itemID] or Vendors()[itemID] ~= nil then return true end
+    if seed[itemID] or Vendors()[itemID] then return true end
     local wiki = IF.Wiki
-    return wiki and wiki.Sold and wiki.Sold(itemID) or false
+    return wiki and wiki.Sold and wiki.Sold(itemID) and not OnlyAtFaire(itemID) or false
 end
 
--- What a vendor sells, kept (account-wide) as its window opens
+-- What a vendor sells, kept (account-wide) as its window opens: only what it
+-- never runs out of (numAvailable under 0; 0 is sold out, more is a count)
 local function LearnMerchant()
-    if not (GetMerchantNumItems and GetMerchantItemID) then return end
+    if not (GetMerchantNumItems and GetMerchantItemID and C_MerchantFrame and C_MerchantFrame.GetItemInfo) then return end
     local known = Vendors()
     for i = 1, GetMerchantNumItems() or 0 do
-        local id = GetMerchantItemID(i)
-        if id then known[id] = true end
+        local id, info = GetMerchantItemID(i), C_MerchantFrame.GetItemInfo(i)
+        if id and info and info.numAvailable and info.numAvailable < 0 then known[id] = true end
     end
 end
 
