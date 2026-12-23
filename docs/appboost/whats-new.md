@@ -1,5 +1,6 @@
 # What's new (source: CHANGELOG.md; newest first)
 
+- **Fishing 1.0.0**: after putting a lure on with R2 twice, Square / X reels in again instead of casting a spell from R2's bar.
 - **Wiki 1.0.0**: the Wiki page no longer comes back on screen when combat starts with its map open.
 - **QuestTracker 1.0.1**: no more blocked errors in combat after clicking a quest name on the tracker.
 - **QuestTracker 1.0.0**: quest items on the tracker work with a mouse click.

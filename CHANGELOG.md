@@ -1,5 +1,12 @@
 # Changelog
 
+## Fishing 1.0.0
+
+First 1.0 release.
+
+- Fixed: after putting a lure on with R2 twice, the crossbar stayed on R2's bar with R2 let go, so Square / X cast that bar's spell instead of reeling in.
+- Changed: in fishing mode R2 always casts on the press, also when the game is set to cast on release.
+
 ## Auction 1.0.0
 
 First 1.0 release.
