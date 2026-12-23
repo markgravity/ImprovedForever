@@ -375,6 +375,72 @@ end
 
 -- After loading: open each panel the modules give (what a player does first)
 local CHECKS = {
+    -- (Immersion: nameplates in a dungeon, where the game answers secrets: ours stay, and the game's
+    -- own look is never left hidden on a frame it pooled)
+    { name = "nameplates in a dungeon", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local IN = IF and IF.Interface
+        if not (IN and IN.Nameplates) then return end
+        local function expect(ok, message)
+            if not ok then print("  nameplates: " .. message) error("nameplates failed") end
+        end
+        -- (a secret: any arithmetic or comparison on it is an error)
+        local meta = {}
+        for _, op in ipairs({ "__add", "__sub", "__mul", "__div", "__unm", "__lt", "__le", "__concat" }) do
+            meta[op] = function() error("attempt to use a secret value") end
+        end
+        local SECRET = setmetatable({}, meta)
+        local was = {
+            issecret = rawget(_G, "issecretvalue"), isUnit = rawget(_G, "UnitIsUnit"),
+            plate = rawget(_G, "C_NamePlate"), related = C_QuestLog.UnitIsRelatedToActiveQuest,
+            raid = rawget(_G, "GetRaidTargetIndex"), widgets = rawget(_G, "UnitNameplateShowsWidgetsOnly"),
+            width = frameMeta.GetStringWidth, fade = IF.Focus.Fade, print = IF.Print, combo = IN.ComboCount,
+        }
+        local plates, hidden, said, combos = {}, {}, nil, 0
+        issecretvalue = function(v) return v == SECRET end
+        UnitNameplateShowsWidgetsOnly = function() return false end
+        UnitIsUnit = function(_, other) return other == "target" and SECRET or false end
+        GetRaidTargetIndex = function() return SECRET end
+        C_QuestLog.UnitIsRelatedToActiveQuest = function() return true end
+        C_NamePlate = { GetNamePlateForUnit = function(u) return plates[u] end }
+        frameMeta.GetStringWidth = function() return SECRET end
+        IF.Focus.Fade = function(region, on) hidden[region] = on or nil end
+        IF.Print = function(m) said = m end
+        IN.ComboCount = function() combos = combos + 1 return 3 end
+
+        local ok, e = pcall(function()
+            local look = Frame()
+            plates.nameplate1 = Frame()
+            plates.nameplate1.UnitFrame = look
+            fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+            expect(not said, tostring(said))
+            expect(hidden[look], "our plate isn't in place of the game's")
+            expect(combos == 0, "a secret 'is it your target' was used as a yes")
+            fire("RAID_TARGET_UPDATE")
+            expect(not said and hidden[look], "ours gone after a refresh: " .. tostring(said))
+            -- (as the game: its look off the plate and pooled before our event)
+            plates.nameplate1.UnitFrame = false
+            fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+            expect(not hidden[look], "the game's pooled look left hidden")
+
+            -- (an unforeseen error: the game's look back; after a loading screen ours again)
+            local display = IN.DisplayName
+            IN.DisplayName = function() error("unforeseen") end
+            plates.nameplate1.UnitFrame = look
+            fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+            IN.DisplayName = display
+            expect(said and not hidden[look], "after an error the game's look stays hidden")
+            fire("PLAYER_LEAVING_WORLD")
+            fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+            expect(hidden[look], "ours didn't come back after a loading screen")
+            fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+        end)
+        issecretvalue, UnitIsUnit, C_NamePlate = was.issecret, was.isUnit, was.plate
+        GetRaidTargetIndex, UnitNameplateShowsWidgetsOnly = was.raid, was.widgets
+        C_QuestLog.UnitIsRelatedToActiveQuest = was.related
+        frameMeta.GetStringWidth, IF.Focus.Fade, IF.Print, IN.ComboCount = was.width, was.fade, was.print, was.combo
+        if not ok then error(e, 0) end
+    end },
     { name = "config panel", fn = function()
         local IF = rawget(_G, "ImprovedForever")
         if IF and IF.Menu and IF.Menu.Open then
