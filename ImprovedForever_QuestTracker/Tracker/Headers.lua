@@ -55,6 +55,20 @@ local function NewSecure()
 	return b
 end
 
+-- Over the title by its place on screen: a secure frame can't be anchored to
+-- it (the title's own anchors lead to text: "Cannot anchor protected frames
+-- to regions")
+local function Place(b, visual)
+	local left, bottom, width, height = visual:GetRect()
+	if not left then return b:Hide() end
+	local k = visual:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	b:ClearAllPoints()
+	b:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left * k, bottom * k)
+	b:SetSize(width * k, height * k)
+	b:SetFrameLevel(visual:GetFrameLevel() + 10)
+	b:Show()
+end
+
 local function Attach(visual)
 	local b = active[visual]
 	if not b then
@@ -62,10 +76,7 @@ local function Attach(visual)
 		active[visual] = b
 		b.visual = visual
 	end
-	b:ClearAllPoints()
-	b:SetAllPoints(visual)
-	b:SetFrameLevel(visual:GetFrameLevel() + 10)
-	b:Show()
+	Place(b, visual)
 	visual:EnableMouse(false)
 end
 
@@ -100,6 +111,18 @@ function Headers.Sync()
 		if not shown[visual] then Detach(visual) end
 	end
 end
+
+-- The titles move without a layout of ours too (their animations, Edit Mode):
+-- the buttons follow, a few times a second
+local follow, since = CreateFrame("Frame"), 0
+follow:SetScript("OnUpdate", function(_, elapsed)
+	since = since + elapsed
+	if since < 0.1 or not next(active) or InCombatLockdown() then return end
+	since = 0
+	for visual, b in pairs(active) do
+		if visual:IsVisible() then Place(b, visual) else Detach(visual) end
+	end
+end)
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
