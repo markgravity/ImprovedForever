@@ -399,10 +399,10 @@
   "status": "noted"
  },
  "100079132": {
-  "date": "2026-12-09",
-  "note": "asked report",
+  "date": "2026-12-23",
+  "note": "reproduced, fixing; fix not released yet",
   "project": "improved-forever-quest-tracker",
-  "seen": 100095067,
+  "seen": 100174912,
   "status": "noted"
  },
  "100080222": {
@@ -994,11 +994,11 @@
   "status": "noted"
  },
  "8707613": {
-  "date": "2026-12-11",
-  "note": "asked if still on Quest Tracker 0.6.8, pad or mouse",
+  "date": "2026-12-23",
+  "note": "QuestTracker 1.0.0",
   "project": "improved-forever-quest-tracker",
-  "seen": 100107199,
-  "status": "noted"
+  "seen": 100174911,
+  "status": "fixed"
  },
  "8707782": {
   "date": "2026-11-17",
