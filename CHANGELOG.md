@@ -6,7 +6,7 @@ First 1.0 release.
 
 - Fixed: holding A on a recipe opened the Add Task panel without showing it, so the professions window looked stuck. The panel shows beside it again, and Esc closes it.
 - Fixed: tasks listed Rugged Leather (and other leathers and herbs only the Darkmoon Faire sells) as bought from a vendor. They now count as the auction house's.
-- Changed: what a vendor has only a few of no longer counts as sold by vendors. The list of what you have seen at vendors starts over once.
+- Changed: limited stock seen at a vendor is no longer remembered as sold by vendors (with the Wiki module, a few such items can still show as vendor). The list of what you have seen at vendors starts over once.
 
 ## Wiki 1.0.0
 
