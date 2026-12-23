@@ -406,10 +406,10 @@
   "status": "fixed"
  },
  "100080222": {
-  "date": "2026-12-23",
-  "note": "Immersion 1.0.1 released, replied",
+  "date": "2026-12-24",
+  "note": "Immersion 1.0.1 replied, reporter said thanks (100178482)",
   "project": "improved-forever-immersion",
-  "seen": 100176428,
+  "seen": 100178482,
   "status": "fixed"
  },
  "100083921": {
@@ -427,10 +427,10 @@
   "status": "resolved"
  },
  "100088551": {
-  "date": "2026-12-23",
-  "note": "Auction 1.0.0 released, replied",
+  "date": "2026-12-24",
+  "note": "Auction 1.0.0: reporter confirmed popup shows (100178797)",
   "project": "improved-forever-auction",
-  "seen": 100175785,
+  "seen": 100178797,
   "status": "fixed"
  },
  "100092270": {
@@ -448,10 +448,10 @@
   "status": "noted"
  },
  "100101709": {
-  "date": "2026-12-23",
-  "note": "not reproduced, asked for details",
+  "date": "2026-12-24",
+  "note": "100178828: lag only with our AH window, first open after a while + category not opened in a while; open AH fine; backlog tmy010t6i",
   "project": "improved-forever-auction",
-  "seen": 100175786,
+  "seen": 100178828,
   "status": "noted"
  },
  "100107449": {
