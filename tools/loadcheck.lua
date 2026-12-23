@@ -49,7 +49,11 @@ frameMeta.__index = function(t, k)
     return s
 end
 function frameMeta.SetScript(self, name, fn) self.__scripts[name] = fn end
-function frameMeta.HookScript(self, name, fn) self.__scripts[name] = self.__scripts[name] or fn end
+-- (a hook runs after what is there; SetScript later drops it, as in the game)
+function frameMeta.HookScript(self, name, fn)
+    local before = self.__scripts[name]
+    self.__scripts[name] = before and function(...) before(...) fn(...) end or fn
+end
 function frameMeta.GetScript(self, name) return self.__scripts[name] end
 function frameMeta.RegisterEvent(self, e) self.__events[e] = true end
 function frameMeta.UnregisterEvent(self, e) self.__events[e] = nil end
@@ -523,6 +527,25 @@ local CHECKS = {
         C_Container, C_Item, IF.Upgrades = container, item, upgrades
         CursorHasItem, ClearCursor, DeleteCursorItem = cursorHas, clear, delete
         IF.ItemValue.Changed()
+    end },
+    -- (Add Task's panel: opened, it has a place on screen and Escape closes it;
+    -- a frame with no point is never drawn)
+    { name = "add task panel placed", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        if not (IF and IF.TaskCraft) then return end
+        local panel, points, escape = _G.ImprovedForeverTask, 0, false
+        local bind, dim = SetOverrideBindingClick, IF.Focus.DimNative
+        IF.Focus.DimNative = function() end
+        SetOverrideBindingClick = function(f, _, key) if f == panel and key == "ESCAPE" then escape = true end end
+        panel.SetPoint = function() points = points + 1 end
+        panel.__shown = true
+        panel.__scripts.OnShow(panel)
+        panel.__shown = false
+        panel.__scripts.OnHide(panel)
+        SetOverrideBindingClick, IF.Focus.DimNative = bind, dim
+        panel.SetPoint = nil
+        if points == 0 then error("shown with no place on screen") end
+        if not escape then error("Escape doesn't close it") end
     end },
     -- (the Wiki and its map: combat starting with either up, and either closed
     -- while in combat, leaves nothing of ours holding a button)
