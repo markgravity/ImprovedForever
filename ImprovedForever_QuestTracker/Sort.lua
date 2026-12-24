@@ -240,36 +240,6 @@ zoning:SetScript("OnEvent", function(_, event)
 	end)
 end)
 
--- A quest taken off that the game did not take back: asked again, a second
--- apart, until it is watched (or the game has refused it many times over)
-local RETRIES = 30
-local lost, retrying = {}, false
-
-local function Rewatch()
-	retrying = false
-	for id, left in pairs(lost) do
-		if settling then
-			-- (asked again once the world has settled)
-		elseif C_QuestLog.GetQuestWatchType(id) or C_QuestLog.AddQuestWatch(id) or left <= 1 then
-			lost[id] = nil
-		else
-			lost[id] = left - 1
-		end
-	end
-	if next(lost) then
-		retrying = true
-		C_Timer.After(1, Rewatch)
-	end
-end
-
-local function Lost(id)
-	lost[id] = RETRIES
-	if not retrying then
-		retrying = true
-		C_Timer.After(1, Rewatch)
-	end
-end
-
 function IQT.SyncWatchOrder()
 	if settling or IQT.padHeld or not IQT.IsActive() or InCombatLockdown() then return end
 	if MapOpen() or TooltipOpen() then
@@ -320,9 +290,7 @@ function IQT.SyncWatchOrder()
 		local id = target[i]
 		local watchType = C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id)
 		C_QuestLog.RemoveQuestWatch(id)
-		if not C_QuestLog.AddQuestWatch(id, watchType) then
-			Lost(id)
-		end
+		C_QuestLog.AddQuestWatch(id, watchType)
 	end
 	-- (the focused quest kept: the game drops the focus of a quest whose
 	-- watch is taken off, Blizzard_QuestSuperTracking's QUEST_WATCH_LIST_-

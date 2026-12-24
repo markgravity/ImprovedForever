@@ -2,7 +2,7 @@
 
 ## QuestTracker 1.0.2
 
-- Fixed: tracked quests could disappear from the tracker after a teleport, portal or other loading screen. The quests are no longer re-ordered while the world loads, and one the game does not take back is added again.
+- Fixed: tracked quests could disappear from the tracker after a teleport, portal or other loading screen. The quests are no longer re-ordered while the world loads.
 
 ## Immersion 1.0.1
 
