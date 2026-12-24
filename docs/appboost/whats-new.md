@@ -1,5 +1,6 @@
 # What's new (source: CHANGELOG.md; newest first)
 
+- **QuestTracker 1.0.2**: tracked quests no longer vanish from the tracker after a teleport or a loading screen.
 - **Immersion 1.0.1**: nameplates no longer disappear in dungeons when a quest mob or a mob with a raid marker is near.
 - **Fishing 1.0.0**: after putting a lure on with R2 twice, Square / X reels in again instead of casting a spell from R2's bar.
 - **Wiki 1.0.0**: the Wiki page no longer comes back on screen when combat starts with its map open.
