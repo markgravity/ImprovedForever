@@ -210,8 +210,68 @@ local function AfterMap()
 	end)
 end
 
+-- Not while the world is loading (a teleport, a portal, a hearthstone), nor
+-- just after: a watch taken off then and not taken back is a quest gone
+-- from the tracker (CurseForge 100177641). A teleport on the same continent
+-- shows a loading screen without leaving the world, so both are listened to.
+local SETTLE = 1.5
+local leftWorld, loadingScreen, settling = false, false, nil
+
+local zoning = CreateFrame("Frame")
+zoning:RegisterEvent("PLAYER_LEAVING_WORLD")
+zoning:RegisterEvent("PLAYER_ENTERING_WORLD")
+zoning:RegisterEvent("LOADING_SCREEN_ENABLED")
+zoning:RegisterEvent("LOADING_SCREEN_DISABLED")
+zoning:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_LEAVING_WORLD" then
+		leftWorld = true
+	elseif event == "PLAYER_ENTERING_WORLD" then
+		leftWorld = false
+	else
+		loadingScreen = event == "LOADING_SCREEN_ENABLED"
+	end
+	if settling then settling:Cancel() end
+	settling = C_Timer.NewTimer(SETTLE, function()
+		-- (still loading: the event ending it starts the wait again)
+		if leftWorld or loadingScreen then return end
+		settling = nil
+		tried = nil
+		IQT.SyncWatchOrder()
+	end)
+end)
+
+-- A quest taken off that the game did not take back: asked again, a second
+-- apart, until it is watched (or the game has refused it many times over)
+local RETRIES = 30
+local lost, retrying = {}, false
+
+local function Rewatch()
+	retrying = false
+	for id, left in pairs(lost) do
+		if settling then
+			-- (asked again once the world has settled)
+		elseif C_QuestLog.GetQuestWatchType(id) or C_QuestLog.AddQuestWatch(id) or left <= 1 then
+			lost[id] = nil
+		else
+			lost[id] = left - 1
+		end
+	end
+	if next(lost) then
+		retrying = true
+		C_Timer.After(1, Rewatch)
+	end
+end
+
+local function Lost(id)
+	lost[id] = RETRIES
+	if not retrying then
+		retrying = true
+		C_Timer.After(1, Rewatch)
+	end
+end
+
 function IQT.SyncWatchOrder()
-	if IQT.padHeld or not IQT.IsActive() or InCombatLockdown() then return end
+	if settling or IQT.padHeld or not IQT.IsActive() or InCombatLockdown() then return end
 	if MapOpen() or TooltipOpen() then
 		AfterMap()
 		return
@@ -260,7 +320,9 @@ function IQT.SyncWatchOrder()
 		local id = target[i]
 		local watchType = C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id)
 		C_QuestLog.RemoveQuestWatch(id)
-		C_QuestLog.AddQuestWatch(id, watchType)
+		if not C_QuestLog.AddQuestWatch(id, watchType) then
+			Lost(id)
+		end
 	end
 	-- (the focused quest kept: the game drops the focus of a quest whose
 	-- watch is taken off, Blizzard_QuestSuperTracking's QUEST_WATCH_LIST_-

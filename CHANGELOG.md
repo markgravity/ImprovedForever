@@ -1,5 +1,9 @@
 # Changelog
 
+## QuestTracker 1.0.2
+
+- Fixed: tracked quests could disappear from the tracker after a teleport, portal or other loading screen. The quests are no longer re-ordered while the world loads, and one the game does not take back is added again.
+
 ## Immersion 1.0.1
 
 - Fixed: in a dungeon, a mob of one of your quests or a mob with a raid marker turned off all of our nameplates until a /reload. The game hides mobs' names from addons there, and the quest "!" and the marker were placed by the name's width. They now sit left of the health line in dungeons.
