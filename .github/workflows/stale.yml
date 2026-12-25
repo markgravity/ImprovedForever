@@ -1,0 +1,46 @@
+# Closes issues that wait on the reporter. Add the `needs-info` label after asking
+# them something: with no activity for 14 days the issue is closed. A comment from
+# the reporter removes the label. Issues without the label are never touched.
+name: Close silent issues
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  actions: write
+
+jobs:
+  reporter-replied:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      github.event.comment.user.login == github.event.issue.user.login &&
+      contains(github.event.issue.labels.*.name, 'needs-info')
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label needs-info
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+
+  close:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v11
+        with:
+          only-issue-labels: needs-info
+          days-before-issue-stale: 14
+          days-before-issue-close: 0
+          stale-issue-label: stale
+          close-issue-reason: not_planned
+          close-issue-message: >-
+            Closing this because we have not heard back for two weeks. If it still
+            happens on the latest version, just comment here and we will reopen it.
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
