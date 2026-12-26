@@ -136,8 +136,8 @@ local function MainTree()
     local best, bestPoints = nil, 0
     for i = 1, GetNumTalentTabs() or 0 do
         -- Classic: name, icon, points...; later clients: id, name, text, icon, points...
-        local info = { GetTalentTabInfo(i) }
-        local points = type(info[1]) == "number" and info[5] or info[3]
+        local first, _, third, _, fifth = GetTalentTabInfo(i)
+        local points = type(first) == "number" and fifth or third
         if type(points) == "number" and points > bestPoints then best, bestPoints = i, points end
     end
     return best
@@ -298,8 +298,9 @@ local function Compare(link, bag, slot, later)
     return true, false, (worn and old > 0) and (new - old) / old * 100 or nil, needLevel
 end
 
--- Kept until the gear, the level or the talents change
+-- Kept until the gear, the level, the talents or the bags change
 local cache = {}   -- key -> { better, gain, needLevel }
+local cacheCount, CACHE_MAX = 0, 2000
 UP.waiting = false
 
 local function Check(link, bag, slot, later)
@@ -311,8 +312,13 @@ local function Check(link, bag, slot, later)
         UP.waiting = true
         return nil
     end
+    if cacheCount >= CACHE_MAX then
+        wipe(cache)
+        cacheCount = 0
+    end
     known = { better = better and true or false, gain = gain, needLevel = needLevel }
     cache[key] = known
+    cacheCount = cacheCount + 1
     return known
 end
 
@@ -413,6 +419,7 @@ end
 
 function UP.Refresh()
     wipe(cache)
+    cacheCount = 0
     UP.waiting = false
     for _, frame in ipairs(bagFrames) do UpdateArrows(frame) end
     for _, fn in ipairs(listeners) do fn() end
@@ -447,6 +454,15 @@ IF.OnLogin(function()
                 UP.queued = false
                 UP.Refresh()
             end)
+            return
+        end
+        -- Wipe the cache on bag changes so red tooltip requirements (such as reputation)
+        -- are re-checked, but skip calling listeners: ItemValue watches BAG_UPDATE_DELAYED
+        -- itself and auction views don't need refiltering on bag changes
+        if event == "BAG_UPDATE_DELAYED" then
+            wipe(cache)
+            cacheCount = 0
+            for _, frame in ipairs(bagFrames) do UpdateArrows(frame) end
             return
         end
         UP.Refresh()
