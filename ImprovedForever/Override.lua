@@ -72,6 +72,7 @@ O.OutOfCombatOnly = O.NeedsSingle
 local owner = CreateFrame("Frame", "ImprovedForeverOverrides")
 local buttons = {}
 local pending = false
+local UpdateWatch
 
 -- A double click: a second click within DOUBLE seconds of the first. The
 -- secure click can't tell time, so a plain frame shown for that long
@@ -155,7 +156,10 @@ function O.Apply()
     if IF.WandShoot then IF.WandShoot.Bind(nil) end
     -- Only while the game has the gamepad's focus (Binds.lua), and the switch is on
     if not IF.Binds.PadOverrides() then wipe(O.watched) end
-    if not IF.Binds.InGame() or not IF.Binds.PadOverrides() then return end
+    if not IF.Binds.InGame() or not IF.Binds.PadOverrides() then
+        UpdateWatch()
+        return
+    end
     -- Fires on the press or the release, as the game's action buttons do
     local get = C_CVar and C_CVar.GetCVar or GetCVar
     local onDown = get and get("ActionButtonUseKeyDown") ~= "0"
@@ -215,6 +219,7 @@ function O.Apply()
         for _, layer in ipairs({ "LT", "RT", "LTRT" }) do b:SetAttribute("ic-layer-" .. layer, layers[layer]) end
         IF.WandShoot.Bind(square, b:GetName())
     end
+    UpdateWatch()
 end
 
 -- Actions on keyboard keys (the Bindings tab's keyboard / mouse press of
@@ -283,9 +288,21 @@ end
 ---------------------------------------------------------------------------
 O.watched = {}
 local watchOwner = CreateFrame("Frame", "ImprovedForeverDoubleWatch")
+watchOwner:Hide()
 local twice = CreateFrame("Button", "ImprovedForeverDoubleAction", UIParent, "SecureActionButtonTemplate")
 twice:SetAttribute("type", "macro")
 local armed -- { w (the watched press), ends, fired }
+local watchCombat = false
+
+UpdateWatch = function()
+    local active = IsKeyDown ~= nil and not watchCombat and (armed ~= nil or (
+        #O.watched > 0
+        and IF.Binds and IF.Binds.InGame() and IF.Binds.PadOverrides()
+        and not (IF.Menu and IF.Menu.IsOpen())
+        and (not IF.Input or IF.Input.HasPad())
+    ))
+    watchOwner:SetShown(active)
+end
 
 -- The binding first, its record after: in combat the binding can't go, so
 -- the record stays (the press still armed, as it is in game) and it goes
@@ -294,6 +311,7 @@ local function Disarm()
     if IF.InCombat() then return end
     ClearOverrideBindings(watchOwner)
     armed = nil
+    UpdateWatch()
 end
 
 local function Arm(w)
@@ -303,6 +321,7 @@ local function Arm(w)
     twice:SetAttribute("macrotext", w.macro)
     SetOverrideBindingClick(watchOwner, true, w.key, twice:GetName(), "LeftButton")
     armed = { w = w, ends = GetTime() + DOUBLE }
+    UpdateWatch()
 end
 
 twice:HookScript("OnClick", function()
@@ -327,9 +346,11 @@ watchOwner:SetScript("OnUpdate", function()
         return
     end
     for _, w in ipairs(O.watched) do
-        local down = IsKeyDown(w.pressed) and (not w.held or IsKeyDown(w.held))
+        local heldDown = not w.held or IsKeyDown(w.held)
+        local pressedDown = IsKeyDown(w.pressed)
+        local down = pressedDown and heldDown
         -- The first press let go: the second one is ours for a moment
-        if w.wasDown and not IsKeyDown(w.pressed) and (not w.held or IsKeyDown(w.held)) then Arm(w) end
+        if w.wasDown and not pressedDown and heldDown then Arm(w) end
         w.wasDown = down
         if armed then break end
     end
@@ -338,8 +359,16 @@ end)
 watchOwner:RegisterEvent("PLAYER_REGEN_DISABLED")
 watchOwner:RegisterEvent("PLAYER_REGEN_ENABLED")
 watchOwner:SetScript("OnEvent", function(_, event)
-    if event == "PLAYER_REGEN_DISABLED" or armed then Disarm() end
+    if event == "PLAYER_REGEN_DISABLED" then
+        watchCombat = true
+        Disarm()
+    else
+        watchCombat = false
+        if armed then Disarm() end
+    end
+    UpdateWatch()
 end)
+if IF.Input and IF.Input.OnDeviceChange then IF.Input.OnDeviceChange(UpdateWatch) end
 
 IF.OnLogin(O.Apply)
 owner:RegisterEvent("PLAYER_REGEN_ENABLED")

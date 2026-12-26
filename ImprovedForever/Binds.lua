@@ -277,8 +277,14 @@ B.Add({
     tip = "Pressed twice quickly, opens this panel. Once still opens the game's own menu.",
     accepts = function(spec) return spec == "PADFORWARD:double" end,
     specs = function() return IF.db.menuDouble ~= false and { "PADFORWARD:double" } or {} end,
-    set = function(spec) IF.db.menuDouble = spec ~= nil end,
-    reset = function() IF.db.menuDouble = nil end,
+    set = function(spec)
+        IF.db.menuDouble = spec ~= nil
+        if IF.Menu and IF.Menu.UpdateMenuKey then IF.Menu.UpdateMenuKey() end
+    end,
+    reset = function()
+        IF.db.menuDouble = nil
+        if IF.Menu and IF.Menu.UpdateMenuKey then IF.Menu.UpdateMenuKey() end
+    end,
     run = function(down) if down and IF.Menu then IF.Menu.Toggle() end end,
 })
 
@@ -380,29 +386,48 @@ function B.PadOverrides()
     return not (IF.db and IF.db.padOverrides == false)
 end
 
+local lastInGame, wait = nil, 0
+local focus = CreateFrame("Frame")
+focus:Hide()
+
+local function NeedsFocusWatch()
+    if not IF.db or inCombat then return false end
+    if IF.Touch and IF.Touch.GetSettings().cornerKeys then return true end
+    if not (IF.Input and IF.Input.HasPad()) then return false end
+    return B.PadOverrides() or IF.MyWheels ~= nil
+end
+
+function B.UpdateFocusWatch()
+    local active = NeedsFocusWatch()
+    if active and not focus:IsShown() then wait = 0 end
+    focus:SetShown(active)
+end
+
 -- The focus moved: every world binding re-applied (each one checks B.InGame)
 function B.FocusChanged()
     if IF.InCombat() or not IF.db then return end
+    lastInGame = B.InGame()
     if IF.ApplyRingBindings then IF.ApplyRingBindings() end
     if IF.MyWheels then IF.MyWheels.ApplyWheelKeys() end
     if IF.Override then IF.Override.Apply() end
     if IF.Touch then IF.Touch.Apply() end
+    B.UpdateFocusWatch()
 end
 
-local focus = CreateFrame("Frame")
 focus:RegisterEvent("PLAYER_REGEN_DISABLED")
 focus:RegisterEvent("PLAYER_REGEN_ENABLED")
 focus:SetScript("OnEvent", function(_, event)
     inCombat = event == "PLAYER_REGEN_DISABLED"
     if inCombat then
         B.FocusChanged()
+        B.UpdateFocusWatch()
     else
         -- (after the features' own catch-up on PLAYER_REGEN_ENABLED)
         C_Timer.After(0, B.FocusChanged)
+        B.UpdateFocusWatch()
     end
 end)
 
-local lastInGame, wait = nil, 0
 focus:SetScript("OnUpdate", function(_, elapsed)
     wait = wait - elapsed
     if wait > 0 or not IF.db then return end
@@ -413,6 +438,16 @@ focus:SetScript("OnUpdate", function(_, elapsed)
         B.FocusChanged()
     end
 end)
+
+IF.OnLogin(B.UpdateFocusWatch)
+if IF.Input and IF.Input.OnDeviceChange then
+    IF.Input.OnDeviceChange(function()
+        if IF.db then
+            B.FocusChanged()
+            B.UpdateFocusWatch()
+        end
+    end)
+end
 
 -- Every binding, in the order the Bindings tab lists them
 function B.All()

@@ -482,6 +482,7 @@ function menu.Open(tab)
     -- (it has the pad while up: the game's cursor and focus dimmed)
     IF.Focus.DimNative(frame, true)
     menu.BindPad()
+    menu.UpdateMenuKey()
     menu.Render()
     PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
 end
@@ -494,6 +495,7 @@ function menu.Close()
     IF.Focus.DimNative(frame, false)
     frame:Hide()
     menu.repeatName = nil
+    menu.UpdateMenuKey()
     PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE)
 end
 
@@ -514,12 +516,21 @@ _G["BINDING_NAME_CLICK ImprovedForeverMenuToggle:LeftButton"] = "Toggle Improved
 -- Combat closes the panel (its bindings can only change out of combat;
 -- PLAYER_REGEN_DISABLED comes just before the lockdown); spellbook and bag
 -- changes redraw it
+local inCombat = false
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
+events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("SPELLS_CHANGED")
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_REGEN_DISABLED" then
-        return menu.Close()
+        inCombat = true
+        menu.Close()
+        menu.UpdateMenuKey()
+        return
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        inCombat = false
+        menu.UpdateMenuKey()
+        return
     end
     menu.Render()
 end)
@@ -533,9 +544,18 @@ IF.OnPadStyleChanged(function() menu.Render() end)
 -- closed. Out of combat; off with IF.db.menuDouble = false (Bindings tab).
 local DOUBLE = 0.35
 local menuKey = CreateFrame("Frame")
+menuKey:Hide()
 local wasDown, lastPress = false, 0
+
+function menu.UpdateMenuKey()
+    local active = IsKeyDown ~= nil and IF.db ~= nil and IF.db.menuDouble ~= false
+        and not inCombat and not InCombatLockdown() and not menu.IsOpen()
+        and (not IF.Input or IF.Input.HasPad())
+    if not active then wasDown, lastPress = false, 0 end
+    menuKey:SetShown(active)
+end
+
 menuKey:SetScript("OnUpdate", function()
-    if not IsKeyDown then return end
     local down = IsKeyDown("PADFORWARD")
     if down and not wasDown then
         local now = GetTime()
@@ -555,3 +575,6 @@ menuKey:SetScript("OnUpdate", function()
     end
     wasDown = down
 end)
+
+IF.OnLogin(menu.UpdateMenuKey)
+if IF.Input and IF.Input.OnDeviceChange then IF.Input.OnDeviceChange(menu.UpdateMenuKey) end

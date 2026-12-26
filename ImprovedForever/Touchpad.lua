@@ -492,21 +492,28 @@ end
 -- The game's gamepad cursor drawn: the pad is on a panel of the game's (read, never touched)
 -- (the pointer alone isn't it: Forever leaves it shown in the world too; the frame manager says
 -- whether the pad is on the game's interface)
+local function PointerShown(pointer)
+    return pointer:IsShown() and pointer:GetAlpha() > 0
+end
+
 function touch.CursorUp()
     local manager = _G.GamepadMode and GamepadMode.FrameControlsManager
     if manager and manager.isUIFocused == false then return false end
     local nav = _G.SmartNavigation
     local pointer = nav and nav.Pointer
     if not pointer then return false end
-    local ok, shown = pcall(function() return pointer:IsShown() and pointer:GetAlpha() > 0 end)
+    local ok, shown = pcall(PointerShown, pointer)
     return ok and shown and true or false
 end
 
 local focusOwner = CreateFrame("Frame")
+local UpdateWatch
+local lastShown, cursorWas = nil, false
 
 function touch.Apply()
     if IF.InCombat() then
         pending = true
+        if UpdateWatch then UpdateWatch() end
         return
     end
     pending = false
@@ -569,8 +576,10 @@ function touch.Apply()
     -- pad's release closes it)
     -- (and not while the game's own cursor is up on a panel of its that isn't a window, the
     -- native party panel: its click is the game's then. Not in combat: it stays ours there)
-    local free = (settings.closeWithPad == true and WindowsShown()) or (not WindowsShown() and not touch.CursorUp()) or UnitAffectingCombat("player") or touch.DoubleOpen()
-    local inGame = ((IF.Binds.InGame() or (settings.closeWithPad == true and WindowsShown())) and free) or (IF.PeekMap and IF.PeekMap.IsPeeking())
+    local windowsShown = WindowsShown()
+    local cursorUp = touch.CursorUp()
+    local free = (settings.closeWithPad == true and windowsShown) or (not windowsShown and not cursorUp) or UnitAffectingCombat("player") or touch.DoubleOpen()
+    local inGame = ((IF.Binds.InGame() or (settings.closeWithPad == true and windowsShown)) and free) or (IF.PeekMap and IF.PeekMap.IsPeeking())
     local shapes = IF.PadStyle() == "Shapes"
     local ours = settings.enabled ~= false and shapes and IF.Binds.PadOverrides()
     local keys = settings.enabled ~= false and (shapes or settings.cornerKeys) and IF.Binds.PadOverrides()
@@ -602,6 +611,9 @@ function touch.Apply()
     end
     -- (the panel picks the corner under the finger too)
     BlockTouchCursor(ours and (inGame or panelOpen) and true or false)
+    lastShown, cursorWas = windowsShown, cursorUp
+    if UpdateWatch then UpdateWatch() end
+    if IF.Binds and IF.Binds.UpdateFocusWatch then IF.Binds.UpdateFocusWatch() end
 end
 
 -- /if peek: why the click is or isn't ours, each part of touch.Apply's test
@@ -652,6 +664,24 @@ IF.OnLogin(function()
 end)
 
 local events = CreateFrame("Frame")
+events:Hide()
+local wait, inCombat = 0, false
+
+local function NeedsWatch()
+    if not IF.db or inCombat then return false end
+    local settings = touch.GetSettings()
+    if settings.enabled == false or not IF.Binds.PadOverrides() then return false end
+    if settings.cornerKeys then return true end
+    return IF.PadStyle() == "Shapes" and (not IF.Input or IF.Input.HasPad())
+end
+
+UpdateWatch = function()
+    local active = NeedsWatch()
+    if active and not events:IsShown() then wait = 0 end
+    events:SetShown(active)
+end
+
+events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("CVAR_UPDATE")
 events:RegisterEvent("PLAYER_LOGOUT")
@@ -663,26 +693,44 @@ events:SetScript("OnEvent", function(_, event, cvar)
     if event == "PLAYER_LOGOUT" then
         return BlockTouchCursor(false)
     end
+    if event == "PLAYER_REGEN_DISABLED" then
+        inCombat = true
+        UpdateWatch()
+        return
+    end
+    if event == "PLAYER_REGEN_ENABLED" then
+        inCombat = false
+        if pending or WindowsShown() ~= lastShown or touch.CursorUp() ~= cursorWas then
+            touch.Apply()
+        else
+            UpdateWatch()
+        end
+        return
+    end
     if pending or event == "CVAR_UPDATE" then
         touch.Apply()
     end
 end)
 
--- A game window opened or closed: the click is ours or the game's again
-local lastShown, wait = nil, 0
+-- A game window or the game's cursor coming or going: the click is ours or the game's again
 events:SetScript("OnUpdate", function(_, elapsed)
     wait = wait - elapsed
     if wait > 0 or not IF.db then return end
     wait = 0.1
-    local now = WindowsShown()
-    if now ~= lastShown then
-        lastShown = now
-        touch.Apply()
+    local shown, cursor = WindowsShown(), touch.CursorUp()
+    if shown ~= lastShown or cursor ~= cursorWas then
+        lastShown, cursorWas = shown, cursor
+        if not IF.InCombat() then touch.Apply() end
     end
 end)
 
 -- Another controller in hand: the touchpad click only on a PlayStation pad
 IF.OnPadStyleChanged(function() touch.Apply() end)
+if IF.Input and IF.Input.OnDeviceChange then
+    IF.Input.OnDeviceChange(function()
+        if IF.db then touch.Apply() end
+    end)
+end
 
 -- Its binding, on the Bindings tab (Binds.lua)
 local B = IF.Binds
@@ -790,16 +838,3 @@ IF.AddCommand("cornerkeys", function(words)
     IF.Print("cornerkeys: " .. (settings.cornerKeys and "on" or "off")
         .. " (numpad 7 9 1 3 = top left, top right, bottom left, bottom right)")
 end, "on|off|log: touchpad corners from four numpad keys (Steam Input); log: 30 s of keys in the chat")
-
--- The cursor coming or going: the click is the game's or ours again
-local cursorWatch, cursorWas = CreateFrame("Frame"), false
-cursorWatch:SetScript("OnUpdate", function(self, elapsed)
-    self.t = (self.t or 0) + elapsed
-    if self.t < 0.15 then return end
-    self.t = 0
-    local now = touch.CursorUp()
-    if now ~= cursorWas then
-        cursorWas = now
-        if not IF.InCombat() and IF.db then touch.Apply() end
-    end
-end)

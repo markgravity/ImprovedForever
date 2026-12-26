@@ -22,6 +22,7 @@ local ITEMS = {
             .. "panel\" binding in the Bindings tab; the panel also opens with /if.",
     }, OnOff(function() return IF.db.menuDouble ~= false end, function(on)
         if on then IF.db.menuDouble = nil else IF.db.menuDouble = false end
+        if IF.Menu and IF.Menu.UpdateMenuKey then IF.Menu.UpdateMenuKey() end
     end, "Double tap Menu opens this panel")),
     Item({
         key = "wandShoot", group = "gamepad", label = "Square shoots the wand",
