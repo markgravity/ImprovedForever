@@ -326,6 +326,16 @@ ring:SetAttribute("ic-stick-reach", [[
     end
     return lengthSq
 ]])
+-- The slot R2 and the D-pad act on: the one the stick points at, else, the stick back near the middle,
+-- the one it was on (ic-sticky). Out past half way at no slot (a gap's middle) it is none, though the
+-- stick was on a slot before: no direction of it need come up or down on the way there (the right of a
+-- stick moved from the top into the top right gap comes down at about 60 degrees, still the top's)
+ring:SetAttribute("ic-pick-now", [[
+    local pick = self:RunAttribute("ic-pick-body", 0.25)
+    if pick then return pick end
+    if self:RunAttribute("ic-stick-reach") >= 0.25 then return nil end
+    return self:GetAttribute("ic-sticky")
+]])
 
 -- Shared by the snippets: put R2 (use), L2 (close: the left hand's, the
 -- right thumb being on the stick), L1 and R1 (wheels) on the ring's
@@ -550,6 +560,27 @@ function IF.MakeWheelButton(key)
     if not _G["ImprovedForeverWheel_" .. key] then MakeOpenButton(key) end
 end
 
+-- A stick held out in a gap's middle drops the slot it was on before (ic-pick-now above), so letting
+-- it go there uses nothing. A snippet has no clock, so this frame looks each time the game's state
+-- driver shows it (every 0.2 s; it hides itself again), and drops the slot once the stick is seen in a
+-- gap twice running. (A diagonal springing back is read along a gap for a frame: never at two showings)
+local gapWatch = CreateFrame("Frame", "ImprovedForeverRingGapWatch", nil, "SecureHandlerBaseTemplate")
+-- (hidden to start: the driver's Show() only runs OnShow on a hidden frame, and a new frame is shown)
+gapWatch:Hide()
+SecureHandlerSetFrameRef(gapWatch, "ring", ring)
+SecureHandlerWrapScript(gapWatch, "OnShow", gapWatch, [[
+    local ring = self:GetFrameRef("ring")
+    local inGap = ring:IsShown() and not ring:RunAttribute("ic-pick-body", 0.25)
+        and ring:RunAttribute("ic-stick-reach") >= 0.25
+    if inGap and self:GetAttribute("ic-seen") then
+        ring:SetAttribute("ic-sticky", nil)
+        ring:SetAttribute("ic-out", nil)
+    end
+    self:SetAttribute("ic-seen", inGap or nil)
+    self:Hide()
+]])
+RegisterStateDriver(gapWatch, "visibility", "show")
+
 -- Stick directions (as keys): move the sticky pick. A key going down means
 -- the stick just left the middle (or turned round the rim); the last key
 -- coming up means it was let go of, and is springing back along the way it
@@ -694,7 +725,7 @@ SecureHandlerWrapScript(step, "OnClick", step, [[
     local ring = self:GetFrameRef("ring")
     if ring:GetAttribute("ic-waiting") then ring:RunAttribute("ic-take-pad") end
     local page = ring:GetAttribute("ic-active")
-    local picked = page and ring:IsShown() and (ring:RunAttribute("ic-pick-body", 0.25) or ring:GetAttribute("ic-sticky"))
+    local picked = page and ring:IsShown() and ring:RunAttribute("ic-pick-now")
     local casts = ring:GetAttribute("cast-n") or 1
     if picked and casts > 1 and ring:GetAttribute(page .. "-unit-" .. picked) then
         local c = ring:GetAttribute("ic-cast") or 1
@@ -757,7 +788,7 @@ SecureHandlerWrapScript(use, "OnClick", use, [[
     end
     self:SetAttribute("ic-pressed", nil)
     local key = ring:GetAttribute("ic-active")
-    local pick = ring:RunAttribute("ic-pick-body", 0.25) or ring:GetAttribute("ic-sticky")
+    local pick = ring:RunAttribute("ic-pick-now")
     if not pick then
         return false
     end
@@ -1405,7 +1436,7 @@ local function StickPick(entries)
         end
     end
     if lengthSq < PICK_LENGTH_SQ then
-        return nil
+        return nil, lengthSq
     end
     -- (the filled places only, within 35 degrees, as the secure pick)
     local best, bestDot
@@ -1417,7 +1448,7 @@ local function StickPick(entries)
             end
         end
     end
-    return best
+    return best, lengthSq
 end
 
 -- The picked entry's tooltip, mid-left of the wheel (spells and items; a
@@ -1490,7 +1521,9 @@ end
 local sinceUnits = 0
 ring:SetScript("OnUpdate", function(_, elapsed)
     local entries = ringData[ring:GetAttribute("ic-active")] or {}
-    local pick = StickPick(entries) or ring:GetAttribute("ic-sticky")
+    -- (as the secure ic-pick-now: out in a gap's middle, none)
+    local pick, reach = StickPick(entries)
+    if not pick and (reach or 0) < PICK_LENGTH_SQ then pick = ring:GetAttribute("ic-sticky") end
     if pick ~= highlighted then
         Highlight(pick)
     end
