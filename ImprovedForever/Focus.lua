@@ -37,12 +37,14 @@ F.Shown = Shown
 -- The window's own focus glow, on or off (only with the pad in hand:
 -- IF.Input; put back as it changes)
 local glows = setmetatable({}, { __mode = "k" })
+local SyncAllCursors
 
 function F.Glow(win, on)
     local glow = win and win.FrameGlow
     if not glow then return end
     glows[win] = on and true or false
     glow:SetShown(glows[win] and IF.Input.Pad())
+    if SyncAllCursors then SyncAllCursors() end
 end
 
 -- (screen x of a window's centre, in UIParent's units)
@@ -227,6 +229,7 @@ end
 -- The input changed: the glows and the game's focus as it wants them
 IF.Input.OnChange(function()
     for win, on in pairs(glows) do F.Glow(win, on) end
+    if SyncAllCursors then SyncAllCursors() end
     for owner, d in pairs(dimmed) do F.DimNative(owner, true, d.extra) end
 end)
 
@@ -487,8 +490,8 @@ function F.Place(win)
     local bottom = (UIParent:GetTop() or 0) + y - win:GetHeight() * scale
     if bottom < BOTTOM_CLAMP then y = y + (BOTTOM_CLAMP - bottom) end
     y = math.min(y, MIN_Y)
-    if d.at and math.abs(d.at[1] - x) < 0.5 and math.abs(d.at[2] - y) < 0.5 then return end
-    d.at = { x, y }
+    if d.x and math.abs(d.x - x) < 0.5 and math.abs(d.y - y) < 0.5 then return end
+    d.x, d.y = x, y
     win:ClearAllPoints()
     win:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x / scale, y / scale)
 end
@@ -497,16 +500,32 @@ function F.AlongTop(win)
     alongTop[win] = true
 end
 
--- (again as windows come and go: every docked window shown, a few times a second)
+-- (again as windows come and go: every docked window shown, a few times a second;
+-- hidden when no docked window is shown)
 local driver = CreateFrame("Frame")
+driver:Hide()
 local nextPlace = 0
+local function UpdateDriver()
+    for f, d in pairs(docked) do
+        if d.order and f:IsShown() then
+            driver:Show()
+            return
+        end
+    end
+    driver:Hide()
+end
 driver:SetScript("OnUpdate", function()
     local now = GetTime()
     if now < nextPlace then return end
     nextPlace = now + 0.2
+    local any = false
     for f, d in pairs(docked) do
-        if d.order and f:IsShown() then F.Place(f) end
+        if d.order and f:IsShown() then
+            any = true
+            F.Place(f)
+        end
     end
+    if not any then driver:Hide() end
 end)
 
 function F.Dock(win, opts)
@@ -515,16 +534,19 @@ function F.Dock(win, opts)
     win:HookScript("OnShow", function()
         local d = docked[win]
         shownOrder = shownOrder + 1
-        d.order, d.at = shownOrder, nil
+        d.order, d.x, d.y = shownOrder, nil, nil
         F.Place(win)
+        driver:Show()
     end)
     win:HookScript("OnHide", function()
         local d = docked[win]
-        d.order, d.at = nil, nil
+        d.order, d.x, d.y = nil, nil, nil
+        UpdateDriver()
     end)
     if win:IsShown() then
         shownOrder = shownOrder + 1
         docked[win].order = shownOrder
+        driver:Show()
     end
 end
 
@@ -634,6 +656,32 @@ local function TopWindow(f)
     return f
 end
 
+-- Only where the pad is: its window glowing, when it has a glow; and only with
+-- the pad in hand. Driven by OnShow, F.Glow, FrameGlow hooks and IF.Input.OnChange
+-- instead of a per-frame OnUpdate.
+local cursors = setmetatable({}, { __mode = "k" })
+local hookedGlows = setmetatable({}, { __mode = "k" })
+
+local function SyncCursor(cur)
+    if not cur:IsShown() then return end
+    local win = TopWindow(cur)
+    local glow = win and win.FrameGlow
+    if glow and not hookedGlows[glow] and glow.HookScript then
+        hookedGlows[glow] = true
+        glow:HookScript("OnShow", SyncAllCursors)
+        glow:HookScript("OnHide", SyncAllCursors)
+    end
+    local alpha = ((glow and not glow:IsShown()) or not IF.Input.Pad()) and 0 or 1
+    if cur._alpha ~= alpha then
+        cur._alpha = alpha
+        cur:SetAlpha(alpha)
+    end
+end
+
+SyncAllCursors = function()
+    for cur in pairs(cursors) do SyncCursor(cur) end
+end
+
 function F.Cursor(parent)
     local cur = CreateFrame("Frame", nil, parent)
     cur:SetSize(10, 10)
@@ -643,26 +691,22 @@ function F.Cursor(parent)
     F.CursorTexture(arrow)
     cur.arrow = arrow
     cur:Hide()
-    cur:SetScript("OnShow", function()
+    cursors[cur] = true
+    cur:SetScript("OnShow", function(self)
         CursorColor(arrow)
         CursorSize(arrow)
         arrow.cursorAnim:Play()
+        SyncCursor(self)
     end)
     cur:SetScript("OnHide", function()
         arrow.cursorAnim:Stop()
-    end)
-    -- (only where the pad is: its window glowing, when it has a glow; and
-    -- only with the pad in hand)
-    cur:SetScript("OnUpdate", function(self)
-        local win = TopWindow(self)
-        local glow = win and win.FrameGlow
-        self:SetAlpha(((glow and not glow:IsShown()) or not IF.Input.Pad()) and 0 or 1)
     end)
     function cur:Point(target, dx, dy)
         local _, nav = NativeCursor()
         self:ClearAllPoints()
         self:SetPoint("RIGHT", target, "LEFT", dx or (nav and nav.cursorOffsetX) or 0, dy or (nav and nav.cursorOffsetY) or 0)
         self:Show()
+        SyncCursor(self)
     end
     return cur
 end

@@ -715,36 +715,68 @@ function P:Build(parent)
     self.dialog = d
     -- The buttons held for a layer, read as they go down and up
     local poll = K.NewFrame("Frame", nil, f)
-    poll:SetScript("OnUpdate", function() P:PollLayer() end)
+    poll:SetScript("OnUpdate", function(_, elapsed)
+        P._pollWait = (P._pollWait or 0) - (elapsed or 0)
+        if P._pollWait > 0 then return end
+        P._pollWait = 0.05
+        P:PollLayer()
+    end)
     f.mid:SetScript("OnSizeChanged", function() P:Layout() end)
     self:Layout()
 end
 
+local pollList, pollOn = {}, {}
+local HOLD_BITS = { 1, 2, 4, 8 }
+
 -- L1 / L2 / R1 / R2 held: the drawing shows that set of presses
 function P:PollLayer()
     if not (self.frame and self.frame:IsShown()) or KeyView() or not IsKeyDown then return end
-    local list = {}
     -- (binding with the pad: the shoulders and triggers picked are the layer shown)
     local cp = self.compose
-    for _, key in ipairs(B.HOLDS) do
-        if cp and cp.set[key] or (not cp and IsKeyDown(key)) then list[#list + 1] = key end
-    end
-    -- (nothing held, nothing being bound: the layer of the card's own press, if it has one)
-    if #list == 0 and not cp then
-        local e = self:Entry()
-        local press = (e and e.onePress) or PressesOf(e)[1]
-        local held = press and B.Parse(press)
-        if held then
-            local on = {}
-            for _, k in ipairs(B.HeldList(held)) do on[k] = true end
-            for _, key in ipairs(B.HOLDS) do
-                if on[key] then list[#list + 1] = key end
-            end
+    local mask, n = 0, 0
+    for i, key in ipairs(B.HOLDS) do
+        if (cp and cp.set[key]) or (not cp and IsKeyDown(key)) then
+            mask = mask + (HOLD_BITS[i] or 2 ^ (i - 1))
+            n = n + 1
+            pollList[n] = key
         end
     end
-    local text = table.concat(list, "+")
+    for i = n + 1, #pollList do pollList[i] = nil end
+    -- (nothing held, nothing being bound: the layer of the card's own press, if it has one)
+    if n == 0 and not cp then
+        local e = self:Entry()
+        local press
+        if e == self._entryRef then
+            press = self._entryRawPress
+        else
+            press = (e and e.onePress) or PressesOf(e)[1]
+            self._entryRef, self._entryRawPress = e, press
+        end
+        if self._layerWasFallback and e == self._layerEntry and press == self._layerPress then
+            return
+        end
+        self._layerWasFallback, self._layerMask, self._layerEntry, self._layerPress = true, 0, e, press
+        local held = press and B.Parse(press)
+        if held then
+            wipe(pollOn)
+            for k in held:gmatch("[^%+]+") do pollOn[k] = true end
+            for _, key in ipairs(B.HOLDS) do
+                if pollOn[key] then
+                    n = n + 1
+                    pollList[n] = key
+                end
+            end
+        end
+    else
+        if not self._layerWasFallback and mask == self._layerMask then return end
+        self._layerWasFallback, self._layerMask = false, mask
+    end
+    local text = n > 0 and table.concat(pollList, "+", 1, n) or ""
     if text ~= (self.layerText or "") then
-        self.layerText, self.layerList = text, list
+        self.layerText = text
+        local dst = self.layerList
+        if dst then wipe(dst) else dst = {}; self.layerList = dst end
+        for i = 1, n do dst[i] = pollList[i] end
         menu.Render()
     end
 end
@@ -788,6 +820,8 @@ function P:PadBar()
 end
 
 function P:Show()
+    self._pollWait = 0
+    self._entryRef, self._entryRawPress, self._layerWasFallback, self._layerMask = nil, nil, nil, nil
     self:OpenPicker()
     self:Layout()
     self.frame:Show()
@@ -1654,6 +1688,8 @@ function P:Render()
     end
     self.keyed = false
     local press = (e and e.onePress) or PressesOf(e)[1]
+    self._entryRef, self._entryRawPress = e, press
+    if e ~= self._layerEntry or press ~= self._layerPress then self._pollWait = 0 end
     -- (on another controller a corner, or the View button, isn't drawn)
     local spot = press and SPOT[CornerOf(press) and press or select(2, B.Parse(press))]
     if not (spot and Visible(spot)) then press = nil end

@@ -46,18 +46,42 @@ end
 
 I.PadEnabled = GamepadUI
 
--- The Gamepad UI on, gamepad mode on (the pad's input), and a pad plugged in
-local function Enabled()
-    if not GamepadUI() then return false end
+-- Gamepad mode on (independent of Gamepad UI), and a pad plugged in
+local function PadOn()
     if C_GamePad and C_GamePad.IsEnabled then return C_GamePad.IsEnabled() and true or false end
     local get = C_CVar and C_CVar.GetCVar or GetCVar
     return get ~= nil and get("GamePadEnable") == "1"
 end
 
+-- The Gamepad UI on, gamepad mode on (the pad's input), and a pad plugged in
+local function Enabled()
+    return GamepadUI() and PadOn()
+end
+
 local function Connected()
-    if not (C_GamePad and C_GamePad.GetAllDeviceIDs) then return Enabled() end
+    if not (C_GamePad and C_GamePad.GetAllDeviceIDs) then return PadOn() end
     local ok, ids = pcall(C_GamePad.GetAllDeviceIDs)
     return ok and type(ids) == "table" and #ids > 0
+end
+
+local padSeen = false
+local deviceListeners = {}
+local lastHasPad
+
+-- Gamepad input enabled and a controller connected (or seen active)
+function I.HasPad()
+    return PadOn() and (padSeen or Connected())
+end
+
+function I.OnDeviceChange(fn)
+    deviceListeners[#deviceListeners + 1] = fn
+end
+
+local function CheckDevice()
+    local now = I.HasPad()
+    if now == lastHasPad then return end
+    lastHasPad = now
+    for _, fn in ipairs(deviceListeners) do fn(now) end
 end
 
 -- The cursor moved by the pad (the game's cursor control), not the mouse
@@ -103,46 +127,101 @@ local function Set(on)
     Changed(was)
 end
 
+local DEVICE_POLL = 1
+local watch = CreateFrame("Frame")
+local deviceWatch = CreateFrame("Frame")
+local lastX, lastY, wait, deviceWait = nil, nil, 0, DEVICE_POLL
+
+local function UpdateWatch()
+    local hasPad = I.HasPad()
+    local active = Forced() == nil and Enabled() and (pad or hasPad)
+    if not active then lastX, lastY = nil, nil end
+    watch:SetShown(active)
+    if not hasPad and not deviceWatch:IsShown() then deviceWait = DEVICE_POLL end
+    deviceWatch:SetShown(not hasPad)
+end
+
 function I.SetMode(mode)
     local was = I.Pad()
     IF.db.inputMode = (mode == "pad" or mode == "mouse") and mode or nil
     Changed(was)
+    UpdateWatch()
 end
 
-local watch = CreateFrame("Frame")
-for _, event in ipairs({ "GAME_PAD_ACTIVE_CHANGED", "GAME_PAD_DISCONNECTED", "CVAR_UPDATE", "GLOBAL_MOUSE_DOWN" }) do
+for _, event in ipairs({ "GAME_PAD_ACTIVE_CHANGED", "GAME_PAD_CONNECTED", "GAME_PAD_DISCONNECTED",
+    "CVAR_UPDATE", "GLOBAL_MOUSE_DOWN" }) do
     pcall(watch.RegisterEvent, watch, event)
 end
 watch:SetScript("OnEvent", function(_, event, arg)
     if event == "GAME_PAD_ACTIVE_CHANGED" then
+        if arg then padSeen = true end
         Set(arg)
+        UpdateWatch()
+        CheckDevice()
+    elseif event == "GAME_PAD_CONNECTED" then
+        padSeen = true
+        UpdateWatch()
+        CheckDevice()
     elseif event == "GAME_PAD_DISCONNECTED" then
-        if not Connected() then Set(false) end
+        if not Connected() then
+            padSeen = false
+            Set(false)
+        end
+        UpdateWatch()
+        CheckDevice()
     elseif event == "CVAR_UPDATE" then
         if arg == "GamePadEnable" or arg == "GAMEPAD_ENABLE" or arg == "InputDeviceInterfaceStyle" then
+            if not PadOn() then padSeen = false end
             Set(pad or Connected())
+            UpdateWatch()
+            CheckDevice()
         end
     elseif event == "GLOBAL_MOUSE_DOWN" then
         -- (a click the pad made: its cursor control, or a button of it held)
-        if not PadCursor() and not PadKeyDown() then Set(false) end
+        if pad ~= false and Forced() == nil and Enabled() and not PadCursor() and not PadKeyDown() then Set(false) end
     end
 end)
 
 -- (a look now and then, in case the game says nothing: a pad button down,
--- or the mouse moved by hand)
-local lastX, lastY, wait = nil, nil, 0
+-- or the mouse moved by hand; hidden while forced or with no pad active)
 watch:SetScript("OnUpdate", function(_, elapsed)
     wait = wait - elapsed
     if wait > 0 then return end
     wait = LOOK_EVERY
     local x, y = GetCursorPosition()
-    if PadKeyDown() then
-        if not pad then Set(true) end
-    elseif pad and lastX and not PadCursor()
-        and math.abs(x - lastX) + math.abs(y - lastY) > MOVED * (UIParent:GetEffectiveScale() or 1) then
+    if not pad then
+        if PadKeyDown() then Set(true) end
+    elseif lastX and not PadCursor()
+        and math.abs(x - lastX) + math.abs(y - lastY) > MOVED * (UIParent:GetEffectiveScale() or 1)
+        and not PadKeyDown() then
         Set(false)
     end
     lastX, lastY = x, y
+end)
+
+-- Slow fallback (~1 Hz) while HasPad() is false, in case the client reports
+-- no device or sends no connect/active event (e.g. Windows or Steam Deck).
+deviceWatch:SetScript("OnUpdate", function(_, elapsed)
+    deviceWait = deviceWait - elapsed
+    if deviceWait > 0 then return end
+    deviceWait = DEVICE_POLL
+    if not PadOn() then return end
+    if Connected() then
+        UpdateWatch()
+        CheckDevice()
+    elseif PadKeyDown() then
+        padSeen = true
+        Set(true)
+        UpdateWatch()
+        CheckDevice()
+    end
+end)
+UpdateWatch()
+
+IF.OnLogin(function()
+    if pad == nil then pad = Enabled() and Connected() end
+    UpdateWatch()
+    CheckDevice()
 end)
 
 ---------------------------------------------------------------------------

@@ -509,6 +509,9 @@ local function Play(f, now)
     end
 end
 
+local driver = CreateFrame("Frame")
+driver:Hide()
+
 local function Step(elapsed)
     local want = goal == 1 and not IF.InCombat()
     if goal == 0 then presence = 0 end
@@ -516,6 +519,7 @@ local function Step(elapsed)
     TakePad(want and presence >= 0.5)
     if presence <= 0 then
         root:Hide()
+        if goal == 0 and not taking then driver:Hide() end
         return
     end
     if not root:IsShown() then root:Show() end
@@ -528,7 +532,6 @@ local function Step(elapsed)
     end
 end
 
-local driver = CreateFrame("Frame")
 driver:SetScript("OnUpdate", function(_, elapsed)
     if broken then return end
     local ok, err = pcall(Step, elapsed)
@@ -537,6 +540,7 @@ driver:SetScript("OnUpdate", function(_, elapsed)
         root:Hide()
         escape:Hide()
         TakePad(false)
+        driver:Hide()
         IF.Print("What's new: the tour stopped after an error: " .. tostring(err))
     end
 end)
@@ -558,7 +562,9 @@ local function Start(list, demo)
     -- (the cards one after another a beat apart)
     for k = 1, #items do cards[k].born = GetTime() + (k - 1) * CARD_BEAT end
     local ok, err = pcall(Layout)
-    if not ok then
+    if ok then
+        driver:Show()
+    else
         goal = 0
         IF.Print("What's new: the tour could not start: " .. tostring(err))
     end
