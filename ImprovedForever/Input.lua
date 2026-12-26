@@ -127,13 +127,18 @@ local function Set(on)
     Changed(was)
 end
 
+local DEVICE_POLL = 1
 local watch = CreateFrame("Frame")
-local lastX, lastY, wait = nil, nil, 0
+local deviceWatch = CreateFrame("Frame")
+local lastX, lastY, wait, deviceWait = nil, nil, 0, DEVICE_POLL
 
 local function UpdateWatch()
-    local active = Forced() == nil and Enabled() and (pad or padSeen or Connected())
+    local hasPad = I.HasPad()
+    local active = Forced() == nil and Enabled() and (pad or hasPad)
     if not active then lastX, lastY = nil, nil end
     watch:SetShown(active)
+    if not hasPad and not deviceWatch:IsShown() then deviceWait = DEVICE_POLL end
+    deviceWatch:SetShown(not hasPad)
 end
 
 function I.SetMode(mode)
@@ -192,6 +197,24 @@ watch:SetScript("OnUpdate", function(_, elapsed)
         Set(false)
     end
     lastX, lastY = x, y
+end)
+
+-- Slow fallback (~1 Hz) while HasPad() is false, in case the client reports
+-- no device or sends no connect/active event (e.g. Windows or Steam Deck).
+deviceWatch:SetScript("OnUpdate", function(_, elapsed)
+    deviceWait = deviceWait - elapsed
+    if deviceWait > 0 then return end
+    deviceWait = DEVICE_POLL
+    if not PadOn() then return end
+    if Connected() then
+        UpdateWatch()
+        CheckDevice()
+    elseif PadKeyDown() then
+        padSeen = true
+        Set(true)
+        UpdateWatch()
+        CheckDevice()
+    end
 end)
 UpdateWatch()
 
