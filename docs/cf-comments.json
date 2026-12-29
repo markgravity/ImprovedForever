@@ -651,10 +651,24 @@
   "status": "noted"
  },
  "100186091": {
-  "date": "2026-12-27",
-  "note": "Video walkthrough + icon nút (tmy4khuzs); 27/12 đã trả lời WheresWallz: layout GitHub chỉ cho PS5, Deck không cần",
+  "date": "2026-12-29",
+  "note": "WheresWallz chỉ thả :), không reply",
   "project": "improved-forever",
-  "seen": 100195221,
+  "seen": 100205377,
+  "status": "resolved"
+ },
+ "100206085": {
+  "date": "2026-12-29",
+  "note": "29/12 chỉ slider Immersion; không kéo tự do",
+  "project": "improved-forever",
+  "seen": 100207591,
+  "status": "noted"
+ },
+ "100206995": {
+  "date": "2026-12-29",
+  "note": "29/12 hỏi version/input/platform; bug tmy829u24 chờ tái hiện",
+  "project": "improved-forever-auction",
+  "seen": 100207583,
   "status": "noted"
  },
  "8516526": {
