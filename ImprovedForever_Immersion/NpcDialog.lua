@@ -73,10 +73,10 @@ function V.Size(v, fallback)
     return v
 end
 
--- (two strings known to be equal: never for a secret or an empty one)
+-- (equal, as ==; a secret is equal to nothing)
 function V.Same(a, b)
-    if V.Secret(a) or V.Secret(b) or type(a) ~= "string" or type(b) ~= "string" then return false end
-    return a ~= "" and a == b
+    if V.Secret(a) or V.Secret(b) then return false end
+    return a == b
 end
 
 local function SpokenLoaded()
@@ -649,7 +649,7 @@ local function Queued()
     if not ok or type(queue) ~= "table" then return false end
     for _, clip in ipairs(queue) do
         local present = type(clip) == "table" and clip.present
-        if present and (V.Same(present.header, current.name) or V.Same(present.label, current.title)) then
+        if present and (V.Same(present.header, current.name) or (current.title and V.Same(present.label, current.title))) then
             return true
         end
     end
