@@ -93,6 +93,8 @@ function frameMeta.IsForbidden() return false end
 function frameMeta.GetAttribute(self, k) return self.__attr[k] end
 function frameMeta.SetAttribute(self, k, v) self.__attr[k] = v end
 function frameMeta.GetValue() return 0 end
+function frameMeta.GetVerticalScroll() return 0 end
+function frameMeta.GetVerticalScrollRange() return 0 end
 function frameMeta.GetMinMaxValues() return 0, 1 end
 function frameMeta.GetFont() return "Fonts\\FRIZQT__.TTF", 12, "" end
 function frameMeta.GetFontString(self) return Frame(nil, self) end
@@ -439,6 +441,80 @@ local CHECKS = {
         GetRaidTargetIndex, UnitNameplateShowsWidgetsOnly = was.raid, was.widgets
         C_QuestLog.UnitIsRelatedToActiveQuest = was.related
         frameMeta.GetStringWidth, IF.Focus.Fade, IF.Print, IN.ComboCount = was.width, was.fade, was.print, was.combo
+        if not ok then error(e, 0) end
+    end },
+    -- (Immersion: the NPC dialog in a dungeon, where the NPC's name and its width are secrets: ours
+    -- shows; after any other error the game's window keeps that talk and ours is back at the next)
+    { name = "npc dialog in a dungeon", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local IN = IF and IF.Interface
+        if not (IN and IN.NpcDialog) then return end
+        local tick
+        for _, f in ipairs(frames) do
+            local fn = f.__scripts.OnUpdate
+            if fn and debug.getinfo(fn, "S").source:find("NpcDialog", 1, true) then
+                tick = function() fn(f, 0.01) end
+            end
+        end
+        local function expect(ok, message)
+            if not ok then print("  npc dialog: " .. message) error("npc dialog failed") end
+        end
+        local meta = {}
+        for _, op in ipairs({ "__add", "__sub", "__mul", "__div", "__unm", "__lt", "__le", "__concat" }) do
+            meta[op] = function() error("attempt to use a secret value") end
+        end
+        local SECRET = setmetatable({}, meta)
+        local was = {
+            issecret = rawget(_G, "issecretvalue"), unitName = UnitName, gossip = rawget(_G, "GossipFrame"),
+            quest = rawget(_G, "QuestFrame"), info = rawget(_G, "C_GossipInfo"), width = frameMeta.GetStringWidth,
+            fade = IF.Focus.Fade, print = IF.Print,
+        }
+        local hidden, said = {}, nil
+        issecretvalue = function(v) return v == SECRET end
+        UnitName = function() return SECRET end
+        frameMeta.GetStringWidth = function() return SECRET end
+        IF.Focus.Fade = function(region, on) hidden[region] = on or nil end
+        IF.Print = function(m) said = m end
+        local gossip = Frame()
+        GossipFrame, QuestFrame = gossip, Frame()
+        QuestFrame:Hide()
+        local broken = false
+        C_GossipInfo = {
+            GetText = function() if broken then error("unforeseen") end return "Hello." end,
+            GetAvailableQuests = function() return {} end,
+            GetActiveQuests = function() return {} end,
+            GetOptions = function() return { { orderIndex = 0, name = "Trade", icon = 1 } } end,
+        }
+
+        local ok, e = pcall(function()
+            expect(tick, "its ticker wasn't found")
+            tick()
+            expect(not said, tostring(said))
+            expect(hidden[gossip], "ours isn't in place of the game's window")
+            gossip:Hide()
+            tick()
+            expect(not hidden[gossip], "the game's window left hidden once closed")
+
+            gossip:Show()
+            tick()
+            broken = true
+            IN.NpcDialog.Apply()
+            tick()
+            expect(said and not hidden[gossip], "after an error the game's window stays hidden")
+            broken = false
+            tick()
+            expect(not hidden[gossip], "ours took the talk back before its window closed")
+            gossip:Hide()
+            tick()
+            gossip:Show()
+            tick()
+            expect(hidden[gossip], "ours didn't come back at the next talk")
+            gossip:Hide()
+            tick()
+        end)
+        issecretvalue, UnitName, C_GossipInfo = was.issecret, was.unitName, was.info
+        GossipFrame, QuestFrame = was.gossip, was.quest
+        frameMeta.GetStringWidth, IF.Focus.Fade, IF.Print = was.width, was.fade, was.print
         if not ok then error(e, 0) end
     end },
     { name = "config panel", fn = function()
