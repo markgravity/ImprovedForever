@@ -59,6 +59,26 @@ local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local RING = "gamepad-actionbar-circleslot-frame"
 -- (Spoken's own band, when it's installed: its subtitle's shade)
 local SPOKEN_BAND = "Interface\\AddOns\\Spoken\\Textures\\SubtitleBand"
+-- In an instance the game answers secrets for a unit's name (and so for the width of any text showing
+-- it): no arithmetic, comparison or test on those, only handed to widgets. (One table: Build is near
+-- Lua's limit of upvalues)
+local V = { NAME_GUESS = 140 }          -- (the name's width when the game won't say)
+function V.Secret(v)
+    return type(issecretvalue) == "function" and issecretvalue(v)
+end
+
+-- (a measured size, or the fallback when the game won't say)
+function V.Size(v, fallback)
+    if V.Secret(v) or type(v) ~= "number" then return fallback end
+    return v
+end
+
+-- (two strings known to be equal: never for a secret or an empty one)
+function V.Same(a, b)
+    if V.Secret(a) or V.Secret(b) or type(a) ~= "string" or type(b) ~= "string" then return false end
+    return a ~= "" and a == b
+end
+
 local function SpokenLoaded()
     return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Spoken") or false
 end
@@ -173,6 +193,7 @@ local dot = Shadowed(panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge
 dot:SetText("•")
 local title = Shadowed(panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"), GREY)
 title:SetWordWrap(false)
+title:SetJustifyH("LEFT")
 local status = Shadowed(panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"), GREY)
 
 -- The words: the game's quest font, white, centred; scrolled as the game's
@@ -614,7 +635,7 @@ local function Line()
     local ok, clip = pcall(s.GetCurrent, s)
     local present = ok and type(clip) == "table" and clip.present
     if not present then return nil end
-    if present.header ~= current.name and present.label ~= current.title then return nil end
+    if not (V.Same(present.header, current.name) or V.Same(present.label, current.title)) then return nil end
     shownClip = clip
     local playing = s:GetNowPlaying() == clip and not s:IsPaused()
     return clip, playing
@@ -628,7 +649,7 @@ local function Queued()
     if not ok or type(queue) ~= "table" then return false end
     for _, clip in ipairs(queue) do
         local present = type(clip) == "table" and clip.present
-        if present and (present.header == current.name or (current.title and present.label == current.title)) then
+        if present and (V.Same(present.header, current.name) or V.Same(present.label, current.title)) then
             return true
         end
     end
@@ -1189,36 +1210,36 @@ local function WordsMode(d)
     return speaking
 end
 
-local function Build(d)
-    -- (other words (another gossip page): followed from their start)
-    if not current or current.text ~= d.text then
-        showAll = false
-        waitUntil = Spoken() and GetTime() + LINE_WAIT or nil
-    end
-    current = d
-    wipe(byKey)
-    primary = nil
-    local unit = UnitExists(d.unit) and d.unit or "npc"
-    d.name = UnitName(unit) or ""
-
-    Band()
-
+-- The top row: who speaks and, for a quest, its title (apart from Build: Lua's limit of upvalues)
+local function Head(d, unit, unitName)
     -- (the face, the name, " • " and the quest's title, centred as one)
     if UnitExists(unit) then
         SetPortraitTexture(portrait, unit)
     else
         portrait:SetTexture("Interface\\QuestFrame\\UI-QuestLog-BookIcon")
     end
-    name:SetText(d.name)
+    -- (the row's anchors off first: measured while still hung on the last NPC's secret name, the
+    -- others would answer secrets too)
+    name:ClearAllPoints()
+    dot:ClearAllPoints()
+    title:ClearAllPoints()
+    status:ClearAllPoints()
+    if V.Secret(unitName) then
+        pcall(name.SetText, name, unitName)
+    else
+        name:SetText(d.name)
+    end
     local label = d.title and d.title ~= "" and ('"' .. d.title .. '"') or nil
     title:SetText(label or "")
     dot:SetShown(label ~= nil)
     title:SetShown(label ~= nil)
     title:SetWidth(0)
-    local nameW = name:GetStringWidth()
-    local labelW = label and math.min(title:GetStringWidth(), WIDTH - 2 * PAD - FACE - FACE_GAP - nameW - 40) or 0
+    -- (a secret name's width can't be known: the row is centred for an average one)
+    local nameW = V.Size(name:GetStringWidth(), V.NAME_GUESS)
+    local room = WIDTH - 2 * PAD - FACE - FACE_GAP - nameW - 40
+    local labelW = label and math.min(V.Size(title:GetStringWidth(), room), room) or 0
     title:SetWidth(math.max(1, labelW))
-    local rowW = FACE + FACE_GAP + nameW + (label and (LABEL_GAP * 2 + dot:GetStringWidth() + labelW) or 0)
+    local rowW = FACE + FACE_GAP + nameW + (label and (LABEL_GAP * 2 + V.Size(dot:GetStringWidth(), 8) + labelW) or 0)
     -- (Spoken's face in ours' place when it's there: who speaks, the
     -- page's badge)
     local shownFace = face
@@ -1234,14 +1255,29 @@ local function Build(d)
     end
     shownFace:ClearAllPoints()
     shownFace:SetPoint("TOPLEFT", panel, "TOP", -rowW / 2, -PAD)
-    name:ClearAllPoints()
     name:SetPoint("LEFT", shownFace, "RIGHT", FACE_GAP, 0)
-    dot:ClearAllPoints()
     dot:SetPoint("LEFT", name, "RIGHT", LABEL_GAP, 0)
-    title:ClearAllPoints()
     title:SetPoint("LEFT", dot, "RIGHT", LABEL_GAP, 0)
-    status:ClearAllPoints()
     status:SetPoint("LEFT", label and title or name, "RIGHT", LABEL_GAP, 0)
+end
+
+local function Build(d)
+    -- (other words (another gossip page): followed from their start)
+    if not current or current.text ~= d.text then
+        showAll = false
+        waitUntil = Spoken() and GetTime() + LINE_WAIT or nil
+    end
+    current = d
+    wipe(byKey)
+    primary = nil
+    local unit = UnitExists(d.unit) and d.unit or "npc"
+    local unitName = UnitName(unit)
+    -- (a secret one is only shown: d.name, which is compared, stays empty)
+    d.name = (not V.Secret(unitName) and type(unitName) == "string") and unitName or ""
+
+    Band()
+
+    Head(d, unit, unitName)
     local y = PAD + FACE + TITLE_GAP
 
     local function Place(region, height, gap)
@@ -1265,7 +1301,7 @@ local function Build(d)
         local text = d.text or ""
         if d.extra then text = text .. "\n\n" .. d.extra end
         body:SetText(text)
-        h = body:GetStringHeight()
+        h = V.Size(body:GetStringHeight(), BODY_MAX)
         words.page, words.fade = nil, nil
     end
     typed:SetShown(words.active)
@@ -1283,7 +1319,7 @@ local function Build(d)
     showAllButton:SetShown(speaking)
     if speaking then
         showAllButton.text:SetText((IF.Input.Pad() and (IF.GlyphText("PAD3", 16) .. " ") or "") .. "Show all")
-        showAllButton:SetWidth(showAllButton.text:GetStringWidth())
+        showAllButton:SetWidth(V.Size(showAllButton.text:GetStringWidth(), 80))
     end
     if speaking and questPage then Place(track, PROGRESS_H, 12) end
 
@@ -1296,7 +1332,7 @@ local function Build(d)
     local hasItems = #list > 0 or #extras > 0
     itemLabel:SetText(d.itemLabel or "")
     itemLabel:SetShown(hasItems and d.itemLabel ~= nil)
-    if itemLabel:IsShown() then Place(itemLabel, itemLabel:GetStringHeight(), 6) end
+    if itemLabel:IsShown() then Place(itemLabel, V.Size(itemLabel:GetStringHeight(), 14), 6) end
     extra:SetText(table.concat(extras, "    "))
     local wide = #list * ITEM + math.max(0, #list - 1) * GAP
     for i, it in ipairs(list) do
@@ -1321,7 +1357,7 @@ local function Build(d)
     items:SetShown(#list > 0)
     if #list > 0 then Place(items, ITEM, #extras > 0 and 8 or 12) end
     extra:SetShown(#extras > 0)
-    if #extras > 0 then Place(extra, extra:GetStringHeight(), 12) end
+    if #extras > 0 then Place(extra, V.Size(extra:GetStringHeight(), 14), 12) end
 
     -- (the quests and options: a round icon and the words, centred, one a
     -- line)
@@ -1332,7 +1368,7 @@ local function Build(d)
         local shade = rowData.trivial and 0.6 or 1
         r.color = { shade, shade, shade }
         if rowData.atlas then r.icon:SetAtlas(rowData.atlas) else r.icon:SetTexture(rowData.texture) end
-        local w = 16 + 6 + math.min(r.text:GetStringWidth(), WIDTH - 2 * PAD - 22)
+        local w = 16 + 6 + math.min(V.Size(r.text:GetStringWidth(), WIDTH), WIDTH - 2 * PAD - 22)
         r:SetWidth(w)
         r.icon:ClearAllPoints()
         r.icon:SetPoint("LEFT", r, "LEFT", 0, 0)
@@ -1376,7 +1412,7 @@ local function Build(d)
         else
             b.text:SetPoint("LEFT")
         end
-        b:SetWidth((b.glyph:IsShown() and 24 or 0) + b.text:GetStringWidth())
+        b:SetWidth((b.glyph:IsShown() and 24 or 0) + V.Size(b.text:GetStringWidth(), 80))
         b:Reset(a)
         -- (the cursor's spot on a page with nothing to pick: the answer A
         -- gives (Accept, Continue...), as the game's window would)
@@ -1613,11 +1649,13 @@ local function Fade(native, on)
 end
 
 local function Off()
-    if current then
+    -- (the game's window shown again first: what follows can't keep it unseen)
+    local had = current
+    if had then Fade(had.native, false) end
+    Fade(nil)
+    if had then
         if IN.Settings().dialogStopVoice ~= false then ND.StopLine() else shownClip = nil end
     end
-    if current then Fade(current.native, false) end
-    Fade(nil)
     current, signature = nil, nil
     Point(nil)
     HidePointer(false)
@@ -1633,11 +1671,26 @@ local function Yielded()
 end
 ND.Yielded = Yielded
 
+-- (a page whose words are secret can't be laid out: the game's window keeps it)
+local function SecretWords(d)
+    if V.Secret(d.text) or V.Secret(d.title) or V.Secret(d.extra) then return true end
+    for _, row in ipairs(d.rows or {}) do
+        if V.Secret(row.text) then return true end
+    end
+    return false
+end
+
+local failed, said  -- (after an error: the game's window keeps this talk; said once)
+
 local function Tick()
     if not (IF.db and IN.Settings().npcDialog) or Yielded() then return Off() end
     local gossip, quest = _G.GossipFrame, _G.QuestFrame
     local open = (gossip and gossip:IsShown()) or (quest and quest:IsShown())
-    if not open then return Off() end
+    if not open then
+        failed = false
+        return Off()
+    end
+    if failed then return end
     -- (a reward page with 3+ rewards to choose from: the game's window keeps
     -- it. With ours over it the gamepad cursor stopped at the 2nd reward, #20)
     if _G.QuestFrameRewardPanel and QuestFrameRewardPanel:IsShown()
@@ -1684,7 +1737,7 @@ local function Tick()
         dirty = false
         signature = panelName
         local d = Read()
-        if not d then return Off() end
+        if not d or SecretWords(d) then return Off() end
         Build(d)
     end
     -- (the words following the voice)
@@ -1714,9 +1767,12 @@ local ticker = CreateFrame("Frame")
 ticker:SetScript("OnUpdate", function()
     local ok, err = pcall(Tick)
     if not ok then
-        ticker:SetScript("OnUpdate", nil)
-        Off()
-        IF.Print("Immersion: NPC dialog stopped after an error: " .. tostring(err))
+        failed = true
+        pcall(Off)
+        if not said then
+            said = true
+            IF.Print("Immersion: NPC dialog left this talk to the game's window after an error: " .. tostring(err))
+        end
     end
 end)
 

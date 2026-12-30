@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased (Core + Junk)
+## Unreleased (Core + Junk + Immersion)
 
+- Fixed (Immersion): in a dungeon, talking to an NPC raised an error and turned our NPC dialog off until a /reload. The game hides NPC names from addons there; the name is still shown, and its row is centred without measuring it.
+- Changed (Immersion): after any other error in the NPC dialog the game's own window takes that talk, and ours is back at the next one.
 - New, off by default: "Left over quest items" (Junk settings). A quest item whose quests are all done names the quest in its tooltip and in the Destroy panel. A suggestion only: it is never junk by itself, and Destroy Next Junk and Sell All never take it.
 - Fixed: with a two-hand weapon equipped, shields and off-hand items no longer get the upgrade arrow (#66).
 
