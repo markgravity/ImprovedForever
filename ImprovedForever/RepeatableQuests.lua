@@ -766,3 +766,9 @@ IF.RepeatableQuests = {
 [94473]=true,
 [94616]=true,
 }
+-- Items one of them asks for without the data saying so: never left over
+IF.RepeatableQuestItems = {
+[2536]=true,
+[10441]=true,
+[16762]=true,
+}

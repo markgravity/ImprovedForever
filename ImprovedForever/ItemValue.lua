@@ -270,6 +270,7 @@ local function LeftOver(itemID, classID, bindType)
     local quests_item = classID == QUEST_ITEM_CLASS or (bindType == QUEST_BOUND and SPARE_OR_ODD[classID])
     if not quests_item or not (GD and GD.QuestState and IV.Settings().leftover) then return nil end
     if GD.QuestReward(itemID) then return nil end
+    if IF.RepeatableQuestItems and IF.RepeatableQuestItems[itemID] then return nil end
     local data = IF.RecipeData
     if not data or GD.Recipes().uses[itemID] or (data.tools and data.tools[itemID])
         or (data.classTools and data.classTools[itemID]) then
