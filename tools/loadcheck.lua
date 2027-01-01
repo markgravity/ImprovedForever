@@ -957,15 +957,19 @@ local CHECKS = {
         end
         local ok, err = xpcall(function()
             local x, y = place({})
-            expect(x == 0 and y == 336, "the default clears the bar, got " .. tostring(y))
+            expect(x == 0 and y == 328, "the default clears the bar, got " .. tostring(y))
             IF.db.chatKeyboard.offsetY = 10
             CK.Place()
-            expect(point[5] == 346, "sliding up from the default goes on from it")
-            expect(select(2, place({ offsetX = 0, offsetY = 0 })) == 336, "a saved 0 / 0 is the default")
+            expect(point[5] == 338, "sliding up from the default goes on from it")
+            expect(select(2, place({ offsetX = 0, offsetY = 0 })) == 328, "a saved 0 / 0 is the default")
             expect(select(2, place({ offsetY = 240 })) == 280, "a height saved before is kept")
             x, y = place({ offsetX = -300 })
             expect(x == -300 and y == 40, "a side move saved before is kept")
-            expect(select(2, place({ scale = 200 })) == 168, "the scale: the same height on screen")
+            expect(select(2, place({ scale = 200 })) == 164, "the scale: the same height on screen")
+            local art = { IsVisible = function() return true end, GetTop = function() return 344 end }
+            GamepadMainActionBarFrame.PageUnit = { LeftShoulderBackground = art, RightShoulderBackground = art }
+            expect(select(2, place({})) == 360, "over the LB / RB icons too")
+            GamepadMainActionBarFrame.PageUnit = nil
             shown = false
             expect(select(2, place({})) == 40, "no bar: low")
             shown, rect = true, { 0, 110, 400, 202 }

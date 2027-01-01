@@ -34,7 +34,7 @@ local KEY_W, KEY_H, GAP = 48, 32, 4
 local COLS = 10
 local PAD = 16
 local BOTTOM_Y = 40
-local BAR_GAP = 24      -- (over the game's gamepad bar: its band, and the art a little above its frame)
+local BAR_GAP = 16      -- (over the game's gamepad bar: room for the keyboard's band and a little more)
 local WIDTH = COLS * (KEY_W + GAP) - GAP + PAD * 2
 local TEXT_W = WIDTH - PAD * 2          -- (the message's room)
 local SIDE_X, SIDE_COLS = 40, 6        -- (left / right: its margin, its keys a row)
@@ -916,7 +916,14 @@ local function OverBar(width, height)
         if left >= mid + width / 2 or left + w <= mid - width / 2 or bottom >= BOTTOM_Y + height then
             return BOTTOM_Y
         end
-        return math.max(BOTTOM_Y, math.ceil(bottom + h + BAR_GAP))
+        -- (the LB / RB targeting icons stand above the bar's frame)
+        local top, unit = bottom + h, main.PageUnit
+        for _, key in ipairs({ "LeftShoulderBackground", "RightShoulderBackground" }) do
+            local art = unit and unit[key]
+            local artTop = art and art:IsVisible() and art:GetTop()
+            if artTop then top = math.max(top, artTop * s) end
+        end
+        return math.max(BOTTOM_Y, math.ceil(top + BAR_GAP))
     end)
     -- (no geometry yet, or a secret one: as without the bar)
     return ok and y or BOTTOM_Y
