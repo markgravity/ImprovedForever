@@ -734,17 +734,18 @@ local function Layout()
     for _, b in ipairs(party) do b:SetScale(partyScale) end
     PC.ROW_HALF = (4 * CARD_W * partyScale + 3 * GAP) / 2
     local inRaid = IsInRaid and IsInRaid()
-    local mins, members = {}, {}
-    for _, b in ipairs(minions) do
-        if previewing or UnitExists(b.unit) then mins[#mins + 1] = b end
-    end
+    -- (the members not there after those there: placed too, as an anchor's
+    -- offset counts in the card's scale and one may join in a fight)
+    local members, absent = {}, {}
     for _, b in ipairs(party) do
-        if previewing or (not inRaid and UnitExists(realUnit[b] or b.unit)) then members[#members + 1] = b end
+        local there = previewing or (not inRaid and UnitExists(realUnit[b] or b.unit))
+        local list = there and members or absent
+        list[#list + 1] = b
     end
     -- (the minions beside the player frame, bottom left, their bottoms
     -- level, MINION_GAP after it, GAP apart)
     local anchor, gap = UF.player, MINION_GAP
-    for _, b in ipairs(mins) do
+    for _, b in ipairs(minions) do
         b:ClearAllPoints()
         -- (an anchor's offset counts in the frame's own scale)
         b:SetPoint("BOTTOMLEFT", anchor, "BOTTOMRIGHT", gap / minionScale, 0)
@@ -761,19 +762,17 @@ local function Layout()
     -- (the diamond keeps its size: level with the cards' middle, never lower
     -- than beside cards of their own size)
     local padY = BOTTOM + dy + CARD_H * math.max(1, partyScale) / 2
-    if #members == 0 then
-        if pad > 0 then pp.Place(-pad / 2 + dx, padY) end
-        return
-    end
-    local width = (#members - 1) * GAP
+    local width = math.max(0, #members - 1) * GAP
     for _, b in ipairs(members) do width = width + b.cardW * partyScale end
     local x = -width / 2 + dx
-    for _, b in ipairs(members) do
+    local function Put(b)
         b:ClearAllPoints()
         b:SetPoint("BOTTOMLEFT", UIParent, "BOTTOM", x / partyScale, (BOTTOM + dy) / partyScale)
         x = x + b.cardW * partyScale + GAP
     end
-    if pad > 0 then pp.Place(x - GAP + PAD_GAP, padY) end
+    for _, b in ipairs(members) do Put(b) end
+    if pad > 0 then pp.Place(#members > 0 and x - GAP + PAD_GAP or -pad / 2 + dx, padY) end
+    for _, b in ipairs(absent) do Put(b) end
 end
 PC.Layout = Layout
 
