@@ -130,9 +130,13 @@ local function Tiles(bar)
         -- (its use: the game's secure item button over the tile, set to the
         -- item's bag slot out of combat: a use is protected, and the pad
         -- press clicks it, Bind. A right click shows it in the bags.)
-        local use = CreateFrame("Button", "ImprovedForeverRecentUse" .. i, b, "SecureActionButtonTemplate")
-        use:SetAllPoints(b)
-        use:SetFrameLevel(b:GetFrameLevel() + 10)
+        -- (not a child of the tile or anchored to it: a secure button makes
+        -- every frame above it protected, and the bar's holder couldn't be
+        -- shown or hidden in a fight. Put by the tile's rect, PlaceUses)
+        local use = CreateFrame("Button", "ImprovedForeverRecentUse" .. i, UIParent, "SecureActionButtonTemplate")
+        use:SetFrameStrata("LOW")
+        use:SetFrameLevel(60)
+        use:Hide()
         -- (both registered, acting on the release: a pad press by an override
         -- binding sends the game's key-down setting's side, else nothing runs)
         use:RegisterForClicks("AnyDown", "AnyUp")
@@ -192,13 +196,39 @@ local function On()
     return IF.db and IN.Settings().recentLoot and true or false
 end
 
+-- Each tile's use button over it while the tile is seen (out of combat only:
+-- a secure button)
+local function PlaceUses()
+    if InCombatLockdown() or not row then return end
+    local seen = row:IsVisible() and not IF.Focus.Faded(row:GetParent())
+    for _, t in ipairs(tiles) do
+        local b, use = t.tile, t.tile.use
+        local x, y
+        if seen and b:IsShown() then x, y = b:GetCenter() end
+        if x and y then
+            local k = b:GetEffectiveScale() / UIParent:GetEffectiveScale()
+            local w, h = b:GetSize()
+            x, y, w, h = x * k, y * k, w * k, h * k
+            if use.x ~= x or use.y ~= y or use.w ~= w or use.h ~= h then
+                use.x, use.y, use.w, use.h = x, y, w, h
+                use:ClearAllPoints()
+                use:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+                use:SetSize(w, h)
+            end
+            if not use:IsShown() then use:Show() end
+        elseif use:IsShown() then
+            use:Hide()
+        end
+    end
+end
+
 local combatPending
 
 local function Refresh()
     local bar = GB()
     if not bar then return end
-    -- (the tiles hold secure buttons: shown, hidden and placed out of
-    -- combat only, else after it)
+    -- (the tiles have secure buttons over them: changed out of combat
+    -- only, else after it)
     if IF.InCombat() then
         combatPending = true
         return
@@ -235,8 +265,12 @@ local function Refresh()
             end
         end
     end
+    PlaceUses()
 end
 RL.Refresh = Refresh
+
+-- (the bar moves, hides and fades on its own: the use buttons with it)
+IN.Watcher("recent loot uses", 0.2, PlaceUses)
 
 local regen = CreateFrame("Frame")
 regen:RegisterEvent("PLAYER_REGEN_ENABLED")

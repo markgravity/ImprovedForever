@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (Immersion)
+
+- Fixed: in a fight the gamepad bar could not be shown or hidden, with an "action blocked" error for ImprovedForeverGamepadBar:SetShown(). The Recent loot row's use buttons made the whole bar protected.
+
 ## Unreleased (Chat)
 
 - Fixed: at its default place the chat keyboard sat under the game's gamepad action bar. It now opens above the bar. A keyboard you had already moved stays where it was.

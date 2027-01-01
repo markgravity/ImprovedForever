@@ -1847,7 +1847,9 @@ local function Watch()
     end
     keyMode = keys and true or false
     local active = on or keys
-    if active ~= shown then
+    -- (should something secure ever end up under it again: protected, then
+    -- changed once the fight is over)
+    if active ~= shown and not (InCombatLockdown() and holder:IsProtected()) then
         shown = active
         holder:SetShown(active)
     end

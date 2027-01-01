@@ -151,7 +151,11 @@ WorldFrame = Frame("WorldFrame")
 Minimap = Frame("Minimap")
 GameTooltip = Frame("GameTooltip")
 ItemRefTooltip = Frame("ItemRefTooltip")
-function CreateFrame(_, name, parent) return Frame(name, parent) end
+function CreateFrame(_, name, parent, template)
+    local f = Frame(name, parent)
+    f.__template = template
+    return f
+end
 function CreateFont(name) return Frame(name) end
 function GetTime() return 1000 end
 function time() return os.time() end
@@ -377,6 +381,31 @@ end
 
 -- After loading: open each panel the modules give (what a player does first)
 local CHECKS = {
+    -- (a secure button makes every frame above it protected: ours under the gamepad bar's holder
+    -- would have the bar's own Show / Hide blocked in a fight)
+    { name = "no secure frame under the gamepad bar", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local IN = IF and IF.Interface
+        local holder = rawget(_G, "ImprovedForeverGamepadBar")
+        if not (holder and IN.RecentLoot) then return end
+        IN.RecentLoot.Refresh()
+        local made = false
+        for _, f in ipairs(frames) do
+            local template = rawget(f, "__template")
+            if type(template) == "string" and template:find("Secure") then
+                made = made or (f.__name or ""):find("^ImprovedForeverRecentUse") ~= nil
+                local up = f.__parent
+                while type(up) == "table" do
+                    if up == holder then
+                        print("  secure frame under the gamepad bar: " .. tostring(f.__name))
+                        error("the gamepad bar would be protected")
+                    end
+                    up = rawget(up, "__parent")
+                end
+            end
+        end
+        if not made then error("the recent loot tiles were not made: nothing checked") end
+    end },
     -- (Immersion: nameplates in a dungeon, where the game answers secrets: ours stay, and the game's
     -- own look is never left hidden on a frame it pooled)
     { name = "nameplates in a dungeon", fn = function()
