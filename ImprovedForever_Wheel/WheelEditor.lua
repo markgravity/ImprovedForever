@@ -109,6 +109,11 @@ local function Editable(wheel)
     return wheel and wheel.slots ~= nil
 end
 
+-- Has a picker: slots to fill, or a tick list of what it takes
+local function Picks(wheel)
+    return Editable(wheel) or (wheel and wheel.filter ~= nil) or false
+end
+
 -- What the wheel's slots hold right now (a self-filling one: its content)
 local function Slots(wheel)
     if not wheel or wheel.new then return {} end
@@ -475,6 +480,10 @@ end
 
 -- The picker for the wheel's lists, aimed at its slot
 function W:OpenPicker(wheel)
+    if wheel and wheel.filter then
+        self:OpenFilter(wheel.filter)
+        return
+    end
     if not Editable(wheel) then
         self.picker:Close()
         return
@@ -506,6 +515,28 @@ function W:OpenPicker(wheel)
                 return menu.Render()
             end
             W:Fill(e)
+        end,
+    })
+end
+
+-- The tick list of a wheel that fills itself: ticked = it goes on the wheel
+function W:OpenFilter(filter)
+    local function Shown(e) return not e.mode and filter.Shown(e.itemID) end
+    self.picker:Open({
+        kicker = function() return "On the wheel" end,
+        title = function() return (W:Current() or {}).label or "" end,
+        lists = { filter.LIST }, rows = PICKER_ROWS, chooseVerb = "Tick / untick",
+        status = function() return "|cff9fd8e2Ticked ones go on the wheel|r" end,
+        marked = Shown,
+        right = function(e)
+            if not (e.mode or Shown(e)) then return "|cff7d7468Left out|r" end
+        end,
+        onChoose = function(e)
+            if not e.mode then return filter.Toggle(e.itemID) end
+            filter.ToggleOnly()
+            -- (the list's entries change with the way it filters; the mode
+            -- card stays first, lit)
+            W.picker:LoadList()
         end,
     })
 end
@@ -989,7 +1020,7 @@ function W:Press(name)
     elseif name == "LEFT" or name == "RIGHT" then
         -- The slot before / after (round the wheel)
         self:SetSlot((self.slot - 1 + (name == "LEFT" and -1 or 1)) % wheel.max + 1)
-    elseif Editable(wheel) then
+    elseif Picks(wheel) then
         self.picker:Press(name)
     end
     menu.Render()
@@ -1032,6 +1063,9 @@ function W:Help()
             hints[#hints + 1] = H({ "A" }, "Choose", "A")
             hints[#hints + 1] = H({ "Y" }, wheel.id and "Clear / Hold to Rename"
                 or (wheel.reset and "Clear / Hold to Reset" or "Clear"), "Y")
+        elseif wheel.filter then
+            hints[#hints + 1] = H({ "DPAD_UD" }, "Move")
+            hints[#hints + 1] = H({ "A" }, "Tick / Untick", "A")
         elseif wheel.id then
             hints[#hints + 1] = H({ "Y" }, "Hold to Rename", "Y")
         end
@@ -1207,7 +1241,7 @@ function W:Render()
     if settings then
         self.picker:Close()
         self.detail:Hide()
-    elseif Editable(wheel) then
+    elseif Picks(wheel) then
         self.detail:Hide()
         if not self.picker:IsOpen() then self:OpenPicker(wheel) end
         self.picker:Show()

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (Wheel)
+
+- New: choose what the Consumables wheel takes (Wheels tab, Consumables): untick the items to leave out, or switch to "Only ticked items". Per character. A left out item frees its slot.
+
 ## Immersion 1.0.2
 
 - Fixed: in a dungeon, talking to an NPC raised an error and turned our NPC dialog off until a /reload. The game hides NPC names from addons there; the name is still shown, and its row is centred without measuring it.

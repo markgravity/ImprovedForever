@@ -195,7 +195,8 @@ local function ConsumableStat(bag, slot, itemID)
     return stat
 end
 
-local function BuildConsumables()
+-- Every consumable in the bags, once each, in the wheel's order
+local function BagConsumables()
     local seen, items = {}, {}
     for bag = 0, NUM_BAG_SLOTS or 4 do
         for slot = 1, ContainerSlots(bag) do
@@ -212,8 +213,7 @@ local function BuildConsumables()
                         value = "item:" .. itemID,
                         order = SUBCLASS_ORDER[subclassID] or 99,
                         subclass = subclassID,
-                        -- (its values on the slot, under the icon)
-                        stat = ConsumableStat(bag, slot, itemID),
+                        itemID = itemID, bag = bag, slot = slot,
                     })
                 end
             end
@@ -225,8 +225,82 @@ local function BuildConsumables()
         end
         return a.label < b.label
     end)
-    for i = #items, MAX_SLOTS + 1, -1 do
-        items[i] = nil
+    return items
+end
+
+---------------------------------------------------------------------------
+-- Which consumables the wheel takes, per character, ticked on its page in
+-- the Wheels tab: every one but those unticked (new loot joins), or
+-- (only = true) just those ticked. The two lists are kept apart, so going
+-- from one way to the other and back loses nothing
+---------------------------------------------------------------------------
+local Filter = {}
+IF.ConsumableFilter = Filter
+
+local function Saved()
+    local db = IF.charDB
+    if not db then return { hidden = {}, picked = {} } end
+    db.consumableFilter = db.consumableFilter or { hidden = {}, picked = {} }
+    return db.consumableFilter
+end
+
+function Filter.Only()
+    return Saved().only and true or false
+end
+
+function Filter.Shown(itemID)
+    local f = Saved()
+    if f.only then return f.picked[itemID] and true or false end
+    return not f.hidden[itemID]
+end
+
+function Filter.Toggle(itemID)
+    local f = Saved()
+    local list = f.only and f.picked or f.hidden
+    list[itemID] = not list[itemID] or nil
+    IF.RefreshRings()
+end
+
+function Filter.ToggleOnly()
+    local f = Saved()
+    f.only = not f.only or nil
+    IF.RefreshRings()
+end
+
+-- The tick list (a card picker's): the way it filters, the bags' consumables,
+-- then the unticked (or ticked) ones none are left of
+Filter.LIST = { key = "consumables", label = "Consumables", entries = function()
+    local f = Saved()
+    local entries = { { mode = true, icon = "Interface\\Icons\\INV_Misc_Bag_08",
+        name = f.only and "Only ticked items" or "All but unticked items",
+        sub = f.only and "New items stay off until ticked" or "New items join by themselves" } }
+    local seen = {}
+    for _, item in ipairs(BagConsumables()) do
+        seen[item.itemID] = true
+        entries[#entries + 1] = { itemID = item.itemID, name = item.label, icon = item.icon,
+            sub = item.count .. " in your bags" }
+    end
+    local gone = {}
+    for itemID in pairs(f.only and f.picked or f.hidden) do
+        if not seen[itemID] then
+            gone[#gone + 1] = { itemID = itemID, name = ItemName(itemID), icon = (ItemInstant(itemID)),
+                sub = "None in your bags" }
+        end
+    end
+    table.sort(gone, function(a, b) return a.itemID < b.itemID end)
+    for _, entry in ipairs(gone) do entries[#entries + 1] = entry end
+    return entries
+end }
+
+local function BuildConsumables()
+    local items = {}
+    -- (filtered before the cut, so a left out one frees its slot)
+    for _, item in ipairs(BagConsumables()) do
+        if #items < MAX_SLOTS and Filter.Shown(item.itemID) then
+            -- (its values on the slot, under the icon)
+            item.stat = ConsumableStat(item.bag, item.slot, item.itemID)
+            items[#items + 1] = item
+        end
     end
     -- Pages by kind: food, drink, potions, bandages and scrolls first, the rest after
     local first, rest = {}, {}
@@ -235,6 +309,9 @@ local function BuildConsumables()
         list[#list + 1] = item
     end
     items.groups = {}
+    if #items == 0 then
+        items.empty = Filter.Only() and "No ticked consumables" or "No consumables"
+    end
     if #first > 0 then items.groups[#items.groups + 1] = first end
     if #rest > 0 then items.groups[#items.groups + 1] = rest end
     return items

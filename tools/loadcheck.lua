@@ -925,6 +925,68 @@ local CHECKS = {
         if KD.Equip then KD.Equip({ item = 1, slot = 13 }) end
         M.Close()
     end },
+    -- (the Consumables wheel's tick list: 25 kinds in the bags, one over the
+    -- wheel's 24; left out ones, only ticked ones, and its page on the pad)
+    { name = "consumables filter", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local Filter, MW = IF and IF.ConsumableFilter, IF and IF.MyWheels
+        if not (Filter and MW and IF.Menu) then return end
+        local function expect(ok, message)
+            if not ok then print("  consumables: " .. message) error("consumables failed") end
+        end
+        local container, item, instant, db = C_Container, C_Item, GetItemInfoInstant, IF.charDB.consumableFilter
+        IF.charDB.consumableFilter = nil
+        local carried = 25
+        C_Container = { GetContainerNumSlots = function(bag) return bag == 0 and carried or 0 end,
+            GetContainerItemID = function(_, slot) return slot <= carried and 100 + slot or nil end }
+        -- (food: item 101..124; 125 a flask, the last in order)
+        GetItemInfoInstant = function(id) return id, "", "", "", 1, 0, id == 125 and 3 or 5 end
+        C_Item = { GetItemNameByID = function(id) return "item " .. id end, GetItemCount = function() return 1 end }
+        local M = IF.Menu
+        local ok, err = xpcall(function()
+            local function built()
+                local entries = IF.RingBuilders.consumables()
+                local has = {}
+                for _, e in ipairs(entries) do has[e.value] = true end
+                return entries, has
+            end
+            local entries, has = built()
+            expect(#entries == 24 and not has["item:125"], "the first 24 kinds")
+            Filter.Toggle(101)
+            entries, has = built()
+            expect(#entries == 24 and has["item:125"] and not has["item:101"], "left out: its slot goes to the next")
+            Filter.ToggleOnly()
+            entries = built()
+            expect(#entries == 0 and entries.empty, "only ticked, none yet")
+            Filter.Toggle(125)
+            entries, has = built()
+            expect(#entries == 1 and has["item:125"] and #entries.groups == 1, "only the ticked one")
+            carried = 0
+            local listed = Filter.LIST.entries()
+            expect(#listed == 2 and listed[2].itemID == 125, "a ticked one none are left of is still listed")
+            Filter.ToggleOnly()
+            listed = Filter.LIST.entries()
+            expect(#listed == 2 and listed[2].itemID == 101, "the left out list was kept")
+            carried = 25
+            IF.charDB.consumableFilter = nil
+            M.Open()
+            M.SetTab("wheel")
+            MW.Page.key = "consumables"
+            M.Press("DOWN")
+            M.Press("A")
+            expect(not Filter.Shown(101), "Cross on the first item leaves it out")
+            M.Press("A")
+            expect(Filter.Shown(101), "Cross again takes it back")
+            M.Press("UP")
+            M.Press("A")
+            expect(Filter.Only(), "Cross on the first card changes the way")
+            M.Press("A")
+            expect(not Filter.Only(), "and back")
+        end, debug.traceback)
+        M.Close()
+        C_Container, C_Item, GetItemInfoInstant, IF.charDB.consumableFilter = container, item, instant, db
+        if not ok then error(err, 0) end
+    end },
 }
 
 local args = { ... }
