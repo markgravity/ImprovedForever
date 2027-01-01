@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (Auction)
+
+- Fixed: after closing the vendor Tasks panel, the auction confirmation box, or the menu of a task (and its Quantity box), Escape could stay taken and do nothing until your next fight ended or a /reload.
+
 ## Unreleased (Immersion)
 
 - Fixed: in a fight the gamepad bar could not be shown or hidden, with an "action blocked" error for ImprovedForeverGamepadBar:SetShown(). The Recent loot row's use buttons made the whole bar protected.

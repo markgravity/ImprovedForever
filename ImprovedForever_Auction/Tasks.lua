@@ -917,7 +917,9 @@ end
 ImprovedForever.Focus.EscapeClose(menu)
 ImprovedForever.Focus.EscapeClose(qtyBox)
 local closing = false
-menu:SetScript("OnHide", function()
+-- (HookScript: SetScript would drop the hooks of EscapeClose, and Escape stayed
+-- taken after they closed)
+menu:HookScript("OnHide", function()
     if closing then return end
     closing = true
     qtyBox:Hide()
@@ -926,7 +928,7 @@ menu:SetScript("OnHide", function()
     TK.RenderTracker()
     closing = false
 end)
-qtyBox:SetScript("OnHide", function()
+qtyBox:HookScript("OnHide", function()
     qty.task, qty.held = nil, nil
     if menu:IsShown() then RenderMenu() end
 end)

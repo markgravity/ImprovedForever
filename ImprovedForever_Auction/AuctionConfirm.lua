@@ -259,8 +259,9 @@ events:RegisterEvent("AUCTION_HOUSE_CLOSED")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:SetScript("OnEvent", function() C.Hide() end)
 ImprovedForever.Focus.EscapeClose(box)
--- (closed by Escape: as Cancel, its onCancel told)
-box:SetScript("OnHide", function()
+-- (closed by Escape: as Cancel, its onCancel told. HookScript: SetScript would
+-- drop the hook of EscapeClose, and Escape stayed taken after the box closed)
+box:HookScript("OnHide", function()
     shade:Hide()
     local o = opts
     opts = nil

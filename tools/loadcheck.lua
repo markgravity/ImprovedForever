@@ -775,6 +775,37 @@ local CHECKS = {
         if points == 0 then error("shown with no place on screen") end
         if not escape then error("Escape doesn't close it") end
     end },
+    -- (the auction module's windows: closed, Escape is the game's again; a
+    -- SetScript after EscapeClose drops the hook that clears its binding)
+    { name = "auction escape released", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        if not (IF and rawget(_G, "ImprovedForeverTasksMenu")) then return end
+        local bound, left = {}, {}
+        local bind, clear, dim = SetOverrideBindingClick, ClearOverrideBindings, IF.Focus.DimNative
+        SetOverrideBindingClick = function(owner, _, key) if key == "ESCAPE" then bound[owner] = true end end
+        ClearOverrideBindings = function(owner) bound[owner] = nil end
+        IF.Focus.DimNative = function() end
+        local ok, err = pcall(function()
+            for _, name in ipairs({ "ImprovedForeverVendorTasks", "ImprovedForeverAuctionConfirm",
+                "ImprovedForeverTasksMenu", "ImprovedForeverTasksQuantity", "ImprovedForeverTask" }) do
+                local f = _G[name]
+                local shown = f.__shown
+                f.__shown = true
+                if f.__scripts.OnShow then f.__scripts.OnShow(f) end
+                if not bound[f] then left[#left + 1] = name .. " (Escape not taken)" end
+                f.__shown = false
+                if f.__scripts.OnHide then f.__scripts.OnHide(f) end
+                if bound[f] then left[#left + 1] = name .. " (Escape kept after closing)" end
+                f.__shown = shown
+            end
+        end)
+        SetOverrideBindingClick, ClearOverrideBindings, IF.Focus.DimNative = bind, clear, dim
+        if not ok then error(err, 0) end
+        if #left > 0 then
+            print("  auction escape released: " .. table.concat(left, ", "))
+            error("Escape binding left")
+        end
+    end },
     -- (the Wiki and its map: combat starting with either up, and either closed
     -- while in combat, leaves nothing of ours holding a button)
     { name = "wiki stuck input", fn = function()

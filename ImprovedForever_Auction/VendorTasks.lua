@@ -410,7 +410,9 @@ function VT.Close()
     panel:Hide()
 end
 
-panel:SetScript("OnHide", function()
+-- (HookScript: SetScript would drop the hooks of EscapeClose and Focus.Dock,
+-- and Escape stayed taken after the panel closed)
+panel:HookScript("OnHide", function()
     holding = nil
     BY.HoldFeel(nil)
     VT.switch.focus = "ours"
