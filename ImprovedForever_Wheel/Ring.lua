@@ -1157,16 +1157,25 @@ local function EntryCooldown(entry)
     elseif entry.spellID then
         if C_Spell and C_Spell.GetSpellCooldown then
             local info = C_Spell.GetSpellCooldown(entry.spellID)
-            if type(info) == "table" then return info.startTime, info.duration end
+            -- (and whether it's the global cooldown: a word the game never keeps secret)
+            if type(info) == "table" then
+                local gcd = info.isOnGCD
+                local secret = type(issecretvalue) == "function" and issecretvalue(gcd)
+                return info.startTime, info.duration, not secret and gcd == true
+            end
         elseif GetSpellCooldown then
             return GetSpellCooldown(entry.spellID)
         end
     end
 end
 
--- Its swipe (not the global cooldown's)
+-- Its swipe, the global cooldown's too: a flick in it casts nothing (the
+-- game says the spell isn't ready), so it's seen; that one without its
+-- seconds, as the game's own buttons draw it
+local GCD_MAX = 1.5
 local function ShowCooldown(cooldown, entry)
-    local start, duration = EntryCooldown(entry or {})
+    local start, duration, onGCD = EntryCooldown(entry or {})
+    local hide = cooldown.SetHideCountdownNumbers
     -- (in combat the times can be secret: comparing them, or passing them to
     -- SetCooldown from here, throws and stops RefreshVisuals half way. A
     -- spell's goes through its duration object, which isn't secret; an item
@@ -1176,17 +1185,19 @@ local function ShowCooldown(cooldown, entry)
         local get = C_Spell and C_Spell.GetSpellCooldownDuration
         local ok, object = false, nil
         if entry.spellID and get and cooldown.SetCooldownFromDurationObject then
-            ok, object = pcall(get, entry.spellID, true)
+            ok, object = pcall(get, entry.spellID, false)
         end
         -- (pcall: an error here must not reach the game's error handler)
         if ok and object and not issecretvalue(object)
             and pcall(cooldown.SetCooldownFromDurationObject, cooldown, object, true) then
+            if hide then hide(cooldown, onGCD == true) end
             cooldown:Show()
         else
             cooldown:Hide()
         end
-    elseif entry and start and duration and start > 0 and duration > 1.5 then
+    elseif entry and start and duration and start > 0 and duration > 0 then
         cooldown:SetCooldown(start, duration)
+        if hide then hide(cooldown, onGCD == true or duration <= GCD_MAX) end
         cooldown:Show()
     else
         cooldown:Hide()
