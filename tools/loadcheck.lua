@@ -959,6 +959,8 @@ local CHECKS = {
             -- (a fight begun in the mode: R2 the game's before the lockdown)
             clock.__scripts.OnEvent(clock, "PLAYER_REGEN_DISABLED")
             expect(not ours(), "still ours as a fight starts")
+            F.Apply()
+            expect(not ours(), "taken back as the fight starts")
             clock.__scripts.OnEvent(clock, "PLAYER_REGEN_ENABLED")
             expect(ours(), "not ours again after the fight")
             mode = false

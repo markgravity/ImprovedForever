@@ -125,6 +125,9 @@ end
 -- R2 ours in fishing mode while the game has the gamepad's focus; the
 -- binding is the button's own, which its secure click can clear
 local bound = false
+-- (a fight begun: true before the lockdown is, so nothing takes a key back
+-- meanwhile, as the camera edit's Stop would through F.Apply)
+local fight = false
 -- (a wheel up: R2 is its (Ring.lua). Opened with R2 held, it takes R2 once let
 -- go, as we would: the later of the two would win)
 local function WheelUp()
@@ -132,7 +135,7 @@ local function WheelUp()
     return ring and ring:IsShown() or false
 end
 local function Bind()
-    if InCombatLockdown() or not IF.db then return end
+    if fight or InCombatLockdown() or not IF.db then return end
     local want = F.InMode and F.InMode() and IF.Binds.InGame()
         and not (F.CameraEditing and F.CameraEditing()) and not WheelUp() or false
     if want == bound then return end
@@ -160,7 +163,7 @@ local mouseOwner = CreateFrame("Frame", "ImprovedForeverFishingMouseBinds")
 local mouseBound, mouseDown, mouseAt = false, false, 0
 local TAP = 0.3
 local function MouseBind()
-    if InCombatLockdown() or not IF.db then return end
+    if fight or InCombatLockdown() or not IF.db then return end
     local want = mouseDown or (F.InMode and F.InMode() and F.NothingOpen and F.NothingOpen()
         and F.OverWorld and F.OverWorld() and not GameTooltip:IsShown()
         and not (F.CameraEditing and F.CameraEditing())) or false
@@ -194,11 +197,12 @@ owner:SetScript("OnEvent", function(_, event)
     -- begun; kept, the fight's first press would be ours. Not by Bind(): the
     -- mode is still on here)
     if event == "PLAYER_REGEN_DISABLED" then
-        bound, mouseBound = false, false
+        fight, bound, mouseBound = true, false, false
         ClearOverrideBindings(button)
         ClearOverrideBindings(mouseOwner)
         return
     end
+    if event == "PLAYER_REGEN_ENABLED" then fight = false end
     SetMacros()
     Bind()
 end)
