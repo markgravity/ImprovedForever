@@ -584,8 +584,8 @@ local function QuestMenu(id)
             expanded = (expanded ~= id) and id or nil
             since = 1
         end)
-        root:CreateButton(OBJECTIVES_VIEW_IN_QUESTLOG, function() QuestUtil.OpenQuestDetails(id) end)
-        root:CreateButton(OBJECTIVES_SHOW_QUEST_MAP, function() QuestMapFrame_OpenToQuestDetails(id) end)
+        -- (no Show Map / Open Details here: from addon code they taint the map,
+        -- blocked in combat, even when opened out of combat)
         if QuestUtil.CanRemoveQuestWatch() then
             root:CreateButton(OBJECTIVES_STOP_TRACKING, function() C_QuestLog.RemoveQuestWatch(id) end)
         end
