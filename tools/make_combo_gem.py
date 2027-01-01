@@ -6,7 +6,6 @@ right (texcoords 0-0.5 and 0.5-1).
 Drawn 4x and scaled down (smooth edges), 32-bit TGA with alpha.
 Run: python3 tools/make_combo_gem.py   (needs Pillow)
 """
-import math
 import os
 
 from PIL import Image, ImageDraw, ImageFilter

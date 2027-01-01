@@ -50,7 +50,6 @@ def layer(img, mask, color):
 def module_art():
     """The module's icon's art: a fish leaping from the water, N x N,
     transparent round it"""
-    import math
     img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     fish = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     cream, green = CREAM + (255,), GREEN + (255,)
