@@ -2,6 +2,7 @@
 
 ## Unreleased (Wheel)
 
+- New: a spell's slot is coloured as on the action bar: red out of range (or a ranged attack spell with no target), blue without enough power, grey when it can't be used.
 - New: choose what the Consumables wheel takes (Wheels tab, Consumables): untick the items to leave out, or switch to "Only ticked items". Per character. A left out item frees its slot.
 
 ## Immersion 1.0.2

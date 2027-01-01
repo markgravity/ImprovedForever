@@ -925,6 +925,60 @@ local CHECKS = {
         if KD.Equip then KD.Equip({ item = 1, slot = 13 }) end
         M.Close()
     end },
+    -- (a spell slot's colour: the game's answers faked, a secret range one too)
+    { name = "wheel slot tint", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        if not (IF and IF.SlotState) then return end
+        local function expect(ok, message)
+            if not ok then print("  slot tint: " .. message) error("slot tint failed") end
+        end
+        local meta = {}
+        for _, op in ipairs({ "__add", "__lt", "__le", "__concat" }) do
+            meta[op] = function() error("attempt to use a secret value") end
+        end
+        local SECRET = setmetatable({}, meta)
+        local was = { issecret = rawget(_G, "issecretvalue"), spell = rawget(_G, "C_Spell"),
+            exists = UnitExists, index = rawget(_G, "GetMacroIndexByName"), macro = rawget(_G, "GetMacroSpell") }
+        local a = { inRange = true, usable = true, noPower = false, target = true, harmful = false }
+        issecretvalue = function(v) return v == SECRET end
+        UnitExists = function() return a.target end
+        GetMacroIndexByName = function() return 1 end
+        GetMacroSpell = function() return 5 end
+        C_Spell = {
+            IsSpellInRange = function() return a.inRange end,
+            IsSpellUsable = function() return a.usable, a.noPower end,
+            IsSpellHarmful = function() return a.harmful end,
+            IsSpellHelpful = function() return false end,
+            SpellHasRange = function() return true end,
+        }
+        local spell = { type = "spell", spellID = 5 }
+        local ok, err = xpcall(function()
+            expect(IF.SlotState(spell) == nil, "usable, in range: no colour")
+            a.inRange = false
+            expect(IF.SlotState(spell) == "range", "out of range: red")
+            expect(IF.SlotState({ type = "macro", macroName = "m" }) == "range", "a macro's spell too")
+            expect(IF.SlotState({ type = "item", value = "item:1" }) == nil, "an item: no colour")
+            a.inRange, a.usable, a.noPower = nil, false, true
+            expect(IF.SlotState(spell) == "power", "out of power: blue")
+            a.noPower = false
+            expect(IF.SlotState(spell) == "unusable", "unusable: grey")
+            a.usable, a.target, a.harmful = true, false, true
+            expect(IF.SlotState(spell) == "range", "harmful, no target: red")
+            a.harmful = false
+            expect(IF.SlotState(spell) == nil, "helpful, no target: no colour")
+            a.target, a.inRange = true, SECRET
+            local state, hidden = IF.SlotState(spell)
+            expect(state == nil and hidden == SECRET, "a secret range goes to the cover")
+            a.usable = SECRET
+            expect(IF.SlotState(spell) == nil, "a secret usability: no colour")
+            local slot = { icon = Frame(), cover = Frame() }
+            IF.TintSlot(slot, spell)
+            IF.TintSlot(slot, nil)
+        end, debug.traceback)
+        issecretvalue, C_Spell, UnitExists = was.issecret, was.spell, was.exists
+        GetMacroIndexByName, GetMacroSpell = was.index, was.macro
+        if not ok then error(err, 0) end
+    end },
     -- (the Consumables wheel's tick list: 25 kinds in the bags, one over the
     -- wheel's 24; left out ones, only ticked ones, and its page on the pad)
     { name = "consumables filter", fn = function()

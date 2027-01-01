@@ -16,6 +16,7 @@ RingContent.lua
 WheelKinds.lua
 Group.lua
 MyWheels.lua
+SlotTint.lua
 Ring.lua
 BindPanel.lua
 UnitFrames.lua

@@ -1103,6 +1103,12 @@ for index = 1, SLOTS_PER_PAGE do
     end
     slot.craftRing:AddMaskTexture(ringMask)
     slot.craftRing:Hide()
+    -- The red over an icon whose range the game won't tell us (SlotTint.lua)
+    slot.cover = ring:CreateTexture(nil, "OVERLAY")
+    slot.cover:SetAllPoints(slot.icon)
+    slot.cover:SetColorTexture(1, 0.12, 0.1, 1)
+    slot.cover:AddMaskTexture(mask)
+    slot.cover:SetAlpha(0)
     -- Its cooldown (an item's, a spell's), a round swipe over the icon
     -- (not a protected frame: set in combat too)
     slot.cooldown = CreateFrame("Cooldown", nil, ring, "CooldownFrameTemplate")
@@ -1311,6 +1317,14 @@ local function UpdateUnitSlots()
     end
 end
 
+-- Out of range, out of power, unusable: they change while the ring is open
+local function UpdateTints()
+    local entries = ringData[ring:GetAttribute("ic-active")] or {}
+    for index, slot in ipairs(slots) do
+        IF.TintSlot(slot, entries[index])
+    end
+end
+
 local function RefreshVisuals()
     local active = ring:GetAttribute("ic-active")
     local entries = ringData[active] or {}
@@ -1342,6 +1356,7 @@ local function RefreshVisuals()
             slot.label:SetTextColor(unpack(LabelColor(entry)))
         end
     end
+    UpdateTints()
     -- One dot per wheel (L1 / R1), the current one lit; the page is in the
     -- title ("2/3", D-pad left / right)
     for _, dot in ipairs(dots) do
@@ -1486,6 +1501,7 @@ ring:SetScript("OnUpdate", function(_, elapsed)
     if sinceUnits > 0.2 then
         sinceUnits = 0
         UpdateUnitSlots()
+        UpdateTints()
     end
     -- Square's prompt, while the picked slot can go on the crossbar
     local picked = pick and entries[pick]
