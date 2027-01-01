@@ -971,12 +971,14 @@ local CHECKS = {
             IF.charDB.consumableFilter = nil
             M.Open()
             M.SetTab("wheel")
-            MW.Page.key = "consumables"
+            for i, e in ipairs(MW.Page:Entries()) do
+                if e.key == "consumables" then MW.Page:Select(i) end
+            end
             M.Press("DOWN")
             M.Press("A")
-            expect(not Filter.Shown(101), "Cross on the first item leaves it out")
+            expect(not Filter.Only() and IF.charDB.consumableFilter.hidden[101], "Cross on the first item leaves it out")
             M.Press("A")
-            expect(Filter.Shown(101), "Cross again takes it back")
+            expect(not Filter.Only() and not IF.charDB.consumableFilter.hidden[101], "Cross again takes it back")
             M.Press("UP")
             M.Press("A")
             expect(Filter.Only(), "Cross on the first card changes the way")
