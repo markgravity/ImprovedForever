@@ -1104,7 +1104,7 @@ for index = 1, SLOTS_PER_PAGE do
     slot.craftRing:AddMaskTexture(ringMask)
     slot.craftRing:Hide()
     -- The red over an icon whose range the game won't tell us (SlotTint.lua)
-    slot.cover = ring:CreateTexture(nil, "OVERLAY")
+    slot.cover = ring:CreateTexture(nil, "OVERLAY", nil, 1)
     slot.cover:SetAllPoints(slot.icon)
     slot.cover:SetColorTexture(1, 0.12, 0.1, 1)
     slot.cover:AddMaskTexture(mask)
@@ -1321,7 +1321,8 @@ end
 local function UpdateTints()
     local entries = ringData[ring:GetAttribute("ic-active")] or {}
     for index, slot in ipairs(slots) do
-        IF.TintSlot(slot, entries[index])
+        -- (an error must not stop RefreshVisuals half way)
+        pcall(IF.TintSlot, slot, entries[index])
     end
 end
 

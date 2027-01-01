@@ -1,11 +1,10 @@
--- A spell slot's colour, as the game's action buttons: red out of range (or
--- a ranged harmful spell with no target), blue out of power, grey unusable.
+-- A spell slot's colour: a red cover out of range (or a ranged harmful spell
+-- with no target), the icon blue out of power, grey unusable.
 -- A secret answer can't be compared: usability then reads as usable, and the
 -- range one goes to the red cover's SetAlphaFromBoolean as it is.
 local IF = ImprovedForever
 
 local COLORS = {
-    range = { 0.9, 0.2, 0.2 },
     power = { 0.5, 0.5, 1 },
     unusable = { 0.4, 0.4, 0.4 },
 }
@@ -59,7 +58,7 @@ function IF.SlotState(entry)
         return "range"
     end
     local usable, noPower = Ask((C_Spell and C_Spell.IsSpellUsable) or IsUsableSpell, id)
-    if usable == nil or Secret(usable) or Secret(noPower) then return nil, hidden end
+    if Secret(usable) or Secret(noPower) or usable == nil then return nil, hidden end
     if noPower then return "power", hidden end
     if not usable then return "unusable", hidden end
     return nil, hidden
@@ -70,7 +69,10 @@ end
 function IF.TintSlot(slot, entry)
     local state, hidden = IF.SlotState(entry)
     slot.icon:SetVertexColor(unpack(COLORS[state] or { 1, 1, 1 }))
-    if hidden == nil or not (slot.cover.SetAlphaFromBoolean
+    -- (one red for both: the plain answer and the secret one)
+    if state == "range" then
+        slot.cover:SetAlpha(COVER_ALPHA)
+    elseif not (Secret(hidden) and slot.cover.SetAlphaFromBoolean
         and pcall(slot.cover.SetAlphaFromBoolean, slot.cover, hidden, 0, COVER_ALPHA)) then
         slot.cover:SetAlpha(0)
     end
