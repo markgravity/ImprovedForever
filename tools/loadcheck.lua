@@ -1171,6 +1171,44 @@ local CHECKS = {
         C_Container, C_Item, GetItemInfoInstant, IF.charDB.consumableFilter = container, item, instant, db
         if not ok then error(err, 0) end
     end },
+    -- (an item whose data comes late: asked for, then listed)
+    { name = "late item data", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local AC = IF and IF.Actions
+        if not (AC and AC.OnItemsLoaded) then return end
+        local function expect(ok, message)
+            if not ok then print("  late item: " .. message) error("late item failed") end
+        end
+        local container, item, create, inventory = C_Container, C_Item, CreateFrame, GetInventoryItemID
+        local loaded, asked, told, handler = false, 0, 0, nil
+        GetInventoryItemID = function() return nil end
+        C_Container = { GetContainerNumSlots = function(bag) return bag == 0 and 2 or 0 end,
+            GetContainerItemID = function(_, slot) return slot == 1 and 11951 or 2589 end }
+        -- (2589: loaded, no use; 11951: a use, once its data is there)
+        C_Item = { GetItemSpell = function(id) return id == 11951 and loaded and "Use" or nil end,
+            IsItemDataCachedByID = function(id) return id ~= 11951 or loaded end,
+            RequestLoadItemDataByID = function() asked = asked + 1 end,
+            GetItemNameByID = function() return "Tuber" end, GetItemIconByID = function() return 1 end }
+        CreateFrame = function()
+            return { RegisterEvent = function() end, SetScript = function(_, _, fn) handler = fn end }
+        end
+        local ok, err = xpcall(function()
+            AC.OnItemsLoaded(function() told = told + 1 end)
+            local items
+            for _, list in ipairs(AC.CATALOG) do if list.key == "items" then items = list end end
+            expect(#items.entries() == 0, "not listed before its data")
+            items.entries()
+            expect(asked == 1 and handler, "asked for once, and only it")
+            handler(nil, "GET_ITEM_INFO_RECEIVED", 2589, true)
+            expect(told == 0, "another item's data: nothing")
+            loaded = true
+            handler(nil, "GET_ITEM_INFO_RECEIVED", 11951, true)
+            expect(told == 1, "its data: the pickers told")
+            expect(#items.entries() == 2, "listed under Bags")
+        end, debug.traceback)
+        C_Container, C_Item, CreateFrame, GetInventoryItemID = container, item, create, inventory
+        if not ok then error(err, 0) end
+    end },
 }
 
 local args = { ... }

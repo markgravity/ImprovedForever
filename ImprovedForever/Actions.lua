@@ -439,12 +439,41 @@ local function ContainerItemID(bag, slot)
     return GetContainerItemID and GetContainerItemID(bag, slot)
 end
 
+-- An item whose data hasn't come yet reads as having no use: asked for, and
+-- the pickers showing the list are told once it comes
+local waiting, itemsListeners = {}, {}
+local itemData
+
+function AC.OnItemsLoaded(fn)
+    itemsListeners[#itemsListeners + 1] = fn
+end
+
+local function AwaitItem(id)
+    local cached = C_Item and C_Item.IsItemDataCachedByID
+    if waiting[id] or not (cached and C_Item.RequestLoadItemDataByID) or cached(id) then return end
+    if not itemData then
+        itemData = CreateFrame("Frame")
+        itemData:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+        itemData:SetScript("OnEvent", function(_, _, itemID, success)
+            if not waiting[itemID] then return end
+            waiting[itemID] = nil
+            if success == false or not ItemSpell(itemID) then return end
+            for _, fn in ipairs(itemsListeners) do fn() end
+        end)
+    end
+    waiting[id] = true
+    C_Item.RequestLoadItemDataByID(id)
+end
+
 local function ItemEntries()
     local entries, seen = {}, {}
     local function add(id)
-        if id and not seen[id] and ItemSpell(id) then
-            seen[id] = true
+        if not id or seen[id] then return end
+        seen[id] = true
+        if ItemSpell(id) then
             entries[#entries + 1] = { action = "item:" .. id, name = ItemName(id) or ("item:" .. id), icon = ItemIcon(id) }
+        else
+            AwaitItem(id)
         end
     end
     entries[#entries + 1] = { header = "Equipped" }

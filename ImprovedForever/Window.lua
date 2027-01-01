@@ -667,6 +667,28 @@ function UI.CardPicker(parent, cols, cardH, onRender, leftKey, rightKey)
         self:LoadList()
     end
 
+    -- The list read again, the card lit and the rows shown kept
+    function p:Reload()
+        local e = self.index and self.entries[self.index]
+        local top = self.top
+        self:LoadList()
+        for i, other in ipairs(self.entries) do
+            if e and other.action == e.action then
+                self.index, self.top = i, top
+                break
+            end
+        end
+        self:Move(0)
+    end
+
+    -- (an item whose data came late joins the Items list: Actions.lua)
+    IF.Actions.OnItemsLoaded(function()
+        if p.def and p:IsVisible() then
+            p:Reload()
+            onRender()
+        end
+    end)
+
     -- How many rows of cards fit
     function p:Rows()
         local h = self.grid:GetHeight()
