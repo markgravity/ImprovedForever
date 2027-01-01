@@ -10,6 +10,8 @@
 
 ## Unreleased (Immersion)
 
+- New: "Non-target nameplate size" (50% to 100%) and "Non-target nameplate opacity" (20% to 100%) under Nameplates. The defaults (80% and 60%) look as before.
+- New: "Preview party cards" under Party shows the pet and party cards with stand-ins, as /if cards does, without typing it.
 - New: "Pet card: size" (under Player frame) and "Party cards: size" (under Party), 75% to 150%. The whole card grows, its health and power text too. Out of combat only.
 - Fixed: in a fight the gamepad bar could not be shown or hidden, with an "action blocked" error for ImprovedForeverGamepadBar:SetShown(). The Recent loot row's use buttons made the whole bar protected.
 - Removed "Show Map" and "Open Details" from the right-click menu of a quest card. Opening the map from there could make the game block the world map later in a fight.

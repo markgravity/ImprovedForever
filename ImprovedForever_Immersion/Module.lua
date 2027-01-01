@@ -101,6 +101,7 @@ local DEFAULTS = {
     nameplates = true,  -- the nameplates over mobs in our look: name, health line, level (the game's hidden)
     nameplateFont = "morpheus", -- the nameplates' name font (Nameplates.lua: N.FONTS)
     nameplateNameSize = 17, -- and its size
+    nameplateOtherScale = 80, nameplateOtherAlpha = 60, -- a plate that isn't your target's: its size and opacity (%)
     nameplateHideBar = true, -- the friendly NPCs' nameplate health line and level badge hidden: the name alone
     nameplateClassColors = true, -- other players' name and health line in their class colour
     nameplateGroupColors = true, -- your party / raid's nameplates in a green of their own (Nameplates.lua: TEAM)

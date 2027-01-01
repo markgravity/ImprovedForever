@@ -22,7 +22,6 @@ local NAME_SIZE = 17
 local TITLE_SIZE = 12
 local TITLE_COLOR = { 0.85, 0.82, 0.7 }   -- (the NPC's job, <Warrior Trainer>: softer than the name)
 local STEP = 0.1
-local OTHER_SCALE, OTHER_ALPHA = 0.8, 0.6
 local OTHER_MUTE, OTHER_DIM = 0.55, 0.75   -- (a non-target's colours: this much toward grey, then this bright)
 
 -- A non-target's colour, muted so your target's plate stands out
@@ -484,8 +483,9 @@ local function Refresh(p)
         p.level:SetText("")
     end
     -- (your target's at full size, the others softer: eased on a change)
-    p.goalAlpha = target and 1 or OTHER_ALPHA
-    p.goalScale = target and 1 or OTHER_SCALE
+    local s = IN.Settings()
+    p.goalAlpha = target and 1 or s.nameplateOtherAlpha / 100
+    p.goalScale = target and 1 or s.nameplateOtherScale / 100
     p:SetFrameLevel(target and 20 or 10)
     -- (a cast's end missed: gone with it)
     if p.castKind and not Casting(unit) then p.castKind = nil end
@@ -751,7 +751,8 @@ local function Ease(p, elapsed)
     p.size = (p.size or 1) + (size - (p.size or 1)) * k
     p.alpha = p.alpha + (p.goalAlpha - p.alpha) * k
     p.scale = p.scale + (p.goalScale - p.scale) * k
-    if math.abs(p.alpha - p.goalAlpha) < 0.01 then p.alpha, p.scale = p.goalAlpha, p.goalScale end
+    if math.abs(p.alpha - p.goalAlpha) < 0.01 then p.alpha = p.goalAlpha end
+    if math.abs(p.scale - p.goalScale) < 0.01 then p.scale = p.goalScale end
     Draw(p)
 end
 

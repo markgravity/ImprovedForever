@@ -160,9 +160,15 @@ local ITEMS = {
     Item({
         key = "nameplates", group = "top", section = "Nameplates", label = "Nameplates",
         tip = "The nameplates over mobs in our look: the name in gold, a thin health line in the nameplate's "
-            .. "colour and the level in a small circle. Your target's is full size, the others softer. Off, "
-            .. "the game's own.",
+            .. "colour and the level in a small circle. Your target's is full size, the others softer (set how "
+            .. "much below). Off, the game's own.",
     }, Toggle("nameplates", "Nameplates", function() IN.Nameplates.Apply() end)),
+    Slide("nameplateOtherScale", "top", "Nameplates", "Non-target nameplate size", "How big the nameplates that "
+        .. "aren't your target's are, against your target's, in percent.", 50, 100, 5, Percent,
+        function() IN.Nameplates.Apply() end),
+    Slide("nameplateOtherAlpha", "top", "Nameplates", "Non-target nameplate opacity", "How solid the nameplates that "
+        .. "aren't your target's are, in percent; 100 is not faded at all (their colours stay muted).",
+        20, 100, 5, Percent, function() IN.Nameplates.Apply() end),
     Slide("plateLine", "top", "Nameplates", "Nameplate health line height", "How thick a nameplate's health line is, "
         .. "in pixels.", 2, 12, 1, nil, function() IN.Nameplates.ApplyLine() end),
     Item({
@@ -446,6 +452,14 @@ local ITEMS = {
         tip = "Your party as cards along the bottom: model, class colour, level, name, health and power. "
             .. "Click to target, right click for the menu. Hidden in a raid.",
     }, Toggle("cards", "Party cards", function() IN.PartyCards.Apply() end)),
+    Item({
+        key = "cardPreview", group = "bottom", section = "Party", label = "Preview party cards",
+        tip = "Shows every pet and party card with stand-ins, to place and size them without a group (/if cards). "
+            .. "The stand-ins take your real cards' place until you turn this off. Out of combat only.",
+        disabled = function() return IF.InCombat() end,
+    }, OnOff(function() return IN.PartyCards.Previewing() end, function(on)
+        if on ~= IN.PartyCards.Previewing() then IN.PartyCards.TogglePreview(not on and "off" or nil) end
+    end, "Preview party cards")),
     Item({
         key = "cardFocus", group = "bottom", section = "Party", label = "Party cards focus",
         tip = "What the party cards flag for your role. Tank: threat, green to red. Healer: who's hurt, "
