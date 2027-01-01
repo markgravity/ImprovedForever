@@ -925,6 +925,70 @@ local CHECKS = {
         if KD.Equip then KD.Equip({ item = 1, slot = 13 }) end
         M.Close()
     end },
+    -- (the chat keyboard's default place: over the game's gamepad bar, a moved one kept)
+    { name = "chat keyboard place", fn = function()
+        local IF = rawget(_G, "ImprovedForever")
+        local CK = IF and IF.ChatKeyboard
+        if not CK then return end
+        local function expect(ok, message)
+            if not ok then print("  chat keyboard: " .. message) error("chat keyboard failed") end
+        end
+        local board = rawget(_G, "ImprovedForeverChatKeyboard")
+        expect(board, "no board")
+        local bar, width = rawget(_G, "GamepadMainActionBarFrame"), rawget(UIParent, "__w")
+        local setPoint, st = rawget(board, "SetPoint"), IF.db.chatKeyboard
+        local IN = IF.Interface
+        local pad = IN and IN.Settings().pad
+        if IN then IN.Settings().pad = false end
+        UIParent.__w = 1600
+        -- (the game's bar as Edit Mode's preset puts it: 656 x 202, 110 up, in the middle)
+        local rect, shown = { 472, 110, 656, 202 }, true
+        GamepadMainActionBarFrame = {
+            IsVisible = function() return shown end,
+            GetEffectiveScale = function() return 1 end,
+            GetRect = function() return unpack(rect) end,
+        }
+        local point
+        rawset(board, "SetPoint", function(_, ...) point = { ... } end)
+        local function place(settings)
+            IF.db.chatKeyboard = settings
+            CK.Place()
+            return point[4], point[5]
+        end
+        local ok, err = xpcall(function()
+            local x, y = place({})
+            expect(x == 0 and y == 336, "the default clears the bar, got " .. tostring(y))
+            IF.db.chatKeyboard.offsetY = 10
+            CK.Place()
+            expect(point[5] == 346, "sliding up from the default goes on from it")
+            expect(select(2, place({ offsetX = 0, offsetY = 0 })) == 336, "a saved 0 / 0 is the default")
+            expect(select(2, place({ offsetY = 240 })) == 280, "a height saved before is kept")
+            x, y = place({ offsetX = -300 })
+            expect(x == -300 and y == 40, "a side move saved before is kept")
+            expect(select(2, place({ scale = 200 })) == 168, "the scale: the same height on screen")
+            shown = false
+            expect(select(2, place({})) == 40, "no bar: low")
+            shown, rect = true, { 0, 110, 400, 202 }
+            expect(select(2, place({})) == 40, "the bar moved aside: low")
+            rect = { 472, 700, 656, 202 }
+            expect(select(2, place({})) == 40, "the bar moved up: low")
+            rect = {}
+            expect(select(2, place({})) == 40, "no geometry yet: low")
+            rect = { 472, 110, 656, 202 }
+            if IN then
+                IN.Settings().pad = true
+                expect(select(2, place({})) == 40, "Immersion draws the bar: low")
+                IN.Settings().pad = false
+            end
+            place({ position = "left" })
+            expect(point[1] == "LEFT" and point[4] == 40 and point[5] == 0, "a side is as before")
+        end, debug.traceback)
+        GamepadMainActionBarFrame, UIParent.__w = bar, width
+        rawset(board, "SetPoint", setPoint)
+        IF.db.chatKeyboard = st
+        if IN then IN.Settings().pad = pad end
+        if not ok then error(err, 0) end
+    end },
     -- (a spell slot's colour: the game's answers faked, a secret range one too)
     { name = "wheel slot tint", fn = function()
         local IF = rawget(_G, "ImprovedForever")

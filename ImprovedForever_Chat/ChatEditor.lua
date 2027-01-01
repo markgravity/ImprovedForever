@@ -56,8 +56,8 @@ local ITEMS = {
     end, "Inline keyboard")),
     {
         key = "position", group = "lines", section = "Keyboard", label = "Keyboard position",
-        tip = "Where the keyboard sits: low in the middle of the screen, or down the left or right side (its keys "
-            .. "then in a narrower block, a taller one).",
+        tip = "Where the keyboard sits: low in the middle of the screen (over the game's gamepad bar), or down the "
+            .. "left or right side (its keys then in a narrower block, a taller one).",
         value = function() return IF.ChatKeyboard.Settings().position end,
         text = function()
             local p = IF.ChatKeyboard.Settings().position
@@ -76,7 +76,8 @@ local ITEMS = {
     Slide("scale", "Keyboard size", "How big the keyboard is, in percent.", 50, 200, 5, function(n) return n .. "%" end),
     Slide("offsetX", "Keyboard left / right", "Moves the keyboard from the middle of the screen: left (minus) or right.",
         -1000, 1000, 10, function(n) return n .. " px" end),
-    Slide("offsetY", "Keyboard up / down", "Moves the keyboard up (minus: down), from the bottom of the screen, or from the middle on a side.",
+    Slide("offsetY", "Keyboard up / down", "Moves the keyboard up (minus: down), from its place at the bottom (over the game's gamepad bar), or "
+        .. "from the middle on a side.",
         -600, 800, 10, function(n) return n .. " px" end),
 }
 

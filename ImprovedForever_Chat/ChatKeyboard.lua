@@ -34,6 +34,7 @@ local KEY_W, KEY_H, GAP = 48, 32, 4
 local COLS = 10
 local PAD = 16
 local BOTTOM_Y = 40
+local BAR_GAP = 24      -- (over the game's gamepad bar: its band, and the art a little above its frame)
 local WIDTH = COLS * (KEY_W + GAP) - GAP + PAD * 2
 local TEXT_W = WIDTH - PAD * 2          -- (the message's room)
 local SIDE_X, SIDE_COLS = 40, 6        -- (left / right: its margin, its keys a row)
@@ -897,9 +898,35 @@ function CK.Preview()
     previewUntil = GetTime() + 4
 end
 
+-- How high the keyboard's bottom goes by default: over the game's gamepad bar
+-- while it is drawn there (low in the middle, over the keys otherwise), else
+-- BOTTOM_Y. The bar is only read, never anchored to or set (taint).
+local function OverBar(width, height)
+    local main = _G.GamepadMainActionBarFrame
+    if not main or not main:IsVisible() then return BOTTOM_Y end
+    -- (Immersion draws its own bar at the right, the game's faded out)
+    local IN = IF.Interface
+    if IF.db and IN and IN.GamepadBar and IN.Settings().pad then return BOTTOM_Y end
+    local ok, y = pcall(function()
+        local s = main:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        local left, bottom, w, h = main:GetRect()
+        left, bottom, w, h = left * s, bottom * s, w * s, h * s
+        local mid = UIParent:GetWidth() / 2
+        -- (moved out of the keyboard's way in Edit Mode: nothing to clear)
+        if left >= mid + width / 2 or left + w <= mid - width / 2 or bottom >= BOTTOM_Y + height then
+            return BOTTOM_Y
+        end
+        return math.max(BOTTOM_Y, math.ceil(bottom + h + BAR_GAP))
+    end)
+    -- (no geometry yet, or a secret one: as without the bar)
+    return ok and y or BOTTOM_Y
+end
+
 -- Its place and layout (the Chat tab): bottom (middle), left or right of the
 -- screen; the scale in percent; the offsets in screen pixels from there,
--- whatever the scale (up from the bottom, or from the middle on a side)
+-- whatever the scale (up from the bottom, or from the middle on a side).
+-- At the bottom the default clears the game's gamepad bar (OverBar); a
+-- keyboard the player moved stays where they put it.
 function CK.Place()
     local st = IF.db and CK.Settings() or DEFAULTS
     mode = st.position == "left" and "left" or st.position == "right" and "right" or "bottom"
@@ -908,7 +935,8 @@ function CK.Place()
     boardW = cols * (KEY_W + GAP) - GAP + PAD * 2
     textW = boardW - PAD * 2
     local keysH = (side and 9 or 5) * (KEY_H + GAP) - GAP
-    board:SetSize(boardW, PAD + CHANNEL_H + INPUT_H + 10 + keysH + 10 + (side and LEGEND_H * 2 + 4 or LEGEND_H) + PAD / 2)
+    local boardH = PAD + CHANNEL_H + INPUT_H + 10 + keysH + 10 + (side and LEGEND_H * 2 + 4 or LEGEND_H) + PAD / 2
+    board:SetSize(boardW, boardH)
     input:SetSize(textW, INPUT_H)
     keysFrame:SetSize(boardW - PAD * 2, keysH)
     sug:SetSize(boardW, 28)
@@ -922,6 +950,12 @@ function CK.Place()
     end
     local scale = math.max(0.3, (st.scale or 100) / 100)
     local ox, oy = st.offsetX or 0, st.offsetY or 0
+    -- (overBar: the offsets count from over the bar. A place saved before that
+    -- keeps counting from BOTTOM_Y; both offsets back at 0 is the default again)
+    if IF.db then
+        if ox == 0 and oy == 0 then st.overBar = true
+        elseif st.overBar == nil then st.overBar = false end
+    end
     board:SetScale(scale)
     board:ClearAllPoints()
     if mode == "left" then
@@ -929,7 +963,8 @@ function CK.Place()
     elseif mode == "right" then
         board:SetPoint("RIGHT", UIParent, "RIGHT", (-SIDE_X + ox) / scale, oy / scale)
     else
-        board:SetPoint("BOTTOM", UIParent, "BOTTOM", ox / scale, (BOTTOM_Y + oy) / scale)
+        local base = st.overBar and OverBar(boardW * scale, boardH * scale) or BOTTOM_Y
+        board:SetPoint("BOTTOM", UIParent, "BOTTOM", ox / scale, (base + oy) / scale)
     end
     if board:IsShown() then
         Layout()

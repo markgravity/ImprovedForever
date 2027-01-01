@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (Chat)
+
+- Fixed: at its default place the chat keyboard sat under the game's gamepad action bar. It now opens above the bar. A keyboard you had already moved stays where it was.
+
 ## Unreleased (Wheel)
 
 - New: a spell's slot is coloured as on the action bar: red out of range (or a ranged attack spell with no target), blue without enough power, grey when it can't be used.
