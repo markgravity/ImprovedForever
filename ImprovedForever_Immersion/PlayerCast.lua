@@ -31,7 +31,7 @@ local LINE_W = 460
 local LINE_H = 3
 -- (over the party cards, its diamond clear of a card grown while picking,
 -- PartyCards.lua)
-local LINE_Y = IN.BOTTOM + (IN.PartyCards.CARD_H or 100) * 1.15 + 32
+local function LineY() return IN.BOTTOM + IN.PartyCards.CardHeight() * 1.15 + 32 end
 local TILE = 30                 -- (the diamond's tile: a size as the spell diamonds')
 local INTERRUPTED_HOLD = 0.6
 local FADE = 0.3                -- (a cast done: the line fading out)
@@ -60,7 +60,7 @@ PlayerCast.IconColor = IconColor
 
 local line = CreateFrame("Frame", "ImprovedForeverPlayerCast", UIParent)
 line:SetSize(LINE_W, LINE_H)
-line:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, LINE_Y)
+line:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, LineY())
 line:SetFrameStrata("LOW")
 line:Hide()
 
@@ -611,7 +611,7 @@ local DEMOS = {
 function PlayerCast.Place()
     local s = IF.db and IN.Settings()
     line:ClearAllPoints()
-    line:SetPoint("BOTTOM", UIParent, "BOTTOM", s and s.castX or 0, LINE_Y + (s and s.castY or 0))
+    line:SetPoint("BOTTOM", UIParent, "BOTTOM", s and s.castX or 0, LineY() + (s and s.castY or 0))
 end
 IF.OnLogin(PlayerCast.Place)
 

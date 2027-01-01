@@ -50,7 +50,6 @@ local AURA_GAP = 20          -- (after the minion card)
 local AURA_TIME = 16         -- (a buff's row: its icon, its time under it)
 local AURA_BASE = 30         -- (an aura's icon at 100%, BuffFrameTemplates.xml)
 local AURA_FALLBACK = 150    -- (its size when the cooldowns' can't be measured)
-local MINION_W = 61          -- (a minion's card, PartyCards.lua: 76 * 0.8)
 local COOLDOWN_GAP = 40      -- (before the spell diamonds)
 local COOLDOWN_ROW = 50
 
@@ -188,7 +187,7 @@ PIECES.auras = function(layout)
     local debuffs = indices and System(layout, Enum.EditModeSystem.AuraFrame, indices.DebuffFrame)
     if not (buffs and debuffs) then return false end
     local player = IN.UnitFrames.player
-    local x = (IN.UnitFrames.PlayerRight() or 140) + 16 + MINION_W + AURA_GAP
+    local x = (IN.UnitFrames.PlayerRight() or 140) + 16 + IN.PartyCards.MinionWidth() + AURA_GAP
     local setting = Enum.EditModeAuraFrameSetting or {}
     local percent = AuraPercent()
     local row = AURA_BASE * percent / 100 + AURA_TIME

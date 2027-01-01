@@ -6,6 +6,7 @@
 
 ## Unreleased (Immersion)
 
+- New: "Pet card: size" (under Player frame) and "Party cards: size" (under Party), 75% to 150%. The whole card grows, its health and power text too. Out of combat only.
 - Fixed: in a fight the gamepad bar could not be shown or hidden, with an "action blocked" error for ImprovedForeverGamepadBar:SetShown(). The Recent loot row's use buttons made the whole bar protected.
 - Removed "Show Map" and "Open Details" from the right-click menu of a quest card. Opening the map from there could make the game block the world map later in a fight.
 

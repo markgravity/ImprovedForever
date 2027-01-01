@@ -34,7 +34,6 @@ end
 
 local LINE_H = IN.MP_H          -- (the power line, PlayerHealth.lua)
 local START_GAP = 20            -- (after the minion card)
-local MINION_W = 61             -- (a minion's card, PartyCards.lua)
 local MIDDLE_GAP = 28           -- (kept clear by the party's row)
 local PAD_GAP = 12              -- (the party spells' diamond after the cards, PartyCards.lua)
 local DIAMOND_GAP = 40          -- (before the spell diamonds)
@@ -434,7 +433,7 @@ end
 
 -- (the buffs' lane: after the minion card, to the party's row)
 local function BuffLane()
-    local start = (UF.PlayerRight() or 140) + 16 + MINION_W + START_GAP
+    local start = (UF.PlayerRight() or 140) + 16 + IN.PartyCards.MinionWidth() + START_GAP
     local stop = UIParent:GetWidth() / 2 + (IN.Settings().partyX or 0) - (IN.PartyCards.ROW_HALF or 164) - MIDDLE_GAP
     return start, math.max(start + 1, stop)
 end

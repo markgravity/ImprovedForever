@@ -146,6 +146,7 @@ local DEFAULTS = {
     sidebarTop = 15, sidebarScale = 100, -- the top left cards' top padding (% of the screen's height) and size (%) (Card.lua)
     padSame = false,    -- the D-pad's tiles as big as the face buttons' (read as it loads: after a reload)
     partyX = 0, partyY = 0, -- the party cards' place, px right / up
+    minionScale = 100, partyScale = 100, -- the pet's card's and the party cards' size (%)
     headerScale = 100,  -- the header's size (%)
     comboPoints = true, -- your combo points as small gems on the target header's rule (TargetHeader.lua)
     fullNames = false,  -- a player's last name after the first on the cards, header and plates (when the game has one)

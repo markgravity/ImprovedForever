@@ -80,13 +80,15 @@ local function Slide(key, group, section, label, tip, min, max, step, format, ap
 end
 
 -- Every place and size put back to its default (the sliders' own reset buttons do one each)
-local PLACED = { "sidebarX", "playerX", "playerY", "playerScale", "padX", "padY", "padScale", "partyX", "partyY", "headerX",
+local PLACED = { "sidebarX", "playerX", "playerY", "playerScale", "padX", "padY", "padScale", "partyX", "partyY",
+    "minionScale", "partyScale", "headerX",
     "headerY", "headerScale", "hudWidth", "lineHeight", "headerLine", "plateLine" }
 local function ResetPlaces()
     local s = IN.Settings()
     for _, key in ipairs(PLACED) do s[key] = IN.DEFAULTS[key] end
     s.hudPlaced = nil
     ApplyBottom()
+    IN.PartyCards.Resize()
     IN.Card.ApplySidebar()
     IN.HeaderSlot.ApplyScale()
     IN.HeaderSlot.Place()
@@ -325,7 +327,9 @@ local ITEMS = {
         .. "(left with a minus), in pixels. Out of combat only.", -200, 1400, 10)),
     Place("playerY", "Player frame: up", "Moves the player frame up (down with a minus), in pixels.", -50, 700, 10),
     Place("playerScale", "Player frame: size", "How big the player frame is, in percent. The pet and party "
-        .. "cards stay the same size and follow it.", 50, 150, 5, Percent),
+        .. "cards follow it, at sizes of their own.", 50, 150, 5, Percent),
+    Slide("minionScale", "bottom", "Player frame", "Pet card: size", "How big your pet's card is, and its words, "
+        .. "in percent. Out of combat only.", 75, 150, 5, Percent, function() IN.PartyCards.Resize() end),
     -- (each piece on its own, for those who want the action bar without the rest)
     Item({
         key = "player", group = "bottom", section = "Player frame", label = "Player card and ring",
@@ -470,6 +474,8 @@ local ITEMS = {
         function() IN.PartyCards.Apply() end)),
     Slide("partyY", "bottom", "Party/Position", "Party cards: up", "Moves the party's cards up (down with a minus), in "
         .. "pixels.", -50, 500, 10, nil, function() IN.PartyCards.Apply() end),
+    Slide("partyScale", "bottom", "Party/Position", "Party cards: size", "How big the party's cards are, and their "
+        .. "words, in percent. Out of combat only.", 75, 150, 5, Percent, function() IN.PartyCards.Resize() end),
     Item({
         key = "castBar", group = "body", section = "Cast bar", label = "Cast bar",
         tip = "Your casts as a long thin line over the party cards, filling out from the middle. Yellow "

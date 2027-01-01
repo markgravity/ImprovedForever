@@ -26,9 +26,9 @@ local PC = {}
 IN.PartyCards = PC
 
 local CARD_W, CARD_H, GAP = 76, 100, 8
--- (a full party's row, half its width: the middle kept for it, BuffTimeline.lua)
+-- (a full party's row, half its width: the middle kept for it, BuffTimeline.lua;
+-- set again at the party cards' size, Layout)
 PC.ROW_HALF = (4 * CARD_W + 3 * GAP) / 2
-PC.CARD_H = CARD_H
 local MINION_GAP = 16            -- (the minions after the player frame, bottom left)
 local PAD_GAP = 12               -- (the party spells' diamond after the last card, PartyPad.lua)
 local HEALTH_H, POWER_H, BAR_GAP, INSET = 14, 11, 0, 4
@@ -59,6 +59,22 @@ local HEALTH_FILL = "UI-HUD-UnitFrame-Target-PortraitOn-Bar-Health"
 local POWER_FILL = "UI-HUD-UnitFrame-Target-PortraitOn-Bar-"
 
 local Try, Flag, Text, Bar = UF.Try, UF.Flag, UF.Text, UF.Bar
+
+-- A size slider's setting ("minionScale", "partyScale") as a factor. The whole
+-- card is scaled, its words with it
+local function Factor(key)
+    local percent = IF.db and tonumber(IN.Settings()[key]) or 100
+    return math.max(0.75, math.min(1.5, percent / 100))
+end
+
+-- The minion card's width and the party cards' height on the screen, at their sizes
+function PC.MinionWidth()
+    return math.floor(CARD_W * MINION_SCALE + 0.5) * Factor("minionScale")
+end
+
+function PC.CardHeight()
+    return CARD_H * Factor("partyScale")
+end
 
 local function Secret(v)
     return type(issecretvalue) == "function" and issecretvalue(v)
@@ -712,6 +728,11 @@ local function Layout()
         return
     end
     layoutPending = nil
+    -- (all of them, there or not: the game's state drivers may show one in a fight)
+    local minionScale, partyScale = Factor("minionScale"), Factor("partyScale")
+    for _, b in ipairs(minions) do b:SetScale(minionScale) end
+    for _, b in ipairs(party) do b:SetScale(partyScale) end
+    PC.ROW_HALF = (4 * CARD_W * partyScale + 3 * GAP) / 2
     local inRaid = IsInRaid and IsInRaid()
     local mins, members = {}, {}
     for _, b in ipairs(minions) do
@@ -725,7 +746,8 @@ local function Layout()
     local anchor, gap = UF.player, MINION_GAP
     for _, b in ipairs(mins) do
         b:ClearAllPoints()
-        b:SetPoint("BOTTOMLEFT", anchor, "BOTTOMRIGHT", gap, 0)
+        -- (an anchor's offset counts in the frame's own scale)
+        b:SetPoint("BOTTOMLEFT", anchor, "BOTTOMRIGHT", gap / minionScale, 0)
         anchor, gap = b, GAP
     end
     -- (the party centred at the bottom; the party spells' diamond,
@@ -736,21 +758,32 @@ local function Layout()
     -- (moved by the settings partyX, partyY)
     local s = IN.Settings()
     local dx, dy = s.partyX or 0, s.partyY or 0
+    -- (the diamond keeps its size: level with the cards' middle, never lower
+    -- than beside cards of their own size)
+    local padY = BOTTOM + dy + CARD_H * math.max(1, partyScale) / 2
     if #members == 0 then
-        if pad > 0 then pp.Place(-pad / 2 + dx, BOTTOM + dy + CARD_H / 2) end
+        if pad > 0 then pp.Place(-pad / 2 + dx, padY) end
         return
     end
     local width = (#members - 1) * GAP
-    for _, b in ipairs(members) do width = width + b.cardW end
+    for _, b in ipairs(members) do width = width + b.cardW * partyScale end
     local x = -width / 2 + dx
     for _, b in ipairs(members) do
         b:ClearAllPoints()
-        b:SetPoint("BOTTOMLEFT", UIParent, "BOTTOM", x, BOTTOM + dy)
-        x = x + b.cardW + GAP
+        b:SetPoint("BOTTOMLEFT", UIParent, "BOTTOM", x / partyScale, (BOTTOM + dy) / partyScale)
+        x = x + b.cardW * partyScale + GAP
     end
-    if pad > 0 then pp.Place(x - GAP + PAD_GAP, BOTTOM + dy + CARD_H / 2) end
+    if pad > 0 then pp.Place(x - GAP + PAD_GAP, padY) end
 end
 PC.Layout = Layout
+
+-- A card size slider moved: the cards placed again (a preview's too; in a
+-- fight, after it), with what stands beside them
+function PC.Resize()
+    Layout()
+    if IN.PlayerCast then IN.PlayerCast.Place() end
+    if IN.BuffTimeline then IN.BuffTimeline.Apply() end
+end
 
 local layoutEvents = CreateFrame("Frame")
 for _, e in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED" }) do
