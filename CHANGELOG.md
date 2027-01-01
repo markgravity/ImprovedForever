@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (Fishing)
+
+- Fixed: attacked while in fishing mode, the first R2 of the fight was still Fishing's instead of the game's. R2, the right mouse button and fishing mode's other keys are now given back as the fight starts.
+
 ## Unreleased (Auction)
 
 - Fixed: after closing the vendor Tasks panel, the auction confirmation box, or the menu of a task (and its Quantity box), Escape could stay taken and do nothing until your next fight ended or a /reload.

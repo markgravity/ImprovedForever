@@ -956,6 +956,11 @@ local CHECKS = {
             expect(not taken, "taken from an open wheel")
             clock.__scripts.OnUpdate(clock, 1)
             expect(ours(), "not ours again once the wheel closed")
+            -- (a fight begun in the mode: R2 the game's before the lockdown)
+            clock.__scripts.OnEvent(clock, "PLAYER_REGEN_DISABLED")
+            expect(not ours(), "still ours as a fight starts")
+            clock.__scripts.OnEvent(clock, "PLAYER_REGEN_ENABLED")
+            expect(ours(), "not ours again after the fight")
             mode = false
             F.Apply()
             expect(not ours(), "still ours out of the mode")

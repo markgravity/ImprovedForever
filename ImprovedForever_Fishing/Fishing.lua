@@ -8,7 +8,7 @@
 -- frame shown for DOUBLE seconds after each click, which the secure click
 -- reads. Bound only while the game has the gamepad's focus (Binds.InGame:
 -- no window of its gamepad UI holds it) and out of combat (bindings can't
--- change in one: kept as they were through it). R2 then doesn't page the
+-- change in one: given back as it starts). R2 then doesn't page the
 -- crossbar; out of the mode, it's the game's again.
 -- Its release always goes to the game: the crossbar picks its bar when R2
 -- goes down or up, and also whenever something else has it look (a slot
@@ -186,9 +186,19 @@ end)
 owner:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 owner:RegisterEvent("BAG_UPDATE_DELAYED")
 owner:RegisterEvent("PLAYER_REGEN_ENABLED")
+owner:RegisterEvent("PLAYER_REGEN_DISABLED")
 owner:RegisterEvent("CVAR_UPDATE")
 owner:RegisterEvent("PLAYER_ENTERING_WORLD")
-owner:SetScript("OnEvent", function()
+owner:SetScript("OnEvent", function(_, event)
+    -- (a fight: R2 and the right button to the game now, the lockdown not yet
+    -- begun; kept, the fight's first press would be ours. Not by Bind(): the
+    -- mode is still on here)
+    if event == "PLAYER_REGEN_DISABLED" then
+        bound, mouseBound = false, false
+        ClearOverrideBindings(button)
+        ClearOverrideBindings(mouseOwner)
+        return
+    end
     SetMacros()
     Bind()
 end)

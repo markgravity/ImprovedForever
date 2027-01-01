@@ -192,7 +192,9 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_DEAD")
 events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-events:SetScript("OnEvent", function()
+events:SetScript("OnEvent", function(_, event)
+    -- (a fight: its presses to the game now, before the lockdown keeps them)
+    if event == "PLAYER_REGEN_DISABLED" then BindPresses(false) end
     if on and not CanFish() then Set(false) end
 end)
 
